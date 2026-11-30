@@ -12,7 +12,7 @@ path = "{solanalib_root}"
 
 [[require]]
 name = "lusternaLib"
-path = "{lusterna_lean_root}"
+path = "{lusterna_lib_root}"
 
 [[require]]
 name = "lusternaSpec"

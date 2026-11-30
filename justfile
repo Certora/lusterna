@@ -23,7 +23,7 @@ bump-aeneas rev:
     git add deps/aeneas
     just setup
     cd lusterna-spec && lake update
-    cd lusterna-lean && lake update
+    cd lusterna-lib &&lake update
     just test
 
 bump-solanalib rev:
@@ -31,7 +31,7 @@ bump-solanalib rev:
     git -C deps/solanalib fetch origin
     git -C deps/solanalib checkout {{ rev }}
     git add deps/solanalib
-    cd lusterna-lean && lake update
+    cd lusterna-lib &&lake update
     just test
 
 lint:
@@ -41,7 +41,7 @@ lint:
 
 check-toolchains:
     #!/usr/bin/env bash
-    for dir in lusterna-spec lusterna-lean; do
+    for dir in lusterna-spec lusterna-lib; do
       if [ "$(cat $dir/lean-toolchain)" != "$(cat deps/aeneas/backends/lean/lean-toolchain)" ]; then
         echo "error: $dir/lean-toolchain must match deps/aeneas/backends/lean/lean-toolchain" >&2
         exit 1
@@ -51,11 +51,11 @@ check-toolchains:
 test: check-toolchains
     cargo test
     cd lusterna-spec && lake test
-    cd lusterna-lean && lake test
+    cd lusterna-lib &&lake test
 
 build:
     cd lusterna-spec && lake build
-    cd lusterna-lean && lake build
+    cd lusterna-lib &&lake build
     cargo build --release
 
 install: build
