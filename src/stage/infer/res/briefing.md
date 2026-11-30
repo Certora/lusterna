@@ -42,7 +42,7 @@ Rules for every property:
 2. Assume that the property is false and name what goes wrong for a user of the program. If nothing does, it is not a property.
 3. The `natspec` states the property in words, precisely and completely. It names every condition under which the property holds. The next stage assumes only the conditions that the natspec states.
 4. State a property so that it holds exactly when the program is correct.
-5. A property about the result or the effects of a call says nothing about the inputs on which the call fails. If a call must succeed, the natspec says that the call does not fail, and under which conditions.
+5. A property about the result or the effects of a call says nothing about the inputs on which the call fails. If a call must succeed, the natspec says that the call does not fail, and under which conditions.{failed_call_rule}
 6. A natspec that allows a tolerance names the source of its bound: the design document, a comment in the code, or the intent of the operation.
 7. A relation over every value of a type cannot be a property, because no function sees them all. State instead what each operation does to the values that it takes.
 8. Do not state a property about events outside the program.

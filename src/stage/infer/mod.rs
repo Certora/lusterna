@@ -129,6 +129,16 @@ impl Stage for InferStage {
                 },
             )
             .replace(
+                "{failed_call_rule}",
+                match &self.platform {
+                    Platform::Generic => "",
+                    Platform::Solana => {
+                        " A natspec says that a call fails, and does not say what a failed call \
+                         leaves unchanged: a failed instruction changes no account."
+                    }
+                },
+            )
+            .replace(
                 "{entrypoint_conditions}",
                 match &self.platform {
                     Platform::Generic => "",
@@ -185,7 +195,9 @@ impl Stage for InferStage {
                              contains one. The briefing says what an account type is. Read the \
                              signature. In the fix, name the functions that it calls and that \
                              the properties need. Do not report `not_covered` for a function \
-                             that takes an account type."
+                             that takes an account type.\n\
+                             - `failed_call_effects`: the natspec says what a failing call \
+                             leaves unchanged. In the fix, say only that the call fails."
                         }
                     },
                 )
