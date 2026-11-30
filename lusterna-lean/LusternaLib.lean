@@ -1,5 +1,5 @@
 module
-public import LusternaLib.Anchor.AccountLoader
+public import LusternaLib.AnchorLang.AccountLoader
 public import LusternaLib.OverflowSettings
 public import LusternaLib.Core.Cell
 public import LusternaLib.Core.CellLinter
@@ -24,5 +24,5 @@ of the item.
 * `LusternaLib.Fixed`: `fixed::types::U68F60`.
 * `LusternaLib.Uint`: the numbers of `uint::construct_uint!`.
 * `LusternaLib.SolanaProgram`: `solana_program::pubkey::Pubkey`.
-* `LusternaLib.Anchor`: `anchor_lang::accounts::account_loader::AccountLoader`.
+* `LusternaLib.AnchorLang`:`anchor_lang::accounts::account_loader::AccountLoader`.
 -/

@@ -1,5 +1,5 @@
 module
-public import LusternaLib.Fixed.Fraction
+public import LusternaLib.Fixed.Model
 public import LusternaLib.Fixed.Glue
 public import LusternaSpec.FSpecScalar
 

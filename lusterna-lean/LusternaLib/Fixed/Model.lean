@@ -180,4 +180,16 @@ def checkedToIScalar (ty : IScalarTy) (a : U68F60) : Option (IScalar ty) :=
 def saturatingToIScalar (ty : IScalarTy) (a : U68F60) : IScalar ty :=
   ⟨BitVec.ofNat _ (min (val a / scale) (2 ^ (ty.numBits - 1) - 1))⟩
 
+theorem val_wrap_of_lt {n : Nat} (h : n < 2 ^ 128) : val (wrap n) = n := by
+  simp only [val, wrap, UScalar.val, BitVec.toNat_ofNat]
+  exact Nat.mod_eq_of_lt (by simpa using h)
+
+theorem val_lt (a : U68F60) : val a < 2 ^ 128 := by
+  simpa [val] using a.bits.bv.isLt
+
+theorem eq_wrap_of_wrapOrFail {flag : Bool} {n : Nat} {r : U68F60}
+    (h : wrapOrFail flag n = ok r) : r = wrap n := by
+  unfold wrapOrFail at h
+  split at h <;> simp_all
+
 end Lusterna.Fixed

@@ -18,11 +18,10 @@ example (r : core.cell.RefMut Nat) :
 
 /-- `load_mut` on a loader that is not writable returns `AccountNotMutable`. -/
 example (l : anchor_lang.accounts.account_loader.AccountLoader Nat)
-    (h : l.loader.isWritable = false) :
-    Lusterna.Anchor.AccountLoader.loadMut id l =
+    (h : l.isWritable = false) :
+    Lusterna.AnchorLang.AccountLoader.loadMut id l =
       .ok (.Err .accountNotMutable, fun _ => ()) := by
-  simp [Lusterna.Anchor.AccountLoader.loadMut,
-    Solanalib.Anchor.AccountLoader.loadMut, h]
+  simp [Lusterna.AnchorLang.AccountLoader.loadMut, h]
 
 /-- `MAX + 1` on `U256` panics. -/
 example :
