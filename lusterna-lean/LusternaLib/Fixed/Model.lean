@@ -40,7 +40,7 @@ inductive fixed.ParseFixedError where
   | tooManyExp
   | expOverflow
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 abbrev U68F60 := fixed.types.U68F60
 
@@ -192,4 +192,4 @@ theorem eq_wrap_of_wrapOrFail {flag : Bool} {n : Nat} {r : U68F60}
   unfold wrapOrFail at h
   split at h <;> simp_all
 
-end Lusterna.Fixed
+end LusternaLib.Fixed

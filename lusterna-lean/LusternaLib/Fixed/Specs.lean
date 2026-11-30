@@ -24,7 +24,7 @@ are about the bits of the numbers.
 An `fspec` theorem of an item whose failure depends on the overflow settings holds only if the
 setting makes the item fail, and asks for that as an instance `Fact (s.overflowChecks = true)` or
 `Fact (s.debugAssertions = true)`. For the instance of `OverflowSettings` of an extracted crate,
-instance search proves it with `Lusterna.Fixed.factBoolEq`.
+instance search proves it with `LusternaLib.Fixed.factBoolEq`.
 
 Each module holds the theorems about the model and the `@[step]` theorems of the items that use
 it:

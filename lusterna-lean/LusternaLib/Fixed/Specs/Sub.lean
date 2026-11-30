@@ -10,7 +10,7 @@ public import LusternaLib.Fixed.Specs.Basic
 open Aeneas Aeneas.Std Result WP
 open Lusterna.Spec
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 theorem sub_spec (cfg : OverflowSettings) (a b : U68F60) (h : b.bits.val ≤ a.bits.val) :
     sub cfg a b ⦃ r => r.bits.val = a.bits.val - b.bits.val ⦄ := by
@@ -33,76 +33,76 @@ theorem sub_fspec (cfg : OverflowSettings) [hc : Fact (cfg.overflowChecks = true
   · assumption
   · simp [hc.out] at hr
 
-end Lusterna.Fixed
+end LusternaLib.Fixed
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithSubU68F60U68F60.sub_spec
-    [s : Lusterna.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
+    [s : LusternaLib.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
     fixed.types.U68F60.Insts.CoreOpsArithSubU68F60U68F60.sub a b
     ⦃ r => r.bits.val = a.bits.val - b.bits.val ⦄ :=
-  Lusterna.Fixed.sub_spec s a b h
+  LusternaLib.Fixed.sub_spec s a b h
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithSubU68F60U68F60.sub_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
     fixed.types.U68F60.Insts.CoreOpsArithSubU68F60U68F60.sub a b
     ⦃ r => b.bits.val ≤ a.bits.val ∧ r.bits.val = a.bits.val - b.bits.val ⦄fail :=
-  Lusterna.Fixed.sub_fspec s a b
+  LusternaLib.Fixed.sub_fspec s a b
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithSubShared0U68F60U68F60.sub_spec
-    [s : Lusterna.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
+    [s : LusternaLib.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
     fixed.types.U68F60.Insts.CoreOpsArithSubShared0U68F60U68F60.sub a b
     ⦃ r => r.bits.val = a.bits.val - b.bits.val ⦄ :=
-  Lusterna.Fixed.sub_spec s a b h
+  LusternaLib.Fixed.sub_spec s a b h
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithSubShared0U68F60U68F60.sub_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
     fixed.types.U68F60.Insts.CoreOpsArithSubShared0U68F60U68F60.sub a b
     ⦃ r => b.bits.val ≤ a.bits.val ∧ r.bits.val = a.bits.val - b.bits.val ⦄fail :=
-  Lusterna.Fixed.sub_fspec s a b
+  LusternaLib.Fixed.sub_fspec s a b
 
 @[step] theorem Shared0U68F60.Insts.CoreOpsArithSubU68F60U68F60.sub_spec
-    [s : Lusterna.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
+    [s : LusternaLib.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
     Shared0U68F60.Insts.CoreOpsArithSubU68F60U68F60.sub a b
     ⦃ r => r.bits.val = a.bits.val - b.bits.val ⦄ :=
-  Lusterna.Fixed.sub_spec s a b h
+  LusternaLib.Fixed.sub_spec s a b h
 
 @[step] theorem Shared0U68F60.Insts.CoreOpsArithSubU68F60U68F60.sub_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
     Shared0U68F60.Insts.CoreOpsArithSubU68F60U68F60.sub a b
     ⦃ r => b.bits.val ≤ a.bits.val ∧ r.bits.val = a.bits.val - b.bits.val ⦄fail :=
-  Lusterna.Fixed.sub_fspec s a b
+  LusternaLib.Fixed.sub_fspec s a b
 
 @[step] theorem Shared1U68F60.Insts.CoreOpsArithSubShared0U68F60U68F60.sub_spec
-    [s : Lusterna.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
+    [s : LusternaLib.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
     Shared1U68F60.Insts.CoreOpsArithSubShared0U68F60U68F60.sub a b
     ⦃ r => r.bits.val = a.bits.val - b.bits.val ⦄ :=
-  Lusterna.Fixed.sub_spec s a b h
+  LusternaLib.Fixed.sub_spec s a b h
 
 @[step] theorem Shared1U68F60.Insts.CoreOpsArithSubShared0U68F60U68F60.sub_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
     Shared1U68F60.Insts.CoreOpsArithSubShared0U68F60U68F60.sub a b
     ⦃ r => b.bits.val ≤ a.bits.val ∧ r.bits.val = a.bits.val - b.bits.val ⦄fail :=
-  Lusterna.Fixed.sub_fspec s a b
+  LusternaLib.Fixed.sub_fspec s a b
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithSubAssignU68F60.sub_assign_spec
-    [s : Lusterna.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
+    [s : LusternaLib.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
     fixed.types.U68F60.Insts.CoreOpsArithSubAssignU68F60.sub_assign a b
     ⦃ r => r.bits.val = a.bits.val - b.bits.val ⦄ :=
-  Lusterna.Fixed.sub_spec s a b h
+  LusternaLib.Fixed.sub_spec s a b h
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithSubAssignU68F60.sub_assign_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
     fixed.types.U68F60.Insts.CoreOpsArithSubAssignU68F60.sub_assign a b
     ⦃ r => b.bits.val ≤ a.bits.val ∧ r.bits.val = a.bits.val - b.bits.val ⦄fail :=
-  Lusterna.Fixed.sub_fspec s a b
+  LusternaLib.Fixed.sub_fspec s a b
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithSubAssignShared0U68F60.sub_assign_spec
-    [s : Lusterna.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
+    [s : LusternaLib.OverflowSettings] (a b : fixed.types.U68F60) (h : b.bits.val ≤ a.bits.val) :
     fixed.types.U68F60.Insts.CoreOpsArithSubAssignShared0U68F60.sub_assign a b
     ⦃ r => r.bits.val = a.bits.val - b.bits.val ⦄ :=
-  Lusterna.Fixed.sub_spec s a b h
+  LusternaLib.Fixed.sub_spec s a b h
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithSubAssignShared0U68F60.sub_assign_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)] (a b : fixed.types.U68F60) :
     fixed.types.U68F60.Insts.CoreOpsArithSubAssignShared0U68F60.sub_assign a b
     ⦃ r => b.bits.val ≤ a.bits.val ∧ r.bits.val = a.bits.val - b.bits.val ⦄fail :=
-  Lusterna.Fixed.sub_fspec s a b
+  LusternaLib.Fixed.sub_fspec s a b

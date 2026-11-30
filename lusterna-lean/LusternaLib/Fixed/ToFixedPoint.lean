@@ -16,7 +16,7 @@ round down.
 
 open Aeneas Aeneas.Std Result
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 open FixedPoint
 
@@ -61,4 +61,4 @@ theorem toFixedPoint_div {c : OverflowSettings} {a b r : U68F60} (h : div c a b 
     rw [Int.fdiv_eq_ediv_of_nonneg _ (by positivity)]
     norm_cast
 
-end Lusterna.Fixed
+end LusternaLib.Fixed

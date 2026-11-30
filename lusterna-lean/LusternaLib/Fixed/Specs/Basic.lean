@@ -12,7 +12,7 @@ public import LusternaSpec.FSpecScalar
 open Aeneas Aeneas.Std Result WP
 open Lusterna.Spec
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 /-- `b = b` for a `Bool`. Instance search proves `Fact (s.overflowChecks = true)` with it when the
 instance `s` sets `overflowChecks` to `true`. -/
@@ -47,4 +47,4 @@ theorem wrapOrFail_fspec {n : Nat} :
     wrapOrFail true n ⦃ r => n < 2 ^ 128 ∧ r.bits.val = n ⦄fail :=
   fspec_of_spec_pre (fun _ h => lt_of_wrapOrFail_true h) (fun h => wrapOrFail_spec true h rfl)
 
-end Lusterna.Fixed
+end LusternaLib.Fixed

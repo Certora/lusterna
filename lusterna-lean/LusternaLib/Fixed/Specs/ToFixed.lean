@@ -10,7 +10,7 @@ public import LusternaLib.Fixed.Specs.Basic
 open Aeneas Aeneas.Std Result WP
 open Lusterna.Spec
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 theorem ofNat_spec (cfg : OverflowSettings) (n : Nat) (h : n < 2 ^ 68) :
     ofNat cfg n ⦃ r => r.bits.val = n * 2 ^ 60 ⦄ := by
@@ -71,42 +71,42 @@ theorem checkedOfInt_spec (n : Int) :
   · simp only [h, ↓reduceIte]
     omega
 
-end Lusterna.Fixed
+end LusternaLib.Fixed
 
 open Aeneas.Std.ScalarElab
 
-uscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.to_fixed_spec [s : Lusterna.OverflowSettings]
+uscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.to_fixed_spec [s : LusternaLib.OverflowSettings]
     (n : «%S») (h : n.val < 2 ^ 68) :
     «%S».Insts.FixedTraitsToFixed.to_fixed n ⦃ r => r.bits.val = n.val * 2 ^ 60 ⦄ :=
-  Lusterna.Fixed.ofNat_spec s n.val h
+  LusternaLib.Fixed.ofNat_spec s n.val h
 
-uscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.to_fixed_fspec [s : Lusterna.OverflowSettings]
+uscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.to_fixed_fspec [s : LusternaLib.OverflowSettings]
     [Fact (s.debugAssertions = true)] (n : «%S») :
     «%S».Insts.FixedTraitsToFixed.to_fixed n
     ⦃ r => n.val < 2 ^ 68 ∧ r.bits.val = n.val * 2 ^ 60 ⦄fail :=
-  Lusterna.Fixed.ofNat_fspec s n.val
+  LusternaLib.Fixed.ofNat_fspec s n.val
 
 uscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.checked_to_fixed_spec (n : «%S») :
     «%S».Insts.FixedTraitsToFixed.checked_to_fixed n ⦃ r => match r with
       | some c => n.val < 2 ^ 68 ∧ c.bits.val = n.val * 2 ^ 60
       | none => 2 ^ 68 ≤ n.val ⦄ := by
   simp only [«%S».Insts.FixedTraitsToFixed.checked_to_fixed, spec_ok]
-  exact Lusterna.Fixed.checkedOfNat_spec n.val
+  exact LusternaLib.Fixed.checkedOfNat_spec n.val
 
-iscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.to_fixed_spec [s : Lusterna.OverflowSettings]
+iscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.to_fixed_spec [s : LusternaLib.OverflowSettings]
     (n : «%S») (h : 0 ≤ n.val ∧ n.val < 2 ^ 68) :
     «%S».Insts.FixedTraitsToFixed.to_fixed n ⦃ r => r.bits.val = n.val.toNat * 2 ^ 60 ⦄ :=
-  Lusterna.Fixed.ofInt_spec s n.val h
+  LusternaLib.Fixed.ofInt_spec s n.val h
 
-iscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.to_fixed_fspec [s : Lusterna.OverflowSettings]
+iscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.to_fixed_fspec [s : LusternaLib.OverflowSettings]
     [Fact (s.debugAssertions = true)] (n : «%S») :
     «%S».Insts.FixedTraitsToFixed.to_fixed n
     ⦃ r => (0 ≤ n.val ∧ n.val < 2 ^ 68) ∧ r.bits.val = n.val.toNat * 2 ^ 60 ⦄fail :=
-  Lusterna.Fixed.ofInt_fspec s n.val
+  LusternaLib.Fixed.ofInt_fspec s n.val
 
 iscalar @[step] theorem «%S».Insts.FixedTraitsToFixed.checked_to_fixed_spec (n : «%S») :
     «%S».Insts.FixedTraitsToFixed.checked_to_fixed n ⦃ r => match r with
       | some c => (0 ≤ n.val ∧ n.val < 2 ^ 68) ∧ c.bits.val = n.val.toNat * 2 ^ 60
       | none => n.val < 0 ∨ 2 ^ 68 ≤ n.val ⦄ := by
   simp only [«%S».Insts.FixedTraitsToFixed.checked_to_fixed, spec_ok]
-  exact Lusterna.Fixed.checkedOfInt_spec n.val
+  exact LusternaLib.Fixed.checkedOfInt_spec n.val

@@ -10,7 +10,7 @@ public import LusternaLib.Fixed.Specs.Basic
 open Aeneas Aeneas.Std Result WP
 open Lusterna.Spec
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 theorem bits_val_int (a : U68F60) : (int a).bits.val = a.bits.val / 2 ^ 60 * 2 ^ 60 := by
   have := bits_val_lt a
@@ -89,46 +89,46 @@ theorem round_fspec (cfg : OverflowSettings) [hc : Fact (cfg.debugAssertions = t
     simp only [val, bits_val_int, scale] at hb
     exact Or.inr hb
 
-end Lusterna.Fixed
+end LusternaLib.Fixed
 
 @[step] theorem fixed.types.U68F60.int_spec (a : fixed.types.U68F60) :
     fixed.types.U68F60.int a ⦃ r => r.bits.val = a.bits.val / 2 ^ 60 * 2 ^ 60 ⦄ := by
-  simp only [fixed.types.U68F60.int, spec_ok, Lusterna.Fixed.bits_val_int]
+  simp only [fixed.types.U68F60.int, spec_ok, LusternaLib.Fixed.bits_val_int]
 
 @[step] theorem fixed.types.U68F60.floor_spec (a : fixed.types.U68F60) :
     fixed.types.U68F60.floor a ⦃ r => r.bits.val = a.bits.val / 2 ^ 60 * 2 ^ 60 ⦄ := by
-  simp only [fixed.types.U68F60.floor, spec_ok, Lusterna.Fixed.bits_val_int]
+  simp only [fixed.types.U68F60.floor, spec_ok, LusternaLib.Fixed.bits_val_int]
 
 @[step] theorem fixed.types.U68F60.frac_spec (a : fixed.types.U68F60) :
     fixed.types.U68F60.frac a ⦃ r => r.bits.val = a.bits.val % 2 ^ 60 ⦄ := by
-  simp only [fixed.types.U68F60.frac, spec_ok, Lusterna.Fixed.bits_val_frac]
+  simp only [fixed.types.U68F60.frac, spec_ok, LusternaLib.Fixed.bits_val_frac]
 
-@[step] theorem fixed.types.U68F60.ceil_spec [s : Lusterna.OverflowSettings]
+@[step] theorem fixed.types.U68F60.ceil_spec [s : LusternaLib.OverflowSettings]
     (a : fixed.types.U68F60)
     (h : a.bits.val % 2 ^ 60 = 0 ∨ a.bits.val / 2 ^ 60 * 2 ^ 60 + 2 ^ 60 < 2 ^ 128) :
     fixed.types.U68F60.ceil a ⦃ r => r.bits.val = if a.bits.val % 2 ^ 60 = 0 then a.bits.val
       else a.bits.val / 2 ^ 60 * 2 ^ 60 + 2 ^ 60 ⦄ :=
-  Lusterna.Fixed.ceil_spec s a h
+  LusternaLib.Fixed.ceil_spec s a h
 
-@[step] theorem fixed.types.U68F60.ceil_fspec [s : Lusterna.OverflowSettings]
+@[step] theorem fixed.types.U68F60.ceil_fspec [s : LusternaLib.OverflowSettings]
     [Fact (s.debugAssertions = true)] (a : fixed.types.U68F60) :
     fixed.types.U68F60.ceil a
     ⦃ r => (a.bits.val % 2 ^ 60 = 0 ∨ a.bits.val / 2 ^ 60 * 2 ^ 60 + 2 ^ 60 < 2 ^ 128) ∧
       r.bits.val = if a.bits.val % 2 ^ 60 = 0 then a.bits.val
         else a.bits.val / 2 ^ 60 * 2 ^ 60 + 2 ^ 60 ⦄fail :=
-  Lusterna.Fixed.ceil_fspec s a
+  LusternaLib.Fixed.ceil_fspec s a
 
-@[step] theorem fixed.types.U68F60.round_spec [s : Lusterna.OverflowSettings]
+@[step] theorem fixed.types.U68F60.round_spec [s : LusternaLib.OverflowSettings]
     (a : fixed.types.U68F60)
     (h : a.bits.val % 2 ^ 60 < 2 ^ 59 ∨ a.bits.val / 2 ^ 60 * 2 ^ 60 + 2 ^ 60 < 2 ^ 128) :
     fixed.types.U68F60.round a ⦃ r => r.bits.val = if a.bits.val % 2 ^ 60 < 2 ^ 59
       then a.bits.val / 2 ^ 60 * 2 ^ 60 else a.bits.val / 2 ^ 60 * 2 ^ 60 + 2 ^ 60 ⦄ :=
-  Lusterna.Fixed.round_spec s a h
+  LusternaLib.Fixed.round_spec s a h
 
-@[step] theorem fixed.types.U68F60.round_fspec [s : Lusterna.OverflowSettings]
+@[step] theorem fixed.types.U68F60.round_fspec [s : LusternaLib.OverflowSettings]
     [Fact (s.debugAssertions = true)] (a : fixed.types.U68F60) :
     fixed.types.U68F60.round a
     ⦃ r => (a.bits.val % 2 ^ 60 < 2 ^ 59 ∨ a.bits.val / 2 ^ 60 * 2 ^ 60 + 2 ^ 60 < 2 ^ 128) ∧
       r.bits.val = if a.bits.val % 2 ^ 60 < 2 ^ 59 then a.bits.val / 2 ^ 60 * 2 ^ 60
         else a.bits.val / 2 ^ 60 * 2 ^ 60 + 2 ^ 60 ⦄fail :=
-  Lusterna.Fixed.round_fspec s a
+  LusternaLib.Fixed.round_fspec s a

@@ -189,7 +189,7 @@ pub struct ProveSubmission {
     /// The theorems (fully qualified lean name) and their proof status
     pub theorems: BTreeMap<String, TheoremStatus>,
     /// For each theorem that the submission claims to be proven and that
-    /// depends on `Lusterna.refMutWriteDropped`: the writes through a
+    /// depends on `LusternaLib.refMutWriteDropped`: the writes through a
     /// `core.cell.RefMut` that its proof goes through, and why its conclusion
     /// does not depend on them.
     pub dropped_writes: BTreeMap<String, String>,

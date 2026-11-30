@@ -42,7 +42,7 @@ def refMutWriteLinter : Linter where run := withSetOptionIn fun stx => do
       unless (← getEnv).find? declName matches some (.thmInfo _) do
         continue
       let axioms ← liftCoreM (collectAxioms declName)
-      if axioms.contains ``Lusterna.refMutWriteDropped then
+      if axioms.contains ``LusternaLib.refMutWriteDropped then
         logLint linter.lusterna.refMutWrite ref
           m!"`{declName}` depends on `core.cell.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut`. \
           Writes through a `RefMut`, such as the one that `AccountLoader::load_mut` returns, \

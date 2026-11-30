@@ -13,16 +13,16 @@ decodes to.
 The types of Aeneas's `load`, `load_mut` and `key` name `anchor_lang`
 types that Aeneas writes into the crate's own `Types.lean`. So this file
 gives `load`, `loadMut` and `key` in the namespace
-`Lusterna.AnchorLang.AccountLoader`, and the crate's `FunsExternal.lean`
+`LusternaLib.AnchorLang.AccountLoader`, and the crate's `FunsExternal.lean`
 defines the Aeneas functions from them:
 
 ```
 def anchor_lang.accounts.account_loader.AccountLoader.load_mut {T : Type}
     (_ : anchor_lang.ZeroCopy T) (_ : anchor_lang.Owner T) :=
-  Lusterna.AnchorLang.AccountLoader.loadMut (T := T) toAnchorError
+  LusternaLib.AnchorLang.AccountLoader.loadMut (T := T) toAnchorError
 ```
 
-where `toAnchorError : Lusterna.AnchorLang.Error → anchor_lang.error.Error`
+where `toAnchorError : LusternaLib.AnchorLang.Error → anchor_lang.error.Error`
 builds the crate's Anchor error.
 
 `load` and `loadMut` return the value that the loader holds. Writes through
@@ -35,7 +35,7 @@ open Aeneas.Std
 
 /-- The Anchor error codes (`anchor_lang::error::ErrorCode`) that `loadMut`
 returns. -/
-inductive Lusterna.AnchorLang.Error where
+inductive LusternaLib.AnchorLang.Error where
   /-- `AccountNotMutable`: `load_mut` on an account that is not writable. -/
   | accountNotMutable
   deriving Repr, DecidableEq
@@ -49,7 +49,7 @@ structure anchor_lang.accounts.account_loader.AccountLoader (T : Type) where
   /-- The value that the account data decodes to. -/
   value : T
 
-namespace Lusterna.AnchorLang.AccountLoader
+namespace LusternaLib.AnchorLang.AccountLoader
 
 variable {T E : Type}
 
@@ -82,4 +82,4 @@ theorem loadMut_of_writable (toError : Error → E)
     loadMut toError l = .ok (.Ok ⟨l.value⟩, fun _ => ()) := by
   simp [loadMut, h]
 
-end Lusterna.AnchorLang.AccountLoader
+end LusternaLib.AnchorLang.AccountLoader

@@ -15,7 +15,7 @@ This module does not define `uint.fmt`, which `Display` and `Debug` call.
 
 @[expose] public section
 
-open Aeneas Aeneas.Std Result Lusterna.Uint
+open Aeneas Aeneas.Std Result LusternaLib.Uint
 
 def uint.zero (N : Std.Usize) : Result (Array Std.U64 N) :=
   ok (ofNat N 0)
@@ -79,13 +79,13 @@ def uint.cmp {N : Std.Usize} (a b : Array Std.U64 N) : Result Ordering :=
   ok (compare (val a) (val b))
 
 def uint.add {N : Std.Usize} (a b : Array Std.U64 N) : Result (Array Std.U64 N) :=
-  Lusterna.Uint.add a b
+  LusternaLib.Uint.add a b
 
 def uint.sub {N : Std.Usize} (a b : Array Std.U64 N) : Result (Array Std.U64 N) :=
-  Lusterna.Uint.sub a b
+  LusternaLib.Uint.sub a b
 
 def uint.mul {N : Std.Usize} (a b : Array Std.U64 N) : Result (Array Std.U64 N) :=
-  Lusterna.Uint.mul a b
+  LusternaLib.Uint.mul a b
 
 def uint.mul_u64 {N : Std.Usize} (a : Array Std.U64 N) (b : Std.U64) : Result (Array Std.U64 N) :=
   ofNatOrFail N (val a * b.val)
@@ -103,10 +103,10 @@ def uint.div_mod {N : Std.Usize} (a b : Array Std.U64 N) :
   divMod a b
 
 def uint.shl {N : Std.Usize} (a s : Array Std.U64 N) : Result (Array Std.U64 N) :=
-  Lusterna.Uint.shl a s
+  LusternaLib.Uint.shl a s
 
 def uint.shr {N : Std.Usize} (a s : Array Std.U64 N) : Result (Array Std.U64 N) :=
-  Lusterna.Uint.shr a s
+  LusternaLib.Uint.shr a s
 
 def uint.overflowing_add {N : Std.Usize} (a b : Array Std.U64 N) :
     Result ((Array Std.U64 N) × Bool) :=

@@ -69,7 +69,7 @@ unbounded model, and the bounded on-chain representation is a separate refinemen
 
 @[expose] public section
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 /-- A binary fixed-point number with arbitrary width and with `n` fractional bits.
 
@@ -909,4 +909,4 @@ theorem abs_sub_toRat_divTrunc_lt (f₁ f₂ : FixedPoint n) (h₂ : f₂ ≠ 0)
 
 end FixedPoint
 
-end Lusterna.Fixed
+end LusternaLib.Fixed

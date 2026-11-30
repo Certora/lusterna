@@ -9,7 +9,7 @@ public import LusternaLib.Fixed.Specs.Basic
 
 open Aeneas Aeneas.Std Result WP
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 theorem checkedAdd_spec (a b : U68F60) :
     match checkedAdd a b with
@@ -72,21 +72,21 @@ theorem bits_val_saturatingMul (a b : U68F60) :
     (saturatingMul a b).bits.val = min (a.bits.val * b.bits.val / 2 ^ 60) (2 ^ 128 - 1) :=
   bits_val_wrap_of_lt (by simp only [val, scale]; omega)
 
-end Lusterna.Fixed
+end LusternaLib.Fixed
 
 @[step] theorem fixed.types.U68F60.checked_add_spec (a b : fixed.types.U68F60) :
     fixed.types.U68F60.checked_add a b ⦃ r => match r with
       | some c => a.bits.val + b.bits.val < 2 ^ 128 ∧ c.bits.val = a.bits.val + b.bits.val
       | none => 2 ^ 128 ≤ a.bits.val + b.bits.val ⦄ := by
   simp only [fixed.types.U68F60.checked_add, spec_ok]
-  exact Lusterna.Fixed.checkedAdd_spec a b
+  exact LusternaLib.Fixed.checkedAdd_spec a b
 
 @[step] theorem fixed.types.U68F60.checked_sub_spec (a b : fixed.types.U68F60) :
     fixed.types.U68F60.checked_sub a b ⦃ r => match r with
       | some c => b.bits.val ≤ a.bits.val ∧ c.bits.val = a.bits.val - b.bits.val
       | none => a.bits.val < b.bits.val ⦄ := by
   simp only [fixed.types.U68F60.checked_sub, spec_ok]
-  exact Lusterna.Fixed.checkedSub_spec a b
+  exact LusternaLib.Fixed.checkedSub_spec a b
 
 @[step] theorem fixed.types.U68F60.checked_mul_spec (a b : fixed.types.U68F60) :
     fixed.types.U68F60.checked_mul a b ⦃ r => match r with
@@ -94,7 +94,7 @@ end Lusterna.Fixed
           c.bits.val = a.bits.val * b.bits.val / 2 ^ 60
       | none => 2 ^ 128 ≤ a.bits.val * b.bits.val / 2 ^ 60 ⦄ := by
   simp only [fixed.types.U68F60.checked_mul, spec_ok]
-  exact Lusterna.Fixed.checkedMul_spec a b
+  exact LusternaLib.Fixed.checkedMul_spec a b
 
 @[step] theorem fixed.types.U68F60.checked_div_spec (a b : fixed.types.U68F60) :
     fixed.types.U68F60.checked_div a b ⦃ r => match r with
@@ -102,18 +102,18 @@ end Lusterna.Fixed
           c.bits.val = a.bits.val * 2 ^ 60 / b.bits.val
       | none => b.bits.val = 0 ∨ 2 ^ 128 ≤ a.bits.val * 2 ^ 60 / b.bits.val ⦄ := by
   simp only [fixed.types.U68F60.checked_div, spec_ok]
-  exact Lusterna.Fixed.checkedDiv_spec a b
+  exact LusternaLib.Fixed.checkedDiv_spec a b
 
 @[step] theorem fixed.types.U68F60.saturating_add_spec (a b : fixed.types.U68F60) :
     fixed.types.U68F60.saturating_add a b
     ⦃ r => r.bits.val = min (a.bits.val + b.bits.val) (2 ^ 128 - 1) ⦄ := by
-  simp only [fixed.types.U68F60.saturating_add, spec_ok, Lusterna.Fixed.bits_val_saturatingAdd]
+  simp only [fixed.types.U68F60.saturating_add, spec_ok, LusternaLib.Fixed.bits_val_saturatingAdd]
 
 @[step] theorem fixed.types.U68F60.saturating_sub_spec (a b : fixed.types.U68F60) :
     fixed.types.U68F60.saturating_sub a b ⦃ r => r.bits.val = a.bits.val - b.bits.val ⦄ := by
-  simp only [fixed.types.U68F60.saturating_sub, spec_ok, Lusterna.Fixed.bits_val_saturatingSub]
+  simp only [fixed.types.U68F60.saturating_sub, spec_ok, LusternaLib.Fixed.bits_val_saturatingSub]
 
 @[step] theorem fixed.types.U68F60.saturating_mul_spec (a b : fixed.types.U68F60) :
     fixed.types.U68F60.saturating_mul a b
     ⦃ r => r.bits.val = min (a.bits.val * b.bits.val / 2 ^ 60) (2 ^ 128 - 1) ⦄ := by
-  simp only [fixed.types.U68F60.saturating_mul, spec_ok, Lusterna.Fixed.bits_val_saturatingMul]
+  simp only [fixed.types.U68F60.saturating_mul, spec_ok, LusternaLib.Fixed.bits_val_saturatingMul]

@@ -26,11 +26,11 @@ open Aeneas Aeneas.Std Result WP
     fixed.types.U68F60.Insts.CoreCmpPartialOrdU68F60.partial_cmp a b
     ⦃ r => r = some (compare a.bits.val b.bits.val) ⦄ := by
   simp only [fixed.types.U68F60.Insts.CoreCmpPartialOrdU68F60.partial_cmp, spec_ok,
-    Lusterna.Fixed.val]
+    LusternaLib.Fixed.val]
 
 @[step] theorem fixed.types.U68F60.Insts.CoreCmpOrd.cmp_spec (a b : fixed.types.U68F60) :
     fixed.types.U68F60.Insts.CoreCmpOrd.cmp a b ⦃ r => r = compare a.bits.val b.bits.val ⦄ := by
-  simp only [fixed.types.U68F60.Insts.CoreCmpOrd.cmp, spec_ok, Lusterna.Fixed.val]
+  simp only [fixed.types.U68F60.Insts.CoreCmpOrd.cmp, spec_ok, LusternaLib.Fixed.val]
 
 @[step] theorem fixed.types.U68F60.Insts.CoreCmpPartialEqU64.eq_spec
     (a : fixed.types.U68F60) (n : U64) :
@@ -44,4 +44,4 @@ open Aeneas Aeneas.Std Result WP
     fixed.types.U68F60.Insts.CoreCmpPartialOrdU64.partial_cmp a n
     ⦃ r => r = some (compare a.bits.val (n.val * 2 ^ 60)) ⦄ := by
   simp only [fixed.types.U68F60.Insts.CoreCmpPartialOrdU64.partial_cmp, spec_ok,
-    Lusterna.Fixed.val, Lusterna.Fixed.scale]
+    LusternaLib.Fixed.val, LusternaLib.Fixed.scale]

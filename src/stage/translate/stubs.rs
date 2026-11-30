@@ -11,7 +11,7 @@ const STUBS_TOML: &str = include_str!("../../../lusterna-stubs/stubs.toml");
 /// The Lean module `Extraction/Lusterna.lean` of a Solana crate, with
 /// `{imports}` standing for the imports of the `lean` modules of the
 /// stubs and `{instance}` for the instance of
-/// `Lusterna.OverflowSettings`.
+/// `LusternaLib.OverflowSettings`.
 const LUSTERNA_LEAN_TEMPLATE: &str = include_str!("res/lusterna.lean.template");
 
 #[derive(Debug, thiserror::Error)]
@@ -19,7 +19,7 @@ pub enum StubsError {
     #[error(transparent)]
     Cargo(#[from] CargoError),
     #[error(
-        "the release profile gives `{first}` and `{second}` different overflow settings, but the Lean models take one `Lusterna.OverflowSettings`"
+        "the release profile gives `{first}` and `{second}` different overflow settings, but the Lean models take one `LusternaLib.OverflowSettings`"
     )]
     DifferentSettings { first: String, second: String },
 }
@@ -32,7 +32,7 @@ pub(super) struct Stub {
     /// The `LusternaLib` module with the Lean models of the items of the
     /// crate, if the crate has items in the extraction.
     lean: Option<String>,
-    /// Whether the Lean models take a `Lusterna.OverflowSettings`.
+    /// Whether the Lean models take a `LusternaLib.OverflowSettings`.
     overflow_settings: bool,
 }
 
@@ -85,7 +85,7 @@ pub(super) fn patch_args() -> Vec<String> {
 }
 
 /// The content of `Extraction/Lusterna.lean`: an import of the `lean` module
-/// of each stub, and an instance of `Lusterna.OverflowSettings` with
+/// of each stub, and an instance of `LusternaLib.OverflowSettings` with
 /// the settings that the release profile of the workspace manifest
 /// `manifest` gives to the stubs with `overflow_settings`. Fails if it gives
 /// them different settings.
@@ -113,7 +113,7 @@ pub(super) fn lean_module(stubs: &[Stub], manifest: &Path) -> Result<String, Stu
     let instance = settings
         .map(|(_, (overflow_checks, debug_assertions))| {
             format!(
-                "instance : Lusterna.OverflowSettings := {{ overflowChecks := {overflow_checks}, debugAssertions := {debug_assertions} }}\n"
+                "instance : LusternaLib.OverflowSettings := {{ overflowChecks := {overflow_checks}, debugAssertions := {debug_assertions} }}\n"
             )
         })
         .unwrap_or_default();
@@ -160,7 +160,7 @@ mod tests {
         assert!(module.contains("public import LusternaLib.Fixed\n"));
         assert!(module.contains("public import LusternaLib.Uint\n"));
         assert!(module.contains(
-            "instance : Lusterna.OverflowSettings := { overflowChecks := false, debugAssertions := true }\n"
+            "instance : LusternaLib.OverflowSettings := { overflowChecks := false, debugAssertions := true }\n"
         ));
         assert!(!module.contains("fixed-macro-impl"));
     }

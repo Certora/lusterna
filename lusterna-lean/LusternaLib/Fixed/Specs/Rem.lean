@@ -10,7 +10,7 @@ public import LusternaLib.Fixed.Specs.Basic
 open Aeneas Aeneas.Std Result WP
 open Lusterna.Spec
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 theorem rem_spec (a b : U68F60) (h0 : b.bits.val ≠ 0) :
     rem a b ⦃ r => r.bits.val = a.bits.val % b.bits.val ⦄ := by
@@ -32,52 +32,52 @@ theorem rem_fspec (a b : U68F60) :
   · simp at hr
   · assumption
 
-end Lusterna.Fixed
+end LusternaLib.Fixed
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithRemU68F60U68F60.rem_spec
     (a b : fixed.types.U68F60) (h0 : b.bits.val ≠ 0) :
     fixed.types.U68F60.Insts.CoreOpsArithRemU68F60U68F60.rem a b
     ⦃ r => r.bits.val = a.bits.val % b.bits.val ⦄ :=
-  Lusterna.Fixed.rem_spec a b h0
+  LusternaLib.Fixed.rem_spec a b h0
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithRemU68F60U68F60.rem_fspec
     (a b : fixed.types.U68F60) :
     fixed.types.U68F60.Insts.CoreOpsArithRemU68F60U68F60.rem a b
     ⦃ r => b.bits.val ≠ 0 ∧ r.bits.val = a.bits.val % b.bits.val ⦄fail :=
-  Lusterna.Fixed.rem_fspec a b
+  LusternaLib.Fixed.rem_fspec a b
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithRemShared0U68F60U68F60.rem_spec
     (a b : fixed.types.U68F60) (h0 : b.bits.val ≠ 0) :
     fixed.types.U68F60.Insts.CoreOpsArithRemShared0U68F60U68F60.rem a b
     ⦃ r => r.bits.val = a.bits.val % b.bits.val ⦄ :=
-  Lusterna.Fixed.rem_spec a b h0
+  LusternaLib.Fixed.rem_spec a b h0
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithRemShared0U68F60U68F60.rem_fspec
     (a b : fixed.types.U68F60) :
     fixed.types.U68F60.Insts.CoreOpsArithRemShared0U68F60U68F60.rem a b
     ⦃ r => b.bits.val ≠ 0 ∧ r.bits.val = a.bits.val % b.bits.val ⦄fail :=
-  Lusterna.Fixed.rem_fspec a b
+  LusternaLib.Fixed.rem_fspec a b
 
 @[step] theorem Shared0U68F60.Insts.CoreOpsArithRemU68F60U68F60.rem_spec
     (a b : fixed.types.U68F60) (h0 : b.bits.val ≠ 0) :
     Shared0U68F60.Insts.CoreOpsArithRemU68F60U68F60.rem a b
     ⦃ r => r.bits.val = a.bits.val % b.bits.val ⦄ :=
-  Lusterna.Fixed.rem_spec a b h0
+  LusternaLib.Fixed.rem_spec a b h0
 
 @[step] theorem Shared0U68F60.Insts.CoreOpsArithRemU68F60U68F60.rem_fspec
     (a b : fixed.types.U68F60) :
     Shared0U68F60.Insts.CoreOpsArithRemU68F60U68F60.rem a b
     ⦃ r => b.bits.val ≠ 0 ∧ r.bits.val = a.bits.val % b.bits.val ⦄fail :=
-  Lusterna.Fixed.rem_fspec a b
+  LusternaLib.Fixed.rem_fspec a b
 
 @[step] theorem Shared1U68F60.Insts.CoreOpsArithRemShared0U68F60U68F60.rem_spec
     (a b : fixed.types.U68F60) (h0 : b.bits.val ≠ 0) :
     Shared1U68F60.Insts.CoreOpsArithRemShared0U68F60U68F60.rem a b
     ⦃ r => r.bits.val = a.bits.val % b.bits.val ⦄ :=
-  Lusterna.Fixed.rem_spec a b h0
+  LusternaLib.Fixed.rem_spec a b h0
 
 @[step] theorem Shared1U68F60.Insts.CoreOpsArithRemShared0U68F60U68F60.rem_fspec
     (a b : fixed.types.U68F60) :
     Shared1U68F60.Insts.CoreOpsArithRemShared0U68F60U68F60.rem a b
     ⦃ r => b.bits.val ≠ 0 ∧ r.bits.val = a.bits.val % b.bits.val ⦄fail :=
-  Lusterna.Fixed.rem_fspec a b
+  LusternaLib.Fixed.rem_fspec a b

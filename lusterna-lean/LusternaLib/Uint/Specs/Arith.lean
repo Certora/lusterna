@@ -8,9 +8,9 @@ public import LusternaLib.Uint.Specs.Basic
 @[expose] public section
 
 open Aeneas Aeneas.Std Result WP
-open Lusterna.Spec Lusterna.Uint
+open Lusterna.Spec LusternaLib.Uint
 
-namespace Lusterna.Uint
+namespace LusternaLib.Uint
 
 theorem divMod_spec {n : Usize} (a b : Array U64 n) (h0 : val b ≠ 0) :
     divMod a b ⦃ r => val r.1 = val a / val b ∧ val r.2 = val a % val b ⦄ := by
@@ -28,7 +28,7 @@ theorem ne_zero_of_divMod {n : Usize} {a b : Array U64 n} {r} (h : divMod a b = 
   · simp at h
   · assumption
 
-end Lusterna.Uint
+end LusternaLib.Uint
 
 @[step] theorem uint.add_spec {N : Usize} (a b : Array U64 N) (h : val a + val b < modulus N) :
     uint.add a b ⦃ r => val r = val a + val b ⦄ :=
@@ -41,14 +41,14 @@ end Lusterna.Uint
 @[step] theorem uint.sub_spec {N : Usize} (a b : Array U64 N) (h : val b ≤ val a) :
     uint.sub a b ⦃ r => val r = val a - val b ⦄ := by
   have := val_lt a
-  simp only [uint.sub, Lusterna.Uint.sub, h, ↓reduceIte, spec_ok]
+  simp only [uint.sub, LusternaLib.Uint.sub, h, ↓reduceIte, spec_ok]
   exact val_ofNat_of_lt (by omega)
 
 @[step] theorem uint.sub_fspec {N : Usize} (a b : Array U64 N) :
     uint.sub a b ⦃ r => val b ≤ val a ∧ val r = val a - val b ⦄fail := by
   apply fspec_of_spec_pre _ (uint.sub_spec a b)
   intro r hr
-  simp only [uint.sub, Lusterna.Uint.sub] at hr
+  simp only [uint.sub, LusternaLib.Uint.sub] at hr
   split at hr
   · assumption
   · simp at hr

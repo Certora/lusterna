@@ -8,9 +8,9 @@ public import LusternaLib.Uint.Specs.Basic
 @[expose] public section
 
 open Aeneas Aeneas.Std Result WP
-open Lusterna.Spec Lusterna.Uint
+open Lusterna.Spec LusternaLib.Uint
 
-namespace Lusterna.Uint
+namespace LusternaLib.Uint
 
 theorem toUScalar_spec (ty : UScalarTy) {n : Usize} (a : Array U64 n)
     (h : val a < 2 ^ ty.numBits) :
@@ -27,7 +27,7 @@ theorem toUScalar_fspec (ty : UScalarTy) {n : Usize} (a : Array U64 n) :
   · assumption
   · simp at hr
 
-end Lusterna.Uint
+end LusternaLib.Uint
 
 @[step] theorem uint.from_u64_spec (N : Usize) (v : U64) (hN : 0 < N.val) :
     uint.from_u64 N v ⦃ r => val r = v.val ⦄ := by

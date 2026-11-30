@@ -10,7 +10,7 @@ public import LusternaLib.Fixed.Specs.Basic
 open Aeneas Aeneas.Std Result WP
 open Lusterna.Spec
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 theorem uscalar_val_ofNat {ty : UScalarTy} {i : Nat} (h : i < 2 ^ ty.numBits) :
     (⟨BitVec.ofNat ty.numBits i⟩ : UScalar ty).val = i := by
@@ -115,20 +115,20 @@ theorem val_saturatingToIScalar (ty : IScalarTy) (a : U68F60) :
   have : 0 < 2 ^ (ty.numBits - 1) := Nat.two_pow_pos _
   exact iscalar_val_ofNat (by simp only [val, scale]; omega)
 
-end Lusterna.Fixed
+end LusternaLib.Fixed
 
 open Aeneas.Std.ScalarElab
 
 uscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.from_fixed_spec
-    [s : Lusterna.OverflowSettings] (a : fixed.types.U68F60) (h : a.bits.val / 2 ^ 60 ≤ «%S».max) :
+    [s : LusternaLib.OverflowSettings] (a : fixed.types.U68F60) (h : a.bits.val / 2 ^ 60 ≤ «%S».max) :
     «%S».Insts.FixedTraitsFromFixed.from_fixed a ⦃ r => r.val = a.bits.val / 2 ^ 60 ⦄ :=
-  Lusterna.Fixed.toUScalar_spec s _ a (by scalar_tac)
+  LusternaLib.Fixed.toUScalar_spec s _ a (by scalar_tac)
 
 uscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.from_fixed_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.debugAssertions = true)] (a : fixed.types.U68F60) :
+    [s : LusternaLib.OverflowSettings] [Fact (s.debugAssertions = true)] (a : fixed.types.U68F60) :
     «%S».Insts.FixedTraitsFromFixed.from_fixed a
     ⦃ r => a.bits.val / 2 ^ 60 ≤ «%S».max ∧ r.val = a.bits.val / 2 ^ 60 ⦄fail :=
-  fspec_mono (Lusterna.Fixed.toUScalar_fspec s _ a) fun _ h => ⟨by scalar_tac, h.2⟩
+  fspec_mono (LusternaLib.Fixed.toUScalar_fspec s _ a) fun _ h => ⟨by scalar_tac, h.2⟩
 
 uscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.checked_from_fixed_spec
     (a : fixed.types.U68F60) :
@@ -136,7 +136,7 @@ uscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.checked_from_fixed_spe
       | some x => a.bits.val / 2 ^ 60 ≤ «%S».max ∧ x.val = a.bits.val / 2 ^ 60
       | none => «%S».max < a.bits.val / 2 ^ 60 ⦄ := by
   simp only [«%S».Insts.FixedTraitsFromFixed.checked_from_fixed, spec_ok]
-  have h := Lusterna.Fixed.checkedToUScalar_spec UScalarTy.«%S» a
+  have h := LusternaLib.Fixed.checkedToUScalar_spec UScalarTy.«%S» a
   split at h
   · rename_i heq
     rw [heq]
@@ -150,22 +150,22 @@ uscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.saturating_from_fixed_
     «%S».Insts.FixedTraitsFromFixed.saturating_from_fixed a
     ⦃ r => r.val = min (a.bits.val / 2 ^ 60) «%S».max ⦄ := by
   simp only [«%S».Insts.FixedTraitsFromFixed.saturating_from_fixed, spec_ok,
-    Lusterna.Fixed.val_saturatingToUScalar]
+    LusternaLib.Fixed.val_saturatingToUScalar]
   scalar_tac
 
 iscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.from_fixed_spec
-    [s : Lusterna.OverflowSettings] (a : fixed.types.U68F60)
+    [s : LusternaLib.OverflowSettings] (a : fixed.types.U68F60)
     (h : ((a.bits.val / 2 ^ 60 : Nat) : Int) ≤ «%S».max) :
     «%S».Insts.FixedTraitsFromFixed.from_fixed a
     ⦃ r => r.val = ((a.bits.val / 2 ^ 60 : Nat) : Int) ⦄ :=
-  Lusterna.Fixed.toIScalar_spec s _ a (by scalar_tac)
+  LusternaLib.Fixed.toIScalar_spec s _ a (by scalar_tac)
 
 iscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.from_fixed_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.debugAssertions = true)] (a : fixed.types.U68F60) :
+    [s : LusternaLib.OverflowSettings] [Fact (s.debugAssertions = true)] (a : fixed.types.U68F60) :
     «%S».Insts.FixedTraitsFromFixed.from_fixed a
     ⦃ r => ((a.bits.val / 2 ^ 60 : Nat) : Int) ≤ «%S».max ∧
       r.val = ((a.bits.val / 2 ^ 60 : Nat) : Int) ⦄fail :=
-  fspec_mono (Lusterna.Fixed.toIScalar_fspec s _ a) fun _ h => ⟨by scalar_tac, h.2⟩
+  fspec_mono (LusternaLib.Fixed.toIScalar_fspec s _ a) fun _ h => ⟨by scalar_tac, h.2⟩
 
 iscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.checked_from_fixed_spec
     (a : fixed.types.U68F60) :
@@ -174,7 +174,7 @@ iscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.checked_from_fixed_spe
           x.val = ((a.bits.val / 2 ^ 60 : Nat) : Int)
       | none => «%S».max < ((a.bits.val / 2 ^ 60 : Nat) : Int) ⦄ := by
   simp only [«%S».Insts.FixedTraitsFromFixed.checked_from_fixed, spec_ok]
-  have h := Lusterna.Fixed.checkedToIScalar_spec IScalarTy.«%S» a
+  have h := LusternaLib.Fixed.checkedToIScalar_spec IScalarTy.«%S» a
   split at h
   · rename_i heq
     rw [heq]
@@ -188,5 +188,5 @@ iscalar @[step] theorem «%S».Insts.FixedTraitsFromFixed.saturating_from_fixed_
     «%S».Insts.FixedTraitsFromFixed.saturating_from_fixed a
     ⦃ r => r.val = min ((a.bits.val / 2 ^ 60 : Nat) : Int) «%S».max ⦄ := by
   simp only [«%S».Insts.FixedTraitsFromFixed.saturating_from_fixed, spec_ok,
-    Lusterna.Fixed.val_saturatingToIScalar]
+    LusternaLib.Fixed.val_saturatingToIScalar]
   scalar_tac

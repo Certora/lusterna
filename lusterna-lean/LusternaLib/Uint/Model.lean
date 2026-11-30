@@ -15,7 +15,7 @@ macro `construct_uint!` gives every number at least one limb.
 
 open Aeneas Aeneas.Std Result
 
-namespace Lusterna.Uint
+namespace LusternaLib.Uint
 
 /-- The value of the limbs `l`, with the lowest limb first. -/
 def limbsVal : List Std.U64 → Nat
@@ -80,4 +80,4 @@ def shl {n : Std.Usize} (a s : Array Std.U64 n) : Result (Array Std.U64 n) :=
 def shr {n : Std.Usize} (a s : Array Std.U64 n) : Result (Array Std.U64 n) :=
   if val s < 2 ^ UScalarTy.Usize.numBits then ok (ofNat n (val a / 2 ^ val s)) else fail .panic
 
-end Lusterna.Uint
+end LusternaLib.Uint

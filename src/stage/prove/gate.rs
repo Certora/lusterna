@@ -10,7 +10,7 @@
 //! 7. Every labelled theorem, every theorem of an added invariant and every
 //!    theorem that is not proven has a status in the submission.
 //! 8. Every theorem that the submission claims to be proven and that depends on
-//!    `Lusterna.refMutWriteDropped` has an entry in its `dropped_writes`.
+//!    `LusternaLib.refMutWriteDropped` has an entry in its `dropped_writes`.
 //!
 //! Then it groups the statuses of the submission by property.
 //!
@@ -439,7 +439,7 @@ fn check_statuses_are_complete(
 }
 
 /// Fails if a theorem in `claimed_proven` depends on
-/// `Lusterna.refMutWriteDropped` and has no entry in the `dropped_writes` of
+/// `LusternaLib.refMutWriteDropped` and has no entry in the `dropped_writes` of
 /// `submission`. Skips a name that is not in `spec_theorems`.
 fn check_dropped_writes_explained(
     submission: &ProveSubmission,
@@ -519,7 +519,7 @@ impl ProveGateFailure {
             ),
             ProveGateFailure::UnexplainedDroppedWrites { theorems } => format!(
                 "Your submission claims that these theorems are proven, but each depends on the \
-                 axiom `Lusterna.refMutWriteDropped`, and your submission gives them no entry in \
+                 axiom `LusternaLib.refMutWriteDropped`, and your submission gives them no entry in \
                  `dropped_writes`:\n\n{}\n\n\
                  The proof of each goes through `deref_mut` of a `core.cell.RefMut`, and the \
                  translation drops every write through a `RefMut`. A theorem that holds only \

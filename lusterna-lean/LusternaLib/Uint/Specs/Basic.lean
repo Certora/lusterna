@@ -11,7 +11,7 @@ public import LusternaSpec.FSpecScalar
 open Aeneas Aeneas.Std Result WP
 open Lusterna.Spec
 
-namespace Lusterna.Uint
+namespace LusternaLib.Uint
 
 private theorem limbsVal_ofFn (k m : Nat) :
     limbsVal (List.ofFn fun (i : Fin k) => (⟨BitVec.ofNat _ (m / 2 ^ (64 * i.val))⟩ : U64)) =
@@ -70,4 +70,4 @@ theorem ofNatOrFail_fspec (n : Usize) (m : Nat) :
   · assumption
   · simp at hr
 
-end Lusterna.Uint
+end LusternaLib.Uint

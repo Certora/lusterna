@@ -53,7 +53,7 @@ pub struct TheoremCheck {
     /// The axioms that leave the theorem unproven: empty if it is proven.
     /// `None` if the check ran without `axioms`.
     pub axioms: Option<Vec<String>>,
-    /// The theorem depends on `Lusterna.refMutWriteDropped`: a write through
+    /// The theorem depends on `LusternaLib.refMutWriteDropped`: a write through
     /// a `core.cell.RefMut` that it goes through is dropped. `None` if the
     /// check ran without `axioms`.
     pub drops_writes: Option<bool>,

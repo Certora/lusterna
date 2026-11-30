@@ -11,7 +11,7 @@ declares it.
 
 @[expose] public section
 
-namespace Lusterna
+namespace LusternaLib
 
 /-- The overflow settings that the release profile of the target crate gives
 to the replaced crates. -/
@@ -21,4 +21,4 @@ class OverflowSettings where
   /-- `debug-assertions` -/
   debugAssertions : Bool
 
-end Lusterna
+end LusternaLib

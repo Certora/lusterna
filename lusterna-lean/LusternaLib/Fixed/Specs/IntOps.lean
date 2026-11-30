@@ -10,7 +10,7 @@ public import LusternaLib.Fixed.Specs.Basic
 open Aeneas Aeneas.Std Result WP
 open Lusterna.Spec
 
-namespace Lusterna.Fixed
+namespace LusternaLib.Fixed
 
 theorem mulInt_spec (cfg : OverflowSettings) (a : U68F60) (n : U128)
     (h : a.bits.val * n.val < 2 ^ 128) :
@@ -44,80 +44,80 @@ theorem divInt_fspec (a : U68F60) (n : U128) :
   · simp at hr
   · assumption
 
-end Lusterna.Fixed
+end LusternaLib.Fixed
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithMulU128U68F60.mul_spec
-    [s : Lusterna.OverflowSettings] (a : fixed.types.U68F60) (n : U128)
+    [s : LusternaLib.OverflowSettings] (a : fixed.types.U68F60) (n : U128)
     (h : a.bits.val * n.val < 2 ^ 128) :
     fixed.types.U68F60.Insts.CoreOpsArithMulU128U68F60.mul a n
     ⦃ r => r.bits.val = a.bits.val * n.val ⦄ :=
-  Lusterna.Fixed.mulInt_spec s a n h
+  LusternaLib.Fixed.mulInt_spec s a n h
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithMulU128U68F60.mul_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)]
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)]
     (a : fixed.types.U68F60) (n : U128) :
     fixed.types.U68F60.Insts.CoreOpsArithMulU128U68F60.mul a n
     ⦃ r => a.bits.val * n.val < 2 ^ 128 ∧ r.bits.val = a.bits.val * n.val ⦄fail :=
-  Lusterna.Fixed.mulInt_fspec s a n
+  LusternaLib.Fixed.mulInt_fspec s a n
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithMulAssignU128.mul_assign_spec
-    [s : Lusterna.OverflowSettings] (a : fixed.types.U68F60) (n : U128)
+    [s : LusternaLib.OverflowSettings] (a : fixed.types.U68F60) (n : U128)
     (h : a.bits.val * n.val < 2 ^ 128) :
     fixed.types.U68F60.Insts.CoreOpsArithMulAssignU128.mul_assign a n
     ⦃ r => r.bits.val = a.bits.val * n.val ⦄ :=
-  Lusterna.Fixed.mulInt_spec s a n h
+  LusternaLib.Fixed.mulInt_spec s a n h
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithMulAssignU128.mul_assign_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)]
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)]
     (a : fixed.types.U68F60) (n : U128) :
     fixed.types.U68F60.Insts.CoreOpsArithMulAssignU128.mul_assign a n
     ⦃ r => a.bits.val * n.val < 2 ^ 128 ∧ r.bits.val = a.bits.val * n.val ⦄fail :=
-  Lusterna.Fixed.mulInt_fspec s a n
+  LusternaLib.Fixed.mulInt_fspec s a n
 
 @[step] theorem U128.Insts.CoreOpsArithMulU68F60U68F60.mul_spec
-    [s : Lusterna.OverflowSettings] (n : U128) (a : fixed.types.U68F60)
+    [s : LusternaLib.OverflowSettings] (n : U128) (a : fixed.types.U68F60)
     (h : a.bits.val * n.val < 2 ^ 128) :
     U128.Insts.CoreOpsArithMulU68F60U68F60.mul n a
     ⦃ r => r.bits.val = a.bits.val * n.val ⦄ :=
-  Lusterna.Fixed.mulInt_spec s a n h
+  LusternaLib.Fixed.mulInt_spec s a n h
 
 @[step] theorem U128.Insts.CoreOpsArithMulU68F60U68F60.mul_fspec
-    [s : Lusterna.OverflowSettings] [Fact (s.overflowChecks = true)]
+    [s : LusternaLib.OverflowSettings] [Fact (s.overflowChecks = true)]
     (n : U128) (a : fixed.types.U68F60) :
     U128.Insts.CoreOpsArithMulU68F60U68F60.mul n a
     ⦃ r => a.bits.val * n.val < 2 ^ 128 ∧ r.bits.val = a.bits.val * n.val ⦄fail :=
-  Lusterna.Fixed.mulInt_fspec s a n
+  LusternaLib.Fixed.mulInt_fspec s a n
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithDivU128U68F60.div_spec
     (a : fixed.types.U68F60) (n : U128) (h0 : n.val ≠ 0) :
     fixed.types.U68F60.Insts.CoreOpsArithDivU128U68F60.div a n
     ⦃ r => r.bits.val = a.bits.val / n.val ⦄ :=
-  Lusterna.Fixed.divInt_spec a n h0
+  LusternaLib.Fixed.divInt_spec a n h0
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithDivU128U68F60.div_fspec
     (a : fixed.types.U68F60) (n : U128) :
     fixed.types.U68F60.Insts.CoreOpsArithDivU128U68F60.div a n
     ⦃ r => n.val ≠ 0 ∧ r.bits.val = a.bits.val / n.val ⦄fail :=
-  Lusterna.Fixed.divInt_fspec a n
+  LusternaLib.Fixed.divInt_fspec a n
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithDivAssignU128.div_assign_spec
     (a : fixed.types.U68F60) (n : U128) (h0 : n.val ≠ 0) :
     fixed.types.U68F60.Insts.CoreOpsArithDivAssignU128.div_assign a n
     ⦃ r => r.bits.val = a.bits.val / n.val ⦄ :=
-  Lusterna.Fixed.divInt_spec a n h0
+  LusternaLib.Fixed.divInt_spec a n h0
 
 @[step] theorem fixed.types.U68F60.Insts.CoreOpsArithDivAssignU128.div_assign_fspec
     (a : fixed.types.U68F60) (n : U128) :
     fixed.types.U68F60.Insts.CoreOpsArithDivAssignU128.div_assign a n
     ⦃ r => n.val ≠ 0 ∧ r.bits.val = a.bits.val / n.val ⦄fail :=
-  Lusterna.Fixed.divInt_fspec a n
+  LusternaLib.Fixed.divInt_fspec a n
 
 @[step] theorem fixed.types.U68F60.unwrapped_div_int_spec
     (a : fixed.types.U68F60) (n : U128) (h0 : n.val ≠ 0) :
     fixed.types.U68F60.unwrapped_div_int a n ⦃ r => r.bits.val = a.bits.val / n.val ⦄ :=
-  Lusterna.Fixed.divInt_spec a n h0
+  LusternaLib.Fixed.divInt_spec a n h0
 
 @[step] theorem fixed.types.U68F60.unwrapped_div_int_fspec (a : fixed.types.U68F60) (n : U128) :
     fixed.types.U68F60.unwrapped_div_int a n
     ⦃ r => n.val ≠ 0 ∧ r.bits.val = a.bits.val / n.val ⦄fail :=
-  Lusterna.Fixed.divInt_fspec a n
+  LusternaLib.Fixed.divInt_fspec a n

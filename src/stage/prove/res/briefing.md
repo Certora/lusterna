@@ -81,7 +81,7 @@ A later stage reads the Rust code and decides whether a counterexample is a bug.
 
 ## Writes through a `RefMut`
 
-The translation drops every write through a `core.cell.RefMut`: `core.cell.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut` returns the value, and the `RefMut` stays unchanged after the write. A theorem whose proof goes through such a write depends on the axiom `Lusterna.refMutWriteDropped`, and `lake build` warns about it.
+The translation drops every write through a `core.cell.RefMut`: `core.cell.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut` returns the value, and the `RefMut` stays unchanged after the write. A theorem whose proof goes through such a write depends on the axiom `LusternaLib.refMutWriteDropped`, and `lake build` warns about it.
 
 Do this for each theorem that depends on this axiom and that you report as proven, or that is a theorem of an invariant that a `StateInvariant` names:
 
@@ -99,7 +99,7 @@ The harness checks these conditions after you stop. If one fails, you get the er
 4. A theorem that you report as proven does not depend on `sorry`, directly or through a lemma, and does not depend on an axiom that a file under `Spec/` declares.
 5. The same holds for each theorem of an invariant that a `StateInvariant` names.
 6. Your submission gives a status for every labelled theorem, for every theorem in `additional_invariants`, and for every other theorem under `Spec/` that is not proven.
-7. Each theorem of conditions 4 and 5 that depends on `Lusterna.refMutWriteDropped` has an entry in `dropped_writes`.
+7. Each theorem of conditions 4 and 5 that depends on `LusternaLib.refMutWriteDropped` has an entry in `dropped_writes`.
 8. Each `StateInvariant` names a formalized invariant property in `Property`, or a key of `additional_invariants` in `Additional`.
 9. The `struct` of each entry of `additional_invariants` has an entry in `induction` or in `additional_inductions`, and `additional_inductions` has no struct that `induction` has.
 10. No hypothesis has a purpose that "Additional assumptions" says is not available.

@@ -8,7 +8,7 @@ public import LusternaLib.Uint.Specs.Basic
 @[expose] public section
 
 open Aeneas Aeneas.Std Result WP
-open Lusterna.Uint
+open LusternaLib.Uint
 
 @[step] theorem uint.checked_add_spec {N : Usize} (a b : Array U64 N) :
     uint.checked_add a b ⦃ r => match r with
