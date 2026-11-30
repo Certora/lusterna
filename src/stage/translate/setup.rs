@@ -85,9 +85,9 @@ impl CharonBuild {
 const LAKEFILE_TEMPLATE: &str = include_str!("res/lakefile.toml.template");
 
 /// The `lakefile.toml` of the Lean project of a Solana crate, with
-/// `{aeneas_root}`, `{solanalib_root}`, `{lusterna_lean_root}` and
+/// `{aeneas_root}`, `{solanalib_root}`, `{lusterna_lib_root}` and
 /// `{lusterna_spec_root}` standing for the Aeneas and Solanalib checkouts,
-/// `LUSTERNA_LEAN` and `LUSTERNA_SPEC`.
+/// `LUSTERNA_LIB` and `LUSTERNA_SPEC`.
 const LAKEFILE_SOLANA_TEMPLATE: &str = include_str!("res/lakefile-solana.toml.template");
 
 #[derive(Debug, thiserror::Error)]
@@ -267,7 +267,7 @@ fn make_solana_lakefile(aeneas_root: &Path, solanalib_root: &Path) -> String {
     LAKEFILE_SOLANA_TEMPLATE
         .replace("{aeneas_root}", &aeneas_root.display().to_string())
         .replace("{solanalib_root}", &solanalib_root.display().to_string())
-        .replace("{lusterna_lean_root}", super::LUSTERNA_LEAN)
+        .replace("{lusterna_lib_root}", super::LUSTERNA_LIB)
         .replace("{lusterna_spec_root}", super::LUSTERNA_SPEC)
 }
 
@@ -406,7 +406,7 @@ mod tests {
         assert_eq!(lusterna_lib["name"].as_str(), Some("lusternaLib"));
         assert_eq!(
             lusterna_lib["path"].as_str(),
-            Some(super::super::LUSTERNA_LEAN)
+            Some(super::super::LUSTERNA_LIB)
         );
         let lusterna_spec = &doc["require"][3];
         assert_eq!(lusterna_spec["name"].as_str(), Some("lusternaSpec"));

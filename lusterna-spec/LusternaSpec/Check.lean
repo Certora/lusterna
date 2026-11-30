@@ -18,7 +18,7 @@ The last two rules look into the predicates that `post` uses, except the ones de
 Aeneas or their dependencies.
 
 With `axioms := true` it also reports, for every theorem, the axioms that leave it unproven, and
-whether it depends on `Lusterna.refMutWriteDropped`.
+whether it depends on `LusternaLib.refMutWriteDropped`.
 -/
 
 open Lean Elab Meta
@@ -205,7 +205,7 @@ structure TheoremCheck where
   /-- What `unprovenAxioms` returns for the theorem: empty if it is proven. `none` if `check` ran
   without `axioms`. -/
   axioms : Option (Array Name)
-  /-- The theorem depends on `Lusterna.refMutWriteDropped`, which LusternaLib's `deref_mut` of
+  /-- The theorem depends on `LusternaLib.refMutWriteDropped`, which LusternaLib's `deref_mut` of
   `core.cell.RefMut` uses. `none` if `check` ran without `axioms`. -/
   dropsWrites : Option Bool
 deriving ToJson
@@ -266,7 +266,7 @@ def check (modules : Array Name) (axioms : Bool := false) : MetaM Unit := do
         id := label.map (·.1)
         title := label.map (·.2)
         axioms := ← thmAxioms.mapM (unprovenAxioms · idxs)
-        dropsWrites := thmAxioms.map (·.contains `Lusterna.refMutWriteDropped)
+        dropsWrites := thmAxioms.map (·.contains `LusternaLib.refMutWriteDropped)
       }
       IO.println (toJson result).compress
 

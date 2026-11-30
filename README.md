@@ -180,7 +180,7 @@ Optional arguments:
 ├── deps/
 │   ├── aeneas/              Aeneas and Charon (git submodule)
 │   └── solanalib/           Lean library for Solana programs (git submodule)
-├── lusterna-lean/           `LusternaLib`: Lean definitions for the Rust items that Aeneas leaves opaque in Solana programs
+├── lusterna-lib/            `LusternaLib`: Lean definitions for the Rust items that Aeneas leaves opaque in Solana programs
 ├── lusterna-spec/           `LusternaSpec`: Lean checks of the theorems that the formalize stage states
 ├── lusterna-stubs/          stub crates that replace crates in the Charon build of a Solana crate
 ├── src/                     the `lusterna` command-line tool: the pipeline, the stages and their agent prompts

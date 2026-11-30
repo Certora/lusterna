@@ -7,7 +7,7 @@
 # module. A crate without `lean` has no items in the extraction, for example
 # a proc macro.
 #
-# `overflow_settings`: whether the models take a `Lusterna.OverflowSettings`.
+# `overflow_settings`: whether the models take a `LusternaLib.OverflowSettings`.
 # lusterna then declares its instance with the overflow settings that the
 # release profile gives to the crate.
 
