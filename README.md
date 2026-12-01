@@ -1,9 +1,10 @@
 # Lusterna
 
 Lusterna formally verifies Rust programs with AI agents.
-It takes a natural-language specification, or infers one from the code and its design document, extracts a pure functional model of the code in [Lean 4](https://lean-lang.org/) with [Charon](https://github.com/AeneasVerif/charon) and [Aeneas](https://github.com/AeneasVerif/aeneas), formalizes each property as Lean theorems about the model, and proves each theorem or refutes it with a counterexample.
+It takes a natural-language specification, or infers one from the code and its design document, extracts a pure functional model of the code in [Lean 4](https://lean-lang.org/) using [Charon](https://github.com/AeneasVerif/charon) and [Aeneas](https://github.com/AeneasVerif/aeneas), formalizes each property as Lean theorems about the model, and proves each theorem or refutes it with a counterexample.
 All proofs are machine-checked by Lean, and Lusterna writes a report that lists the assumptions that each proof depends on.
-The main target is Solana programs, but Lusterna also verifies general Rust code.
+
+The main target for Lusterna is Solana programs, but Lusterna also verifies general Rust code.
 
 ## Overview
 
@@ -28,16 +29,11 @@ The output is a Lean project with the extracted model, the theorems and the proo
 A Lusterna run is a pipeline of five stages. Each stage takes the output of the stages before it and is executed by a separate agent.
 Lusterna checks the output of a stage before the next stage starts. If the checks fail, the agent gets the failures and the stage runs again, up to a maximum number of attempts.
 
-1. Infer: The agent infers entrypoints and properties in addition to those of the spec.
-   Lusterna runs this stage only if the spec asks for it.
-2. Pre-translate: If the crate does not build on the host with `cargo build`, the agent changes the build until it does.
-   If the crate already builds, Lusterna skips this stage.
-3. Translate: The agent extracts the Lean 4 model of the verification scope with Charon
-   and Aeneas, and faithfully rewrites the Rust code that Aeneas does not support.
-4. Formalize: The agent formalizes each property as Lean theorem statements over the extracted model, with the proofs left as `sorry`.
-   Lusterna runs this stage only if there are properties.
-5. Prove: The agent proves each theorem of the formalize stage, or refutes it with a counterexample.
-   Lusterna runs this stage only if there are properties.
+1. Infer: The agent infers entrypoints and properties in addition to those of the spec. Lusterna runs this stage only if the spec asks for it.
+2. Pre-translate: If the crate does not build on the host with `cargo build`, the agent changes the build until it does. If the crate already builds, Lusterna skips this stage.
+3. Translate: The agent extracts the Lean 4 model of the verification scope with Charon and Aeneas, and faithfully rewrites the Rust code that Aeneas does not support.
+4. Formalize: The agent formalizes each property as Lean theorem statements over the extracted model, with the proofs left as `sorry`. Lusterna runs this stage only if there are properties.
+5. Prove: The agent proves each theorem of the formalize stage, or refutes it with a counterexample. Lusterna runs this stage only if there are properties.
 
 After the last stage, Lusterna writes a report of the run.
 Lusterna commits the result of each stage and the report on the checked out branch of the repository.
@@ -109,7 +105,7 @@ With an API key the run is billed per token, so Lusterna prints a warning and as
 Run lusterna in the workspace root using:
 
 ```sh
-lusterna run
+RUST_LOG=info lusterna run
 ```
 
 The `run` command optionally takes the path of the spec if it is not `lusterna.json` in the workspace root. The repository must have no uncommitted changes other than the spec.
@@ -140,19 +136,14 @@ Lusterna writes its output to the directory `lusterna/` in the crate:
 If a run was interrupted or failed, continue it:
 
 ```sh
-lusterna continue
+RUST_LOG=info lusterna continue
 ```
 
-- `continue` goes on at the step where the run stopped. A stage that was interrupted goes on from where it stopped, it does not start again.
-- `continue` does not remember the options of `run`. Pass `--model`, `--stage-max-budget` and the other options again.
-- A crate has one run at a time. `lusterna run` deletes the results of the earlier run and starts a new one.
-- `continue` fails if the checked out commit changed since the run stopped.
-
-Continuing a run resets the attempts done by any stage on purpose, you do no need to pass a higher `--stage-max-attempts`, if if the job failed for "max attempts reached".
-Contrary, spent budget of an interrupted stage carries over. To continue a run that stopped because a stage reached `--stage-max-budget`, pass a higher `--stage-max-budget`
+Lusterna goes on at the step where the run stopped. A stage that was interrupted goes on from where it stopped, it does not start again. It takes the same options as `run`, but does not remember them, so you can change pass `--model`, `--stage-max-budget` and the other options. Only the spent budget of an interrupted stage carries over. To continue a run that stopped because a stage reached `--stage-max-budget`, pass a higher `--stage-max-budget`.
 
 #### Known Limitations
 
+- `continue` tries to avoid undoing work not done by Lusterna. `continue` fails if the checked out commit changed since the run stopped (not including commits by Lusterna itself). Uncommitted changes may be lost!
 - A run that stops right after the commit of a step, before Lusterna saved the new commit to `lusterna/.internal/run.json`, cannot be continued. `continue` fails because the checked out commit changed and you need to do a new run (`lusterna run`).
 - A run that stops right after a stage started, before the `claude` session of its agent exists, fails on `continue` when it tries to resume that session. In that case, delete `lusterna/.internal/<stage>.state.json` of the stage and run `continue` again.
 
