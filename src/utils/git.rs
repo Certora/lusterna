@@ -56,6 +56,20 @@ pub fn head_rev(repo: &Path) -> Result<String, GitError> {
     run(repo, &["rev-parse".as_ref(), "HEAD".as_ref()])
 }
 
+/// Returns the absolute path of `file` in the git directory of `repo`.
+pub fn git_path(repo: &Path, file: &str) -> Result<PathBuf, GitError> {
+    run(
+        repo,
+        &[
+            "rev-parse".as_ref(),
+            "--path-format=absolute".as_ref(),
+            "--git-path".as_ref(),
+            file.as_ref(),
+        ],
+    )
+    .map(PathBuf::from)
+}
+
 /// Returns the head commit hash of `branch` in `repo`.
 pub fn rev_of(repo: &Path, branch: &str) -> Result<String, GitError> {
     run(repo, &["rev-parse".as_ref(), branch.as_ref()])

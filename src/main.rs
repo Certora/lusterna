@@ -15,7 +15,10 @@ use lusterna::{
 };
 
 #[derive(Parser)]
-#[command(version, about)]
+#[command(
+    version = format!("{} ({:.8})", env!("CARGO_PKG_VERSION"), env!("LUSTERNA_COMMIT")),
+    about
+)]
 struct Cli {
     #[command(flatten)]
     config: Config,
