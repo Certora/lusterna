@@ -11,6 +11,8 @@ Decide which functions these are from the Rust source of the crate, not from the
 
 The translate stage replaced some functions for the translation: the replacement of `f` is `f_lusterna` in `src/lusterna/`, and `f` calls it. A replacement is part of its original, and a function that Aeneas generates for a loop of `f`, whose name starts with the name of `f` followed by `_loop`, is part of `f`. List neither in an induction: list the original instead, and count a call inside them as a call inside the original.
 
+If a function is an `axiom` of the translation, and its Rust source only calls a function with its name and the suffix `_body`, the translate stage moved its body into that function. List the `_body` function in its place. Count a call of the `axiom` as a call of the `_body` function, and do not count the call of the `_body` function inside the `axiom`.
+
 1. A function changes the struct if it writes into a whole value of the struct, directly or through a function that it calls. The value may be an argument, inside an argument, behind a `RefMut`, or built by the function. A function that has only a part of the struct, such as the value of one of its fields, does not change the struct, even if its caller passes it that part.
 2. A base case is a function of the translation that builds a value of the struct: it returns a new value, or it writes every field of a value that it takes as `&mut` without reading the old value first.
 3. {helper}
