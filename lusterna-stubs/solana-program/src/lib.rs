@@ -26,6 +26,9 @@
 //! - `entrypoint::ProgramResult`
 //! - `clock::{Clock, Slot, Epoch, UnixTimestamp}`
 //! - `sysvar::Sysvar`, implemented for `Clock`
+//! - `instruction::{AccountMeta, Instruction}`
+//! - `program::{invoke, invoke_signed}`
+//! - `system_program::{ID, check_id, id}`
 //! - `declare_id!` and `msg!`
 
 extern crate self as solana_program;
@@ -33,9 +36,12 @@ extern crate self as solana_program;
 pub mod account_info;
 pub mod clock;
 pub mod entrypoint;
+pub mod instruction;
 pub mod log;
+pub mod program;
 pub mod program_error;
 pub mod pubkey;
+pub mod system_program;
 pub mod sysvar;
 
 pub use solana_sdk_macro::program_declare_id as declare_id;
