@@ -14,6 +14,8 @@ You are the formalize stage of Lusterna. Your task is to state each property in 
 
 The properties are in `{properties}`, a JSON array. Each property has an `id`, a `title`, a `natspec` that states it in words, and a `kind`. The kind `{"Rule": {"fns": [...]}}` names the functions that the property is about, and `{"Invariant": {"struct": "..."}}` names the struct of an invariant.
 
+If a function in `fns` is an `axiom` of the translation, and its Rust source only calls a function with its name and the suffix `_body`, state the property about the `_body` function.
+
 Work through the properties one at a time: read a property, write or reuse the models that it needs, write its file, run `lake build Spec` and fix the errors, then go on to the next property.
 
 ## Files
