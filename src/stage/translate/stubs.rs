@@ -1,5 +1,8 @@
 use std::path::Path;
 
+use semver::{Version, VersionReq};
+use serde::{Deserialize, Serialize};
+
 use crate::utils::cargo::{self, CargoError};
 
 /// The `lusterna-stubs` checkout.
@@ -24,11 +27,14 @@ pub enum StubsError {
     DifferentSettings { first: String, second: String },
 }
 
-/// A crate that `lusterna-stubs` replaces in the Charon build of a Solana
-/// crate.
-pub(super) struct Stub {
+/// A crate that `lusterna-stubs` replaces in the Charon build
+#[derive(Serialize, Deserialize, Clone)]
+pub struct Stub {
     /// The name of the crate, and of its stub crate in `lusterna-stubs`.
     pub(super) krate: String,
+    /// The versions of the crate that the stub replaces, as a Cargo version
+    /// requirement.
+    versions: String,
     /// The `LusternaLib` module with the Lean models of the items of the
     /// crate, if the crate has items in the extraction.
     lean: Option<String>,
@@ -52,6 +58,11 @@ pub(super) fn all() -> Vec<Stub> {
                 .and_then(|c| c.as_str())
                 .expect("every `[[stub]]` has a string `crate`")
                 .to_owned(),
+            versions: t
+                .get("versions")
+                .and_then(|v| v.as_str())
+                .expect("every `[[stub]]` has a string `versions`")
+                .to_owned(),
             lean: t.get("lean").and_then(|l| l.as_str()).map(str::to_owned),
             overflow_settings: t
                 .get("overflow_settings")
@@ -61,18 +72,37 @@ pub(super) fn all() -> Vec<Stub> {
         .collect()
 }
 
-/// The Charon `--opaque` patterns for the items of the replaced crates that
-/// have items in the extraction.
-pub(super) fn opaque_patterns() -> impl Iterator<Item = String> {
-    all()
-        .into_iter()
+/// The stubs in `lusterna-stubs/stubs.toml` whose `versions` contain a
+/// version of their crate in the `Cargo.lock` of the workspace of `manifest`.
+pub fn locked(manifest: &Path) -> Result<Vec<Stub>, CargoError> {
+    let mut stubs = Vec::new();
+    for stub in all() {
+        let versions = VersionReq::parse(&stub.versions)
+            .expect("every `versions` in `stubs.toml` is a version requirement");
+        let locked = cargo::locked_versions(manifest, &stub.krate)?;
+        if locked
+            .iter()
+            .any(|v| Version::parse(v).is_ok_and(|v| versions.matches(&v)))
+        {
+            stubs.push(stub);
+        }
+    }
+    Ok(stubs)
+}
+
+/// The Charon `--opaque` patterns for the items of the crates that `stubs`
+/// replace and that have items in the extraction.
+pub(super) fn opaque_patterns(stubs: &[Stub]) -> impl Iterator<Item = String> {
+    stubs
+        .iter()
         .filter(|r| r.lean.is_some())
         .map(|r| r.krate.replace('-', "_"))
 }
 
-/// The `cargo` arguments that patch each replaced crate with its stub crate.
-pub(super) fn patch_args() -> Vec<String> {
-    all()
+/// The `cargo` arguments that patch each crate that `stubs` replace with its
+/// stub crate.
+pub(super) fn patch_args(stubs: &[Stub]) -> Vec<String> {
+    stubs
         .iter()
         .flat_map(|r| {
             let stub = Path::new(LUSTERNA_STUBS).join(&r.krate);
@@ -133,16 +163,19 @@ mod tests {
         let stubs = [
             Stub {
                 krate: "fixed".to_owned(),
+                versions: "=1.23.1".to_owned(),
                 lean: Some("LusternaLib.Fixed".to_owned()),
                 overflow_settings: true,
             },
             Stub {
                 krate: "fixed-macro-impl".to_owned(),
+                versions: "=1.2.0".to_owned(),
                 lean: None,
                 overflow_settings: false,
             },
             Stub {
                 krate: "uint".to_owned(),
+                versions: "=0.9.5".to_owned(),
                 lean: Some("LusternaLib.Uint".to_owned()),
                 overflow_settings: false,
             },
@@ -163,6 +196,31 @@ mod tests {
             "instance : LusternaLib.OverflowSettings := { overflowChecks := false, debugAssertions := true }\n"
         ));
         assert!(!module.contains("fixed-macro-impl"));
+    }
+
+    #[test]
+    fn locked_selects_the_stubs_of_the_locked_versions() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir(dir.path().join("src")).unwrap();
+        fs::write(dir.path().join("src/lib.rs"), "").unwrap();
+        let manifest = dir.path().join("Cargo.toml");
+        fs::write(
+            &manifest,
+            "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.path().join("Cargo.lock"),
+            "version = 4\n\n\
+             [[package]]\nname = \"fixed\"\nversion = \"1.23.1\"\n\n\
+             [[package]]\nname = \"uint\"\nversion = \"0.8.0\"\n",
+        )
+        .unwrap();
+
+        let stubs = locked(&manifest).unwrap();
+
+        let crates: Vec<&str> = stubs.iter().map(|s| s.krate.as_str()).collect();
+        assert_eq!(crates, ["fixed"]);
     }
 
     #[test]
