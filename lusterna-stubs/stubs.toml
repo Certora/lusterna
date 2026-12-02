@@ -11,6 +11,10 @@
 # module. A crate without `lean` has no items in the extraction, for example
 # a proc macro.
 #
+# `include`: the Charon `--include` patterns of the items of such a crate that
+# stay transparent: each struct with public fields and each enum, because a
+# program can read or build their values directly.
+#
 # `overflow_settings`: whether the models take a `LusternaLib.OverflowSettings`.
 # lusterna then declares its instance with the overflow settings that the
 # release profile gives to the crate.
