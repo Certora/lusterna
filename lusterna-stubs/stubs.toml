@@ -2,6 +2,10 @@
 # crate. Each one has a stub crate of the same name in a folder of the same
 # name.
 #
+# `versions`: the versions of the crate that the stub replaces, as a Cargo
+# version requirement. lusterna uses the stub only if the `Cargo.lock` of the
+# crate has the crate at one of these versions.
+#
 # `lean`: the module of `LusternaLib` with the Lean models of the items of
 # the crate. lusterna makes the items of such a crate opaque and imports the
 # module. A crate without `lean` has no items in the extraction, for example
@@ -13,12 +17,15 @@
 
 [[stub]]
 crate = "fixed"
+versions = "=1.23.1"
 lean = "LusternaLib.Fixed"
 overflow_settings = true
 
 [[stub]]
 crate = "fixed-macro-impl"
+versions = "=1.2.0"
 
 [[stub]]
 crate = "uint"
+versions = "=0.9.5"
 lean = "LusternaLib.Uint"

@@ -1,6 +1,6 @@
 mod gate;
 mod setup;
-mod stubs;
+pub mod stubs;
 mod submission;
 
 use std::path::{Path, PathBuf};
@@ -75,12 +75,12 @@ const SOLANA_OPAQUE: &str = include_str!("res/solana-opaque.txt");
 
 /// The default Charon `--opaque` patterns for crates that depend on
 /// `solana-program`: `SOLANA_OPAQUE` and the items of the crates that
-/// `lusterna-stubs` replaces.
-pub fn solana_opaque() -> Vec<String> {
+/// `stubs` replace.
+pub fn solana_opaque(stubs: &[stubs::Stub]) -> Vec<String> {
     SOLANA_OPAQUE
         .lines()
         .map(str::to_owned)
-        .chain(stubs::opaque_patterns())
+        .chain(stubs::opaque_patterns(stubs))
         .collect()
 }
 
@@ -114,6 +114,9 @@ pub struct TranslateInput {
 
     /// The platform of the crate
     pub platform: Platform,
+
+    /// The stubs that replace crates in the Charon build
+    pub stubs: Vec<stubs::Stub>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -217,7 +220,9 @@ impl Stage for TranslateStage {
             ),
         )];
         if let Platform::Solana = &self.input.platform {
-            let replaced = stubs::all()
+            let replaced = self
+                .input
+                .stubs
                 .iter()
                 .map(|r| format!("`{}`", r.krate))
                 .collect::<Vec<_>>()
@@ -281,6 +286,7 @@ mod tests {
                 solanlib_root: PathBuf::from("/solanalib"),
                 lean_toolchain: "leanprover/lean4:v4.0.0".to_owned(),
                 platform,
+                stubs: Vec::new(),
             },
         }
     }

@@ -105,6 +105,7 @@ use crate::{
         report,
         translate::{
             DEFAULT_OPAQUE, TranslateInput, TranslateStage, TranslateSubmission, solana_opaque,
+            stubs::{self, Stub},
         },
     },
     utils::{
@@ -571,9 +572,14 @@ impl Pipeline {
             if self.state.spec.entrypoints.is_empty() {
                 return Err(PipelineError::NoEntrypoints);
             }
+            let stubs = match self.config.get_platform()? {
+                Platform::Solana => stubs::locked(&self.config.manifest()?)?,
+                Platform::Generic => Vec::new(),
+            };
             let submission = self.run_translate(
                 self.state.spec.entrypoints.clone(),
-                opaque_patterns(&self.config, &self.state.spec.add_opaque)?,
+                opaque_patterns(&self.config, &stubs, &self.state.spec.add_opaque)?,
+                stubs,
             )?;
             self.submissions.set_translate(submission)?;
             self.commit(StageName::Translate)?;
@@ -668,6 +674,7 @@ impl Pipeline {
         &self,
         entrypoints: Vec<String>,
         opaque: Vec<String>,
+        stubs: Vec<Stub>,
     ) -> Result<TranslateSubmission, PipelineError> {
         let input = TranslateInput {
             workspace_root: self.config.workspace_root()?,
@@ -678,6 +685,7 @@ impl Pipeline {
             lean_toolchain: self.config.lean_toolchain()?,
             platform: self.config.get_platform()?,
             solanlib_root: self.config.solanalib_root()?,
+            stubs,
         };
         let submission = self
             .exec_stage::<TranslateStage>(input)
@@ -974,11 +982,16 @@ fn remove_stage_states(dir: &Path) -> io::Result<()> {
 }
 
 /// Returns the Charon `--opaque` patterns: the default patterns, the Solana
-/// patterns if the crate is a Solana program, and `add_opaque`.
-fn opaque_patterns(config: &Config, add_opaque: &[String]) -> Result<Vec<String>, ConfigError> {
+/// patterns with the crates that `stubs` replace if the crate is a Solana
+/// program, and `add_opaque`.
+fn opaque_patterns(
+    config: &Config,
+    stubs: &[Stub],
+    add_opaque: &[String],
+) -> Result<Vec<String>, ConfigError> {
     let mut opaque: Vec<String> = DEFAULT_OPAQUE.lines().map(str::to_owned).collect();
     if let Platform::Solana = config.get_platform()? {
-        opaque.extend(solana_opaque());
+        opaque.extend(solana_opaque(stubs));
     }
     opaque.extend(add_opaque.iter().cloned());
     Ok(opaque)
@@ -1466,7 +1479,7 @@ mod tests {
         let mut expected: Vec<String> = DEFAULT_OPAQUE.lines().map(str::to_owned).collect();
         expected.push("demo::hidden".to_owned());
         assert_eq!(
-            opaque_patterns(&f.pipeline.config, &added).unwrap(),
+            opaque_patterns(&f.pipeline.config, &[], &added).unwrap(),
             expected
         );
     }

@@ -513,6 +513,7 @@ dependencies = [
  "log",
  "minijinja",
  "schemars",
+ "semver",
  "serde",
  "serde_json",
  "tempfile",
