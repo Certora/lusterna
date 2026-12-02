@@ -14,6 +14,8 @@
 # `include`: the Charon `--include` patterns of the items of such a crate that
 # stay transparent: each struct with public fields and each enum, because a
 # program can read or build their values directly.
+# TODO: derive `include` from the source of the stub crate, it's a purely 
+# mechanical check as easy to get wrong manually here.
 #
 # `overflow_settings`: whether the models take a `LusternaLib.OverflowSettings`.
 # lusterna then declares its instance with the overflow settings that the

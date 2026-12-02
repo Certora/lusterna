@@ -347,16 +347,27 @@ mod tests {
     }
 
     #[test]
-    fn every_stub_has_a_crate() {
+    fn every_stub_is_valid() {
         for r in all() {
+            let manifest = Path::new(LUSTERNA_STUBS).join(&r.krate).join("Cargo.toml");
+            let doc: toml_edit::DocumentMut = fs::read_to_string(&manifest)
+                .unwrap_or_else(|_| panic!("no stub crate for {}", r.krate))
+                .parse()
+                .unwrap();
+            let version = Version::parse(doc["package"]["version"].as_str().unwrap()).unwrap();
+            let versions = VersionReq::parse(&r.versions).unwrap();
             assert!(
-                Path::new(LUSTERNA_STUBS)
-                    .join(&r.krate)
-                    .join("Cargo.toml")
-                    .is_file(),
-                "no stub crate for {}",
-                r.krate
+                versions.matches(&version),
+                "the stub crate of {} has version {version}, which `{}` does not contain",
+                r.krate,
+                r.versions
             );
+            if let Some(lean) = &r.lean {
+                let module = Path::new(super::super::LUSTERNA_LIB)
+                    .join(lean.replace('.', "/"))
+                    .with_extension("lean");
+                assert!(module.is_file(), "no module {lean} in LusternaLib");
+            }
         }
     }
 }
