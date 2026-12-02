@@ -11,6 +11,7 @@ public import LusternaLib.Core.Misc
 public import LusternaLib.Fixed
 public import LusternaLib.Uint
 public import LusternaLib.SolanaProgram.Pubkey
+public import LusternaLib.SolanaProgram.AccountInfo
 
 /-!
 # LusternaLib
@@ -25,6 +26,7 @@ of the item.
 * `LusternaLib.Alloc`: `alloc::rc::Rc`.
 * `LusternaLib.Fixed`: `fixed::types::U68F60`.
 * `LusternaLib.Uint`: the numbers of `uint::construct_uint!`.
-* `LusternaLib.SolanaProgram`: `solana_program::pubkey::Pubkey`.
+* `LusternaLib.SolanaProgram`: `solana_program::pubkey::Pubkey` and
+  `solana_program::account_info::{Ref, RefMut}`.
 * `LusternaLib.AnchorLang`:`anchor_lang::accounts::account_loader::AccountLoader`.
 -/
