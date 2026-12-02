@@ -45,6 +45,9 @@ pub struct Stub {
     /// The `LusternaLib` module with the Lean models of the items of the
     /// crate, if the crate has items in the extraction.
     lean: Option<String>,
+    /// The Charon `--include` patterns of the items of the crate that stay
+    /// transparent.
+    include: Vec<String>,
     /// Whether the Lean models take a `LusternaLib.OverflowSettings`.
     overflow_settings: bool,
 }
@@ -71,6 +74,20 @@ pub(super) fn all() -> Vec<Stub> {
                 .expect("every `[[stub]]` has a string `versions`")
                 .to_owned(),
             lean: t.get("lean").and_then(|l| l.as_str()).map(str::to_owned),
+            include: t
+                .get("include")
+                .and_then(|i| i.as_array())
+                .map(|patterns| {
+                    patterns
+                        .iter()
+                        .map(|p| {
+                            p.as_str()
+                                .expect("every `include` pattern is a string")
+                                .to_owned()
+                        })
+                        .collect()
+                })
+                .unwrap_or_default(),
             overflow_settings: t
                 .get("overflow_settings")
                 .and_then(|o| o.as_bool())
@@ -111,6 +128,17 @@ pub(super) fn opaque_patterns(stubs: &[Stub]) -> impl Iterator<Item = String> {
         .iter()
         .filter(|r| r.lean.is_some())
         .map(|r| r.krate.replace('-', "_"))
+}
+
+/// The Charon `--include` arguments for the items that `stubs` keep
+/// transparent.
+pub(super) fn include_args(stubs: &[Stub]) -> Vec<String> {
+    let mut args = Vec::new();
+    for pattern in stubs.iter().flat_map(|s| &s.include) {
+        args.push("--include".to_owned());
+        args.push(pattern.clone());
+    }
+    args
 }
 
 /// Copies the stub crate of each of `stubs` into `dir`, with the version of
@@ -186,18 +214,21 @@ mod tests {
                 krate: "fixed".to_owned(),
                 versions: "=1.23.1".to_owned(),
                 lean: Some("LusternaLib.Fixed".to_owned()),
+                include: Vec::new(),
                 overflow_settings: true,
             },
             Stub {
                 krate: "fixed-macro-impl".to_owned(),
                 versions: "=1.2.0".to_owned(),
                 lean: None,
+                include: Vec::new(),
                 overflow_settings: false,
             },
             Stub {
                 krate: "uint".to_owned(),
                 versions: "=0.9.5".to_owned(),
                 lean: Some("LusternaLib.Uint".to_owned()),
+                include: Vec::new(),
                 overflow_settings: false,
             },
         ];
@@ -217,6 +248,34 @@ mod tests {
             "instance : LusternaLib.OverflowSettings := { overflowChecks := false, debugAssertions := true }\n"
         ));
         assert!(!module.contains("fixed-macro-impl"));
+    }
+
+    #[test]
+    fn include_args_pass_each_pattern_of_each_stub() {
+        let stub = |krate: &str, include: &[&str]| Stub {
+            krate: krate.to_owned(),
+            versions: "*".to_owned(),
+            lean: Some("M".to_owned()),
+            include: include.iter().map(|p| (*p).to_owned()).collect(),
+            overflow_settings: false,
+        };
+        let stubs = [
+            stub("a", &["a::T", "a::m::U"]),
+            stub("b", &[]),
+            stub("c", &["c::V"]),
+        ];
+
+        assert_eq!(
+            include_args(&stubs),
+            [
+                "--include",
+                "a::T",
+                "--include",
+                "a::m::U",
+                "--include",
+                "c::V"
+            ]
+        );
     }
 
     #[test]
@@ -264,6 +323,7 @@ mod tests {
             krate: "fixed".to_owned(),
             versions: ">=1.0".to_owned(),
             lean: Some("LusternaLib.Fixed".to_owned()),
+            include: Vec::new(),
             overflow_settings: true,
         }];
         let out = dir.path().join("stubs");

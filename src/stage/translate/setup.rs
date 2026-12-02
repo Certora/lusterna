@@ -79,6 +79,7 @@ impl CharonBuild {
         };
         if let Platform::Solana = platform {
             build.charon_args = vec!["--sysroot".to_owned(), "default".to_owned()];
+            build.charon_args.extend(stubs::include_args(stubs));
             let dir = crate_root.join("lusterna").join("stubs");
             build
                 .cargo_args
