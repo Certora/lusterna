@@ -1,9 +1,12 @@
-use std::path::Path;
+use std::{io, path::Path};
 
 use semver::{Version, VersionReq};
 use serde::{Deserialize, Serialize};
 
-use crate::utils::cargo::{self, CargoError};
+use crate::utils::{
+    self,
+    cargo::{self, CargoError},
+};
 
 /// The `lusterna-stubs` checkout.
 const LUSTERNA_STUBS: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/lusterna-stubs");
@@ -25,6 +28,10 @@ pub enum StubsError {
         "the release profile gives `{first}` and `{second}` different overflow settings, but the Lean models take one `LusternaLib.OverflowSettings`"
     )]
     DifferentSettings { first: String, second: String },
+    #[error("the `Cargo.lock` has no version of `{0}` that its stub replaces")]
+    NotLocked(String),
+    #[error("cannot copy a stub crate: {0}")]
+    Copy(#[from] io::Error),
 }
 
 /// A crate that `lusterna-stubs` replaces in the Charon build
@@ -72,18 +79,25 @@ pub(super) fn all() -> Vec<Stub> {
         .collect()
 }
 
+impl Stub {
+    /// The first version of the crate in the `Cargo.lock` of the workspace of
+    /// `manifest` that `versions` contains.
+    fn locked_version(&self, manifest: &Path) -> Result<Option<String>, CargoError> {
+        let versions = VersionReq::parse(&self.versions)
+            .expect("every `versions` in `stubs.toml` is a version requirement");
+        let locked = cargo::locked_versions(manifest, &self.krate)?;
+        Ok(locked
+            .into_iter()
+            .find(|v| Version::parse(v).is_ok_and(|v| versions.matches(&v))))
+    }
+}
+
 /// The stubs in `lusterna-stubs/stubs.toml` whose `versions` contain a
 /// version of their crate in the `Cargo.lock` of the workspace of `manifest`.
 pub fn locked(manifest: &Path) -> Result<Vec<Stub>, CargoError> {
     let mut stubs = Vec::new();
     for stub in all() {
-        let versions = VersionReq::parse(&stub.versions)
-            .expect("every `versions` in `stubs.toml` is a version requirement");
-        let locked = cargo::locked_versions(manifest, &stub.krate)?;
-        if locked
-            .iter()
-            .any(|v| Version::parse(v).is_ok_and(|v| versions.matches(&v)))
-        {
+        if stub.locked_version(manifest)?.is_some() {
             stubs.push(stub);
         }
     }
@@ -99,19 +113,26 @@ pub(super) fn opaque_patterns(stubs: &[Stub]) -> impl Iterator<Item = String> {
         .map(|r| r.krate.replace('-', "_"))
 }
 
-/// The `cargo` arguments that patch each crate that `stubs` replace with its
-/// stub crate.
-pub(super) fn patch_args(stubs: &[Stub]) -> Vec<String> {
-    stubs
-        .iter()
-        .flat_map(|r| {
-            let stub = Path::new(LUSTERNA_STUBS).join(&r.krate);
-            [
-                "--config".to_owned(),
-                format!("patch.crates-io.{}.path=\"{}\"", r.krate, stub.display()),
-            ]
-        })
-        .collect()
+/// Copies the stub crate of each of `stubs` into `dir`, with the version of
+/// its crate in the `Cargo.lock` of the workspace of `manifest`. Returns the
+/// `cargo` arguments that patch each crate with its copy.
+pub(super) fn copy(stubs: &[Stub], manifest: &Path, dir: &Path) -> Result<Vec<String>, StubsError> {
+    let mut args = Vec::new();
+    for stub in stubs {
+        let version = stub
+            .locked_version(manifest)?
+            .ok_or_else(|| StubsError::NotLocked(stub.krate.clone()))?;
+        let copy = dir.join(&stub.krate);
+        utils::copy_dir(&Path::new(LUSTERNA_STUBS).join(&stub.krate), &copy)?;
+        cargo::set_version(&copy.join("Cargo.toml"), &version)?;
+        args.push("--config".to_owned());
+        args.push(format!(
+            "patch.crates-io.{}.path=\"{}\"",
+            stub.krate,
+            copy.display()
+        ));
+    }
+    Ok(args)
 }
 
 /// The content of `Extraction/Lusterna.lean`: an import of the `lean` module
@@ -221,6 +242,48 @@ mod tests {
 
         let crates: Vec<&str> = stubs.iter().map(|s| s.krate.as_str()).collect();
         assert_eq!(crates, ["fixed"]);
+    }
+
+    #[test]
+    fn copy_writes_the_locked_version_into_the_copy() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir(dir.path().join("src")).unwrap();
+        fs::write(dir.path().join("src/lib.rs"), "").unwrap();
+        let manifest = dir.path().join("Cargo.toml");
+        fs::write(
+            &manifest,
+            "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        fs::write(
+            dir.path().join("Cargo.lock"),
+            "version = 4\n\n[[package]]\nname = \"fixed\"\nversion = \"1.20.0\"\n",
+        )
+        .unwrap();
+        let stubs = [Stub {
+            krate: "fixed".to_owned(),
+            versions: ">=1.0".to_owned(),
+            lean: Some("LusternaLib.Fixed".to_owned()),
+            overflow_settings: true,
+        }];
+        let out = dir.path().join("stubs");
+
+        let args = copy(&stubs, &manifest, &out).unwrap();
+
+        let copy = out.join("fixed");
+        assert!(copy.join("src/lib.rs").is_file());
+        let doc: toml_edit::DocumentMut = fs::read_to_string(copy.join("Cargo.toml"))
+            .unwrap()
+            .parse()
+            .unwrap();
+        assert_eq!(doc["package"]["version"].as_str(), Some("1.20.0"));
+        assert_eq!(
+            args,
+            [
+                "--config".to_owned(),
+                format!("patch.crates-io.fixed.path=\"{}\"", copy.display())
+            ]
+        );
     }
 
     #[test]
