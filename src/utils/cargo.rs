@@ -292,6 +292,16 @@ pub fn add_feature(manifest: &Path, name: &str) -> Result<(), CargoError> {
     })
 }
 
+/// Sets `package.version` in `manifest` to `version`.
+pub fn set_version(manifest: &Path, version: &str) -> Result<(), CargoError> {
+    let mut doc = read_manifest(manifest)?;
+    doc["package"]["version"] = toml_edit::value(version);
+    fs::write(manifest, doc.to_string()).map_err(|source| CargoError::WriteManifest {
+        manifest: manifest.to_owned(),
+        source,
+    })
+}
+
 /// The `overflow-checks` and `debug-assertions` settings that the release
 /// profile of the workspace manifest `manifest` gives to the package
 /// `package`. `[profile.release.package.<package>]` overrides

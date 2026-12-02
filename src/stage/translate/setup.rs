@@ -59,14 +59,15 @@ pub(super) struct CharonBuild {
 impl CharonBuild {
     /// The Charon build of the crate at `crate_root` in the workspace of
     /// `ws_manifest`. It builds with `CHARON_LOCK`. On Solana, it also passes
-    /// `--sysroot default` to Charon, and it builds with the `lusterna-stubs`
-    /// crates in place of the crates of the same name.
+    /// `--sysroot default` to Charon, and it builds with copies of the stub
+    /// crates of `stubs` in `lusterna/stubs` in place of the crates of the
+    /// same name.
     fn new(
         platform: &Platform,
         stubs: &[stubs::Stub],
         crate_root: &Path,
         ws_manifest: &Path,
-    ) -> Result<Self, io::Error> {
+    ) -> Result<Self, TranslateSetupErr> {
         let mut build = Self {
             charon_args: Vec::new(),
             cargo_args: vec![
@@ -78,7 +79,10 @@ impl CharonBuild {
         };
         if let Platform::Solana = platform {
             build.charon_args = vec!["--sysroot".to_owned(), "default".to_owned()];
-            build.cargo_args.extend(stubs::patch_args(stubs));
+            let dir = crate_root.join("lusterna").join("stubs");
+            build
+                .cargo_args
+                .extend(stubs::copy(stubs, ws_manifest, &dir)?);
         }
         Ok(build)
     }
