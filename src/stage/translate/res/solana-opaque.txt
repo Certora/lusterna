@@ -17,3 +17,5 @@ anchor_lang::accounts::account_loader::_::load
 anchor_lang::accounts::account_loader::_::load_mut
 anchor_lang::accounts::account_loader::_::try_from
 {impl anchor_lang::Key for anchor_lang::accounts::account_loader::AccountLoader<_, _>}
+{impl anchor_lang::AccountSerialize for _}
+{impl anchor_lang::AccountDeserialize for _}
