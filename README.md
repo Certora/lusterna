@@ -1,5 +1,7 @@
 # Lusterna
 
+[![build](https://github.com/Certora/lusterna/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Certora/lusterna/actions/workflows/build.yml?query=branch%3Amain)
+
 Lusterna formally verifies Rust programs with AI agents.
 It takes a natural-language specification, or infers one from the code and its design document, extracts a pure functional model of the code in [Lean 4](https://lean-lang.org/) using [Charon](https://github.com/AeneasVerif/charon) and [Aeneas](https://github.com/AeneasVerif/aeneas), formalizes each property as Lean theorems about the model, and proves each theorem or refutes it with a counterexample.
 All proofs are machine-checked by Lean, and Lusterna writes a report that lists the assumptions that each proof depends on.
