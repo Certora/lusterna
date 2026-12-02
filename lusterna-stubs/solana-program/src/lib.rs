@@ -8,10 +8,7 @@
 //! `declare_id!` defines, and the impls of `Deref`, `DerefMut` and `AsRef`
 //! that return a field or `self`.
 //!
-//! `AccountInfo` holds its lamports and its data as values, in the types
-//! `account_info::Lamports` and `account_info::Data` of this crate. The
-//! `try_borrow_*` methods return `account_info::Ref` and
-//! `account_info::RefMut` of this crate, not those of `std::cell`.
+//! # Items
 //!
 //! The stub has these items of `solana_program`:
 //!
@@ -30,6 +27,20 @@
 //! - `program::{invoke, invoke_signed}`
 //! - `system_program::{ID, check_id, id}`
 //! - `declare_id!` and `msg!`
+//!
+//! # Changes
+//!
+//! These items differ from `solana_program` in more than their bodies:
+//!
+//! - `AccountInfo` holds its lamports and its data as values, in the types
+//!   `account_info::Lamports` and `account_info::Data` of this crate, not as
+//!   `&mut u64` and `&mut [u8]`. So `AccountInfo<'a>` is covariant in `'a`,
+//!   where the real one is invariant, and the stub accepts some programs
+//!   that do not compile against `solana_program`.
+//! - The `try_borrow_*` methods of `AccountInfo` return `account_info::Ref`
+//!   and `account_info::RefMut` of this crate, not those of `std::cell`.
+//! - `Sysvar` has no supertraits and no methods other than `get`.
+//! - `msg!` does not evaluate its arguments.
 
 extern crate self as solana_program;
 
