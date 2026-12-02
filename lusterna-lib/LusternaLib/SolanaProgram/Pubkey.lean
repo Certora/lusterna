@@ -1,19 +1,43 @@
 module
 public import Aeneas
 public import Solanalib.Runtime.Basic
+public import Solanalib.Runtime.Prims
 
 /-!
 # `solana_program::pubkey::Pubkey`
 
 `solana_program::pubkey::Pubkey` with the name Aeneas gives it, as a
-`Solanalib.Runtime.Pubkey`.
+`Solanalib.Runtime.Pubkey`. `find_program_address` is the address search of
+`Solanalib.Runtime` over `LusternaLib.SolanaProgram.crypto`.
 -/
 
 @[expose] public section
 
 open Aeneas Aeneas.Std WP
 
+/-- The SHA-256 hash and the curve check of program addresses. The value is
+hidden, so a proof cannot compute an address. -/
+opaque LusternaLib.SolanaProgram.crypto : Solanalib.Runtime.CryptoPrimitives :=
+  ⟨fun _ => [], fun _ => false⟩
 
+/-- The address search returns a bump of at most `n`. -/
+theorem LusternaLib.SolanaProgram.findProgramAddressBytes_go_bump_le
+    (P : Solanalib.Runtime.CryptoPrimitives) (seeds : List Solanalib.Runtime.Bytes)
+    (programId : Solanalib.Runtime.Bytes) :
+    ∀ (n : Nat) (key : Solanalib.Runtime.Bytes) (bump : Nat),
+      Solanalib.Runtime.findProgramAddressBytes.go P seeds programId n = some (key, bump) →
+      bump ≤ n := by
+  intro n
+  induction n with
+  | zero => simp [Solanalib.Runtime.findProgramAddressBytes.go]
+  | succ n ih =>
+    intro key bump hgo
+    simp only [Solanalib.Runtime.findProgramAddressBytes.go] at hgo
+    split at hgo
+    · simp only [Option.some.injEq, Prod.mk.injEq] at hgo
+      omega
+    · have := ih key bump hgo
+      omega
 
 
 /-- `solana_program::pubkey::Pubkey`. -/
@@ -42,6 +66,21 @@ def new_from_array (bytes : Array U8 32#usize) :
 /-- `Pubkey::to_bytes`. -/
 def to_bytes (p : solana_program.pubkey.Pubkey) : Result (Array U8 32#usize) :=
   .ok (.from (p.key.bytes.map (fun b => ⟨b.toBitVec⟩)) (by simp [p.key.length_eq]))
+
+/-- `<Pubkey as AsRef<[u8]>>::as_ref`. -/
+def Insts.CoreConvertAsRefSliceU8.as_ref (p : solana_program.pubkey.Pubkey) :
+    Result (Slice U8) :=
+  .ok (Array.from (p.key.bytes.map (fun b => ⟨b.toBitVec⟩)) (by simp [p.key.length_eq]) :
+    Array U8 32#usize).to_slice
+
+/-- `Pubkey::find_program_address`. It panics if no bump from 255 down to 1
+gives an address off the curve, as the Rust function does. -/
+def find_program_address (seeds : Slice (Slice U8)) (program_id : solana_program.pubkey.Pubkey) :
+    Result (solana_program.pubkey.Pubkey × U8) :=
+  match Solanalib.Runtime.findProgramAddressBytes LusternaLib.SolanaProgram.crypto
+      (seeds.val.map fun s => s.val.map fun b => UInt8.ofNat b.val) program_id.key.bytes with
+  | some (key, bump) => .ok (⟨Solanalib.Runtime.Pubkey.ofBytes key⟩, ⟨BitVec.ofNat 8 bump⟩)
+  | none => .fail .panic
 
 @[step] theorem Insts.CoreCmpPartialEqPubkey.eq_spec
     (a b : solana_program.pubkey.Pubkey) :
@@ -72,5 +111,34 @@ def to_bytes (p : solana_program.pubkey.Pubkey) : Result (Array U8 32#usize) :=
   congr 1
   apply BitVec.eq_of_toNat_eq
   simp [UScalar.val]
+
+@[step] theorem Insts.CoreConvertAsRefSliceU8.as_ref_spec (p : solana_program.pubkey.Pubkey) :
+    Insts.CoreConvertAsRefSliceU8.as_ref p
+    ⦃ s => s.val.map (fun b => UInt8.ofNat b.val) = p.key.bytes ⦄ := by
+  simp only [Insts.CoreConvertAsRefSliceU8.as_ref, WP.spec_ok, Array.to_slice,
+    Array.from_val, Slice.from_val, List.map_map]
+  conv => rhs; rw [← List.map_id p.key.bytes]
+  apply List.map_congr_left
+  intro b _
+  show UInt8.ofNat b.toBitVec.toNat = b
+  simp
+
+@[step] theorem find_program_address_spec (seeds : Slice (Slice U8))
+    (program_id : solana_program.pubkey.Pubkey)
+    (h : (Solanalib.Runtime.findProgramAddressBytes LusternaLib.SolanaProgram.crypto
+      (seeds.val.map fun s => s.val.map fun b => UInt8.ofNat b.val)
+      program_id.key.bytes).isSome) :
+    find_program_address seeds program_id
+    ⦃ r => ∃ key, Solanalib.Runtime.findProgramAddressBytes LusternaLib.SolanaProgram.crypto
+        (seeds.val.map fun s => s.val.map fun b => UInt8.ofNat b.val) program_id.key.bytes =
+          some (key, r.2.val) ∧
+        r.1.key = Solanalib.Runtime.Pubkey.ofBytes key ⦄ := by
+  obtain ⟨⟨key, bump⟩, hs⟩ := Option.isSome_iff_exists.mp h
+  have hle := LusternaLib.SolanaProgram.findProgramAddressBytes_go_bump_le
+    LusternaLib.SolanaProgram.crypto _ _ 255 key bump hs
+  simp only [find_program_address, hs, WP.spec_ok]
+  refine ⟨key, ?_, rfl⟩
+  have : bump % 256 = bump := Nat.mod_eq_of_lt (by omega)
+  simp [UScalar.val, this]
 
 end solana_program.pubkey.Pubkey
