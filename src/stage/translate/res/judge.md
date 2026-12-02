@@ -24,7 +24,7 @@ This is the agent's submission:
 
 Setup committed its files in commit `{setup_commit}`, before the agent started. Every change after that commit is the agent's work. Run `git -C {crate_root} diff {setup_commit}` to see the changes to tracked files, and `git -C {crate_root} status --untracked-files=all` to see the new files. Do not report what the setup commit contains.
 
-The agent must put every replacement behind `feature = "lusterna"`. The replacements and their tests are in the file under `src/lusterna/` that has the same path as the original file relative to `src/`. The replacements of types from dependencies and their tests are in `src/lusterna/deps/`. In the code without the feature, the agent can only move a failing part, unchanged, into a new function. It can also rename a local variable or a parameter that has the same name as a module, and declare a module `lusterna` behind `#[cfg(any(test, feature = "lusterna"))]`. It can also make a change that a known problem of a skill prescribes. Under the feature, code that the entrypoints do not reach does not need to work, and it can have the body `unimplemented!()`.
+The agent must put every replacement behind `feature = "lusterna"`. The replacements and their tests are in the file under `src/lusterna/` that has the same path as the original file relative to `src/`. The replacements of types from dependencies and their tests are in `src/lusterna/deps/`. Under the feature, code that the entrypoints do not reach does not need to work, and it can have the body `unimplemented!()`.
 
 Do not trust the submission. Compare it with the changes that you find.
 
