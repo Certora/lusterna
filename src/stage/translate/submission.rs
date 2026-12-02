@@ -20,8 +20,7 @@ pub struct TranslateSubmission {
     pub kept_axioms: Vec<KeptAxiom>,
     /// Each opaque pattern that matches nothing.
     pub unmatched_opaque_patterns: Vec<String>,
-    /// Each fact that a skill tells the agent to report, for example the
-    /// entrypoints that write through a loader.
+    /// Each fact that a skill tells the agent to report.
     pub notes: Vec<String>,
 }
 
