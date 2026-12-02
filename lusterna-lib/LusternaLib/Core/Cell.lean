@@ -2,10 +2,12 @@ module
 public import Aeneas
 
 /-!
-# `core::cell::Ref` and `core::cell::RefMut`
+# `core::cell::RefCell`, `core::cell::Ref` and `core::cell::RefMut`
 
-The guards that `RefCell::borrow` and `RefCell::borrow_mut` return, with the
-names Aeneas gives them. A guard holds the borrowed value.
+`RefCell` and the guards that `RefCell::borrow` and `RefCell::borrow_mut`
+return, with the names Aeneas gives them. A `RefCell` holds its value, and a
+guard holds the borrowed value. The model does not track borrows, so
+`borrow` and `borrow_mut` never fail.
 
 Aeneas translates a method that takes `&self` into a function that returns
 no new `self`, so a write through a `RefMut` has no path back to the
@@ -15,7 +17,12 @@ functions drop the new value.
 
 @[expose] public section
 
-open Aeneas.Std
+open Aeneas Aeneas.Std WP
+
+/-- `core::cell::RefCell<T>`. -/
+structure core.cell.RefCell (T : Type) where
+  /-- The value. -/
+  val : T
 
 /-- `core::cell::Ref<'_, T>`. -/
 structure core.cell.Ref (T : Type) where
@@ -26,6 +33,23 @@ structure core.cell.Ref (T : Type) where
 structure core.cell.RefMut (T : Type) where
   /-- The borrowed value. -/
   val : T
+
+/-- `RefCell::borrow`. -/
+def core.cell.RefCell.borrow {T : Type} (c : core.cell.RefCell T) :
+  Result (core.cell.Ref T) := .ok ⟨c.val⟩
+
+/-- `RefCell::borrow_mut`. -/
+def core.cell.RefCell.borrow_mut {T : Type} (c : core.cell.RefCell T) :
+  Result (core.cell.RefMut T × (core.cell.RefMut T → Unit)) :=
+    .ok (⟨c.val⟩, fun _ => ())
+
+@[step] theorem core.cell.RefCell.borrow_spec {T : Type} (c : core.cell.RefCell T) :
+    core.cell.RefCell.borrow c ⦃ r => r.val = c.val ⦄ := by
+  simp [core.cell.RefCell.borrow]
+
+@[step] theorem core.cell.RefCell.borrow_mut_spec {T : Type} (c : core.cell.RefCell T) :
+    core.cell.RefCell.borrow_mut c ⦃ r => r.1.val = c.val ⦄ := by
+  simp [core.cell.RefCell.borrow_mut]
 
 /-- `<Ref<'_, T> as Deref>::deref`. -/
 def core.cell.Ref.Insts.CoreOpsDerefDeref.deref {T : Type} (r : core.cell.Ref T) :
