@@ -29,7 +29,7 @@ The formalize stage excepted these induction steps, because the natspec names th
 1. Prove the bridges first. The proofs of the other theorems use them.
 2. Then prove the labelled theorems. Start with the theorems of the functions that change the values that the property is about. The theorems of the functions that leave those values unchanged come last.
 3. Prove one theorem at a time: write the proof, build its module, fix the errors, then go on to the next theorem.
-4. Work on every theorem. If you cannot finish one, leave its proof `sorry`, report it as `Open`, and go on to the next theorem. The reason must name the goal that you could not prove and say what you tried. A model or a lemma that the proof needs and that you did not write is not a reason: write it. Do not report a theorem as `Open` that you did not work on.
+4. Work on every theorem. If you cannot finish one, leave its proof `sorry`, report it as `Open`, and go on to the next theorem. The reason must name the goal that you could not prove and say what you tried. Give a summary for the report in `summary`. A model or a lemma that the proof needs and that you did not write is not a reason: write it. Do not report a theorem as `Open` that you did not work on.
 5. A theorem that you report as proven while it is not proven is not acceptable.
 
 ## How to prove
@@ -75,7 +75,7 @@ If you find that a theorem is false, do not weaken it, and do not prove in Lean 
 
 1. If the natspec names the function of the theorem as an exception to the invariant, report the theorem as `Exception`, with the reason that the natspec gives. The reason must follow from the natspec alone, not from the code.
 2. The state of a counterexample may be one that the program never reaches. For an induction step this means that the invariant is not strong enough for the induction, not that the code is wrong. Check whether another invariant of the state rules the counterexample out. If one does, add it as a `StateInvariant` hypothesis and prove the theorem. The arguments of a counterexample may also be ones that no caller of the function passes. If so, add the condition that the callers establish as a `CallerPrecondition` hypothesis and prove the theorem. If the values of a counterexample are ones that a `System` or a `Reasonable` hypothesis may exclude, add that hypothesis and prove the theorem.
-3. If none of these applies, leave the proof `sorry` and report the theorem as `Refuted`, with a detailed explanation of the counterexample in `reason` that is grounded in the Rust code. Report a theorem as `Refuted` only after you tried to prove it and found a goal that does not hold.
+3. If none of these applies, leave the proof `sorry` and report the theorem as `Refuted`, with a detailed explanation of the counterexample in `reason` that is grounded in the Rust code, and a summary of it for the report in `summary`. Report a theorem as `Refuted` only after you tried to prove it and found a goal that does not hold.
 
 A later stage reads the Rust code and decides whether a counterexample is a bug. Do not do that analysis.
 

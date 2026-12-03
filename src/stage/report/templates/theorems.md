@@ -31,7 +31,7 @@ The theorems in `{{ file }}` state this property.
 
 ###### `{{ t.name }}`
 
-> {{ t.reason | replace("\n", "\n> ") }}
+> {{ t.summary | replace("\n", "\n> ") }}
 {% endfor %}
 {% endif %}
 {% set open = theorems | selectattr("status", "eq", "Open") | list %}
@@ -40,7 +40,7 @@ The theorems in `{{ file }}` state this property.
 ##### Open
 
 {% for t in open %}
-- `{{ t.name }}`: {{ t.reason }}
+- `{{ t.name }}`: {{ t.summary }}
 {% endfor %}
 {% endif %}
 {% set assumed = theorems | selectattr("assumptions") | list %}

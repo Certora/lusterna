@@ -69,7 +69,7 @@ The entries of `additional_invariants`:
 
 Each entry of `additional_invariants` is an invariant that the agent added, under the full Lean name of its `def`.
 
-1. The `def` must state the `natspec` of the entry: not something else, not less, and not more. The `title` must name what the `def` states.
+1. The `def` must state the `natspec` of the entry: not something else, not less, and not more. The `title` must name what the `def` states. The `natspec` must use Rust names, make no reference to the Lean code, and state only the invariant, not the work that led to it.
 2. No property in `{properties}` and no other entry may state the invariant or one that implies it, unless that one has a theorem with the status `Open`, `Refuted` or `Exception`.
 3. The invariant and its theorems must be in `file`, a file of their own, in the shape that the skill `lusterna:invariants` gives, except for what the briefing allows.
 4. `theorems` must name exactly the base cases and the induction steps of the invariant.
@@ -149,7 +149,7 @@ Report one defect for each problem. Use one of these kinds:
 - `changed_statement`: the agent changed a labelled theorem in another way than by adding hypotheses under `-- Additional assumptions`, or changed a model, a helper `def` or the statement of a bridge.
 - `wrong_assumption_submission`: a hypothesis that the agent added is missing from the submission or has another name there, or the submission lists a hypothesis that is not in the file.
 - `wrong_purpose`: a hypothesis does not meet the rule of its purpose.
-- `wrong_invariant`: the `def` of an added invariant does not state its `natspec`, or a property or another added invariant states it or one that implies it, and all of its theorems are proven.
+- `wrong_invariant`: the `def` of an added invariant does not state its `natspec`, its `natspec` refers to the Lean code or to the work that led to it, or a property or another added invariant states it or one that implies it, and all of its theorems are proven.
 - `incomplete_invariant`: the theorems of an added invariant are not in a file of their own in the shape of the skill, `theorems` does not name exactly its base cases and induction steps, or a function in the `base_cases` or the `steps` of its induction has no theorem.
 - `incomplete_induction`: a function is missing from the list of an entry of `additional_inductions` that the skill `lusterna:induction` gives it, a list names a function that does not belong there, or an entry of `helpers` or `unmodelled_steps` does not hold.
 - `hides_violation`: a hypothesis is about the result of the call, or restricts the inputs or the state so that the conclusion holds.

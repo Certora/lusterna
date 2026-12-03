@@ -89,7 +89,10 @@ pub enum FormalizeSetupError {
 pub enum SkipReason {
     /// The given items are necessary for proving the property, but was not
     /// translated, i.e., is not present in the Lean extraction
-    MissingTranslation { items: Vec<String> },
+    MissingTranslation {
+        /// Each item by its Rust path, without backticks.
+        items: Vec<String>,
+    },
     /// The property itself is ill-stated and cannot be formalized.
     /// This does **not** mean it is violated or unprovable, but
     /// that it simply is not expressible.

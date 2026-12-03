@@ -120,6 +120,8 @@ struct TheoremsView {
     pub status: TheoremStatusView,
     /// The reason of a refuted, open, exception or dropped write status.
     pub reason: Option<String>,
+    /// The summary of a refuted or open status.
+    pub summary: Option<String>,
     /// If the status is a dropped write, the Lean FQN of the function that
     /// writes through the `RefMut`.
     pub dropped_write_function: Option<String>,
@@ -214,6 +216,8 @@ pub(super) struct ReportView<'s> {
     crate_name: String,
     /// The commit of the crate's repository that the run starts from
     commit: &'s str,
+    /// The commit of Lusterna that built this binary
+    lusterna_commit: &'static str,
     /// The commit of the Aeneas checkout
     aeneas_rev: &'s str,
     /// The Charon `--start-from` patterns of the translation
@@ -274,6 +278,7 @@ impl<'s> ReportView<'s> {
             date: now[..10].to_owned(),
             crate_name,
             commit,
+            lusterna_commit: env!("LUSTERNA_COMMIT"),
             aeneas_rev,
             entrypoints,
             properties: property_views,
@@ -412,8 +417,8 @@ impl TheoremsView {
     fn new(name: &str, status: Option<&TheoremStatus>, dropped_writes: Option<&String>) -> Self {
         let (reason, dropped_write_function, assumptions) = match status {
             Some(
-                TheoremStatus::Refuted { reason }
-                | TheoremStatus::Open { reason }
+                TheoremStatus::Refuted { reason, .. }
+                | TheoremStatus::Open { reason, .. }
                 | TheoremStatus::Exception { reason },
             ) => (Some(reason.clone()), None, Vec::new()),
             Some(TheoremStatus::DroppedWrite { function, reason }) => {
@@ -426,11 +431,18 @@ impl TheoremsView {
             ),
             Some(TheoremStatus::Proven) | None => (None, None, Vec::new()),
         };
+        let summary = match status {
+            Some(TheoremStatus::Refuted { summary, .. } | TheoremStatus::Open { summary, .. }) => {
+                Some(summary.clone())
+            }
+            _ => None,
+        };
 
         Self {
             name: name.to_owned(),
             status: status.map_or(TheoremStatusView::NotRun, TheoremStatusView::from),
             reason,
+            summary,
             dropped_write_function,
             assumptions,
             dropped_writes: dropped_writes.cloned(),

@@ -119,6 +119,7 @@ pub(super) mod tests {
                     "Spec.Inv.f".to_owned(),
                     TheoremStatus::Refuted {
                         reason: String::new(),
+                        summary: String::new(),
                     },
                 ),
             ]),

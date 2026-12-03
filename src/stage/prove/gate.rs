@@ -625,6 +625,7 @@ mod tests {
             "Spec.Inv.f".to_owned(),
             TheoremStatus::Open {
                 reason: String::new(),
+                summary: String::new(),
             },
         );
         check_submission(&submission, &spec_theorems(), &formalized()).unwrap();

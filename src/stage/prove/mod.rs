@@ -88,9 +88,23 @@ pub enum TheoremStatus {
         /// conditions that were checked and do not rule it out; and the goal
         /// at which the proof attempt stopped.
         reason: String,
+        /// The counterexample for the reader of the report, in Rust names and
+        /// in the words of the property, with no reference to the Lean code:
+        /// the state before the call, the call, what goes wrong, and which part
+        /// of the property fails. Markdown, with Rust names and values in
+        /// backticks.
+        summary: String,
     },
     /// Still `sorry`.
-    Open { reason: String },
+    Open {
+        reason: String,
+        /// The open theorem for the reader of the report, in Rust names and in
+        /// the words of the property, with no reference to the Lean code: which
+        /// part of the property is unproven, and which fact about which Rust
+        /// function the proof is missing. Markdown, with Rust names and values
+        /// in backticks.
+        summary: String,
+    },
     /// Still `sorry`: the natspec names the function of the theorem as an
     /// exception to the invariant.
     Exception {
@@ -170,7 +184,9 @@ pub struct AddedInvariant {
     /// A short title of the invariant, in the style of the titles of the
     /// properties.
     pub title: String,
-    /// What the invariant states, in plain English.
+    /// What the invariant states, in plain English, in Rust names and with no
+    /// reference to the Lean code. It states only the invariant, not the work
+    /// that led to it. Markdown, with Rust names and values in backticks.
     pub natspec: String,
     /// The file of the invariant and its theorems, relative to the Lean
     /// project root.
@@ -432,6 +448,7 @@ mod tests {
                 "Spec.FAdds.f_adds".to_owned(),
                 TheoremStatus::Open {
                     reason: reason.to_owned(),
+                    summary: String::new(),
                 },
             )]),
             dropped_writes: BTreeMap::new(),

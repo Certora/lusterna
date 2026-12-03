@@ -37,6 +37,7 @@ Report one defect for each problem. Use one of these kinds:
 - `not_covered`: the translation does not cover a function that a property needs. A rule needs every function in its `fns`. An invariant needs every function of the crate that creates or changes its struct. The translation covers a function if an entrypoint names it, names a module that contains it, or names code that calls it.
 - `cannot_be_stated`: the next stage cannot state the natspec as a theorem without guessing. The natspec uses a term that is neither an item of the crate nor defined in the natspec, or it does not say what must hold after the call or for the struct. Judge this from the text of the natspec. Do not report a condition that you think the property needs in order to be true.
 - `restates_code`: the natspec says in words what the body of one function does, step by step. Such a property holds for whatever the function does. Do not report a property that states the purpose of a function without following its body.
+- `describes_work`: the natspec describes the work that led to the property, not only the property.
 - `duplicate`: the property states the same as another property, or follows directly from it. Name the other property.
 - `contradicts_design`: the property contradicts the design document. Quote the passage. Do not report this kind if `design_doc` is `null`.{platform_kinds}
 
@@ -45,7 +46,7 @@ Report only problems that you can point to in a specific property or entrypoint.
 ## How to write a defect
 
 - `kind`: one of the kinds above.
-- `detail`: the `id` and the `title` of the property, or the entrypoint, and what is wrong. For `cannot_be_stated`, quote the part of the natspec. For `restates_code`, name the function.
+- `detail`: the `id` and the `title` of the property, or the entrypoint, and what is wrong. For `cannot_be_stated`, quote the part of the natspec. For `restates_code`, name the function. For `describes_work`, quote that part of the natspec.
 - `fix`: the change that the infer agent must make. Name the property by its `id`, or the entrypoint. The agent sees only this text, so the fix must make sense without other context.
 - `theorem`: null.
 
