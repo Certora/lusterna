@@ -82,23 +82,49 @@ Both commands must be run on a working tree without uncommitted changes.
 
 ### Writing a Spec File
 
-Write the spec of the run to `lusterna.json` in the workspace root:
+You start by writing a `lusterna.json` file. At minimum, that file contains the following
 
 ```json
 {
-  "entrypoints": ["crate::module_a", "crate::module_b"],
-  "add_opaque": [],
-  "properties": [],
-  "infer": false,
-  "design_doc": null
+  "infer": true
 }
 ```
 
-- `entrypoints` are Charon `--start-from` patterns.
-- `add_opaque` adds Charon `--opaque` patterns to the default patterns.
-- `infer` infers entrypoints and properties in addition to the given ones.
-- `properties` are the properties to formalize and prove. With none and without `infer`, the formalize and prove stages do not run.
-- `design_doc` can be a single design document, relative to the workspace root, that the infer stage uses to find and judge properties. The infer agent will find design relevant docs inside the repository by itself, so only pass this if you want to override it to this one particular document.
+In that case, Lusterna will run the full pipeline explained above.
+You can add more field to `lusterna.json`:
+
+- `entrypoints`: a list of rust patterns to start the translation from
+- `properties`: the properties your want Lusterna to formalize and prove.
+- `design_doc`: a design document, relative to the workspace root, for the infer stage. Without it, the infer agent finds the design documents in the repository.
+
+A full example looks similar to this
+
+```jsonc
+{
+  "entrypoints": ["crate::math", "crate::vault"],
+  "properties": [
+    {
+      "id": 1,
+      // "fns" names the functions the rule is about
+      "kind": {"Rule": {"fns": ["math::checked_total"]}},
+      "title": "checked_total adds without overflow",
+      "natspec": "checked_total returns the sum of a and b if it fits in a u64, and None otherwise."
+    },
+    {
+      "id": 2,
+      // Proven by induction: holds after every crate function that creates or changes a "struct" value
+      "kind": {"Invariant": {"struct": "vault::Vault"}},
+      "title": "Shares never exceed the total",
+      "natspec": "A vault never has more shares than its total.",
+      "locked": true
+    }
+  ],
+  "infer": true,
+  "design_doc": "docs/design.md"
+}
+```
+
+If you state properties and entrypoints, setting `"infer": false` disables the property inferring stage (only the given ones will be used). Setting it to `true` instead instructs Lusterna to find more properties on top of the once you give AND to refine your given properties/entrypoints. If you don't want your a property to be refined, add `"locked: true` to it.
 
 ### Running Lusterna
 
