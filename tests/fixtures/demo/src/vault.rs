@@ -11,6 +11,13 @@ impl Vault {
         }
     }
 
+    pub fn load(data: &[u8; 16]) -> Self {
+        Vault {
+            total: u64::from_le_bytes(data[0..8].try_into().unwrap()),
+            shares: u64::from_le_bytes(data[8..16].try_into().unwrap()),
+        }
+    }
+
     pub fn shares(&self) -> u64 {
         self.shares
     }

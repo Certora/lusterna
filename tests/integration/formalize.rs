@@ -15,7 +15,7 @@ fn proof(block: &str) -> &str {
 }
 
 /// The induction of `Vault` has `new` as its base case, the public mutators as
-/// its steps and `set` as its helper.
+/// its steps and `set` as its helper. The decoder `load` is in no list.
 #[test]
 fn induction_of_vault_lists_its_operations() {
     let formalize: FormalizeSubmission = submission("formalize");
