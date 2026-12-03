@@ -95,7 +95,14 @@ pub enum TheoremStatus {
         summary: String,
     },
     /// Still `sorry`.
-    Open { reason: String },
+    Open {
+        reason: String,
+        /// The open theorem for the reader of the report, in Rust names and in
+        /// the words of the property, with no reference to the Lean code: which
+        /// part of the property is unproven, and which fact about which Rust
+        /// function the proof is missing.
+        summary: String,
+    },
     /// Still `sorry`: the natspec names the function of the theorem as an
     /// exception to the invariant.
     Exception {
@@ -437,6 +444,7 @@ mod tests {
                 "Spec.FAdds.f_adds".to_owned(),
                 TheoremStatus::Open {
                     reason: reason.to_owned(),
+                    summary: String::new(),
                 },
             )]),
             dropped_writes: BTreeMap::new(),

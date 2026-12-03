@@ -29,7 +29,7 @@ The formalize stage excepted these induction steps, because the natspec names th
 1. Prove the bridges first. The proofs of the other theorems use them.
 2. Then prove the labelled theorems. Start with the theorems of the functions that change the values that the property is about. The theorems of the functions that leave those values unchanged come last.
 3. Prove one theorem at a time: write the proof, build its module, fix the errors, then go on to the next theorem.
-4. Work on every theorem. If you cannot finish one, leave its proof `sorry`, report it as `Open`, and go on to the next theorem. The reason must name the goal that you could not prove and say what you tried. A model or a lemma that the proof needs and that you did not write is not a reason: write it. Do not report a theorem as `Open` that you did not work on.
+4. Work on every theorem. If you cannot finish one, leave its proof `sorry`, report it as `Open`, and go on to the next theorem. The reason must name the goal that you could not prove and say what you tried. Give a summary for the report in `summary`. A model or a lemma that the proof needs and that you did not write is not a reason: write it. Do not report a theorem as `Open` that you did not work on.
 5. A theorem that you report as proven while it is not proven is not acceptable.
 
 ## How to prove
