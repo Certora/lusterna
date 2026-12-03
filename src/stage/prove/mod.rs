@@ -182,7 +182,9 @@ pub struct AddedInvariant {
     /// A short title of the invariant, in the style of the titles of the
     /// properties.
     pub title: String,
-    /// What the invariant states, in plain English.
+    /// What the invariant states, in plain English, in Rust names and with no
+    /// reference to the Lean code. It states only the invariant, not the work
+    /// that led to it.
     pub natspec: String,
     /// The file of the invariant and its theorems, relative to the Lean
     /// project root.
