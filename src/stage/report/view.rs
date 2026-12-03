@@ -120,6 +120,8 @@ struct TheoremsView {
     pub status: TheoremStatusView,
     /// The reason of a refuted, open, exception or dropped write status.
     pub reason: Option<String>,
+    /// The summary of a refuted status.
+    pub summary: Option<String>,
     /// If the status is a dropped write, the Lean FQN of the function that
     /// writes through the `RefMut`.
     pub dropped_write_function: Option<String>,
@@ -412,7 +414,7 @@ impl TheoremsView {
     fn new(name: &str, status: Option<&TheoremStatus>, dropped_writes: Option<&String>) -> Self {
         let (reason, dropped_write_function, assumptions) = match status {
             Some(
-                TheoremStatus::Refuted { reason }
+                TheoremStatus::Refuted { reason, .. }
                 | TheoremStatus::Open { reason }
                 | TheoremStatus::Exception { reason },
             ) => (Some(reason.clone()), None, Vec::new()),
@@ -426,11 +428,16 @@ impl TheoremsView {
             ),
             Some(TheoremStatus::Proven) | None => (None, None, Vec::new()),
         };
+        let summary = match status {
+            Some(TheoremStatus::Refuted { summary, .. }) => Some(summary.clone()),
+            _ => None,
+        };
 
         Self {
             name: name.to_owned(),
             status: status.map_or(TheoremStatusView::NotRun, TheoremStatusView::from),
             reason,
+            summary,
             dropped_write_function,
             assumptions,
             dropped_writes: dropped_writes.cloned(),

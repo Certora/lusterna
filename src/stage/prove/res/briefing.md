@@ -75,7 +75,7 @@ If you find that a theorem is false, do not weaken it, and do not prove in Lean 
 
 1. If the natspec names the function of the theorem as an exception to the invariant, report the theorem as `Exception`, with the reason that the natspec gives. The reason must follow from the natspec alone, not from the code.
 2. The state of a counterexample may be one that the program never reaches. For an induction step this means that the invariant is not strong enough for the induction, not that the code is wrong. Check whether another invariant of the state rules the counterexample out. If one does, add it as a `StateInvariant` hypothesis and prove the theorem. The arguments of a counterexample may also be ones that no caller of the function passes. If so, add the condition that the callers establish as a `CallerPrecondition` hypothesis and prove the theorem. If the values of a counterexample are ones that a `System` or a `Reasonable` hypothesis may exclude, add that hypothesis and prove the theorem.
-3. If none of these applies, leave the proof `sorry` and report the theorem as `Refuted`, with a detailed explanation of the counterexample in `reason` that is grounded in the Rust code. Report a theorem as `Refuted` only after you tried to prove it and found a goal that does not hold.
+3. If none of these applies, leave the proof `sorry` and report the theorem as `Refuted`, with a detailed explanation of the counterexample in `reason` that is grounded in the Rust code, and a summary of it for the report in `summary`. Report a theorem as `Refuted` only after you tried to prove it and found a goal that does not hold.
 
 A later stage reads the Rust code and decides whether a counterexample is a bug. Do not do that analysis.
 

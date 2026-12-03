@@ -88,6 +88,11 @@ pub enum TheoremStatus {
         /// conditions that were checked and do not rule it out; and the goal
         /// at which the proof attempt stopped.
         reason: String,
+        /// The counterexample for the reader of the report, in Rust names and
+        /// in the words of the property, with no reference to the Lean code:
+        /// the state before the call, the call, what goes wrong, and which part
+        /// of the property fails.
+        summary: String,
     },
     /// Still `sorry`.
     Open { reason: String },
