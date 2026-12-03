@@ -1,10 +1,6 @@
 {
   "entrypoints": [
-    "crate::state::Vault::new",
-    "crate::state::Vault::deposit",
-    "crate::state::Vault::redeem",
-    "crate::state::Vault::add_rewards",
-    "crate::state::Vault::slash"
+    "crate::operations"
   ],
   "add_opaque": [],
   "properties": [
@@ -51,12 +47,13 @@
       "kind": {
         "Rule": {
           "fns": [
-            "state::Vault::deposit"
+            "state::Vault::deposit",
+            "state::Vault::redeem"
           ]
         }
       },
-      "title": "Deposit into a vault without shares",
-      "natspec": "On a solvent vault whose shares are 0, deposit(assets) with assets > 0 and vault.assets + assets <= u64::MAX does not fail and issues at least one share. (Intent from the README: users deposit assets and receive shares; a vault whose shares were all redeemed while assets remain, for example rewards, must still accept deposits.)",
+      "title": "Returned amounts match the vault totals",
+      "natspec": "If `Vault::deposit(address, assets)` succeeds and returns `minted`, then the vault's `assets` field increased by exactly `assets`, its `shares` field increased by exactly `minted`, and its `admin`, `blocked` and `num_blocked` fields are unchanged. If `Vault::redeem(shares)` succeeds and returns `paid`, then the vault's `shares` field decreased by exactly `shares`, its `assets` field decreased by exactly `paid`, and its `admin`, `blocked` and `num_blocked` fields are unchanged. (The caller credits the returned `minted` shares to a position and debits redeemed shares from it, so any difference makes the positions disagree with the vault's totals.)",
       "locked": false
     },
     {
@@ -64,12 +61,13 @@
       "kind": {
         "Rule": {
           "fns": [
-            "state::Vault::redeem"
+            "state::Vault::block",
+            "state::Vault::deposit"
           ]
         }
       },
-      "title": "Redeem pays the pro rata assets",
-      "natspec": "If redeem(shares) succeeds on a solvent vault with shares_before > 0, it returns floor(shares * assets_before / shares_before) assets (the pro rata part rounded down, as the README specifies), the vault's assets decrease by exactly the returned amount, and the vault's shares decrease by exactly shares.",
+      "title": "Blocked addresses cannot deposit",
+      "natspec": "If `Vault::block(address)` succeeds on a vault, then afterwards `Vault::deposit(a, assets)` on that vault fails, for every `assets`, when `a` is `address` or `a` is any address for which `Vault::is_blocked(a)` was true before the call to `block`. `block` also leaves the vault's `admin`, `shares` and `assets` fields unchanged.",
       "locked": false
     }
   ],

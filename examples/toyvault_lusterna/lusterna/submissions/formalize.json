@@ -2,13 +2,14 @@
   "property_status": {
     "1": {
       "Formalized": {
-        "file": "Spec/VaultIsSolvent.lean",
+        "file": "Spec/VaultSolvent.lean",
         "theorems": [
-          "Spec.VaultIsSolvent.new_solvent",
-          "Spec.VaultIsSolvent.deposit_keeps_solvent",
-          "Spec.VaultIsSolvent.redeem_keeps_solvent",
-          "Spec.VaultIsSolvent.add_rewards_keeps_solvent",
-          "Spec.VaultIsSolvent.slash_keeps_solvent"
+          "Spec.VaultSolvent.new_solvent",
+          "Spec.VaultSolvent.block_keeps_solvent",
+          "Spec.VaultSolvent.deposit_keeps_solvent",
+          "Spec.VaultSolvent.redeem_keeps_solvent",
+          "Spec.VaultSolvent.add_rewards_keeps_solvent",
+          "Spec.VaultSolvent.slash_keeps_solvent"
         ],
         "exceptions": {}
       }
@@ -25,27 +26,29 @@
     },
     "3": {
       "Formalized": {
-        "file": "Spec/SharesCanAlwaysBeRedeemed.lean",
+        "file": "Spec/RedeemSucceeds.lean",
         "theorems": [
-          "Spec.SharesCanAlwaysBeRedeemed.redeem_succeeds"
+          "Spec.RedeemSucceeds.redeem_succeeds"
         ],
         "exceptions": {}
       }
     },
     "4": {
       "Formalized": {
-        "file": "Spec/DepositIntoVaultWithoutShares.lean",
+        "file": "Spec/ReturnedAmounts.lean",
         "theorems": [
-          "Spec.DepositIntoVaultWithoutShares.deposit_without_shares_issues_shares"
+          "Spec.ReturnedAmounts.deposit_returned_amount",
+          "Spec.ReturnedAmounts.redeem_returned_amount"
         ],
         "exceptions": {}
       }
     },
     "5": {
       "Formalized": {
-        "file": "Spec/RedeemPaysProRata.lean",
+        "file": "Spec/BlockedCannotDeposit.lean",
         "theorems": [
-          "Spec.RedeemPaysProRata.redeem_pays_pro_rata"
+          "Spec.BlockedCannotDeposit.block_then_deposit_fails",
+          "Spec.BlockedCannotDeposit.block_keeps_totals"
         ],
         "exceptions": {}
       }
@@ -54,34 +57,39 @@
   "induction": {
     "state::Vault": {
       "base_cases": [
-        "toyvault.state.Vault.new"
+        "toyvault.operations.Vault.new"
       ],
       "steps": [
-        "toyvault.state.Vault.deposit",
-        "toyvault.state.Vault.redeem",
-        "toyvault.state.Vault.add_rewards",
-        "toyvault.state.Vault.slash"
+        "toyvault.operations.Vault.block",
+        "toyvault.operations.Vault.deposit",
+        "toyvault.operations.Vault.redeem",
+        "toyvault.operations.Vault.add_rewards",
+        "toyvault.operations.Vault.slash"
       ],
       "unmodelled_steps": {},
       "helpers": {
-        "toyvault.state.Vault.remove_assets": [
-          "toyvault.state.Vault.redeem",
-          "toyvault.state.Vault.slash"
+        "toyvault.operations.Vault.remove_assets": [
+          "toyvault.operations.Vault.redeem",
+          "toyvault.operations.Vault.slash"
         ]
       }
     }
   },
   "new_theorems": [
-    "Spec.VaultIsSolvent.new_solvent",
-    "Spec.VaultIsSolvent.deposit_keeps_solvent",
-    "Spec.VaultIsSolvent.redeem_keeps_solvent",
-    "Spec.VaultIsSolvent.add_rewards_keeps_solvent",
-    "Spec.VaultIsSolvent.slash_keeps_solvent",
+    "Spec.VaultSolvent.new_solvent",
+    "Spec.VaultSolvent.block_keeps_solvent",
+    "Spec.VaultSolvent.deposit_keeps_solvent",
+    "Spec.VaultSolvent.redeem_keeps_solvent",
+    "Spec.VaultSolvent.add_rewards_keeps_solvent",
+    "Spec.VaultSolvent.slash_keeps_solvent",
     "Spec.NoDilution.deposit_no_dilution",
     "Spec.NoDilution.redeem_no_dilution",
-    "Spec.SharesCanAlwaysBeRedeemed.redeem_succeeds",
-    "Spec.DepositIntoVaultWithoutShares.deposit_without_shares_issues_shares",
-    "Spec.RedeemPaysProRata.redeem_pays_pro_rata"
+    "Spec.RedeemSucceeds.redeem_succeeds",
+    "Spec.ReturnedAmounts.deposit_returned_amount",
+    "Spec.ReturnedAmounts.redeem_returned_amount",
+    "Spec.BlockedCannotDeposit.block_then_deposit_fails",
+    "Spec.BlockedCannotDeposit.block_keeps_totals",
+    "toyvault.operations.Vault.is_blocked.spec"
   ],
   "updated_theorems": [],
   "removed_theorems": []

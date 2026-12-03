@@ -2,6 +2,7 @@ use anchor_lang::prelude::*;
 
 pub mod error;
 pub mod math;
+pub mod operations;
 pub mod state;
 
 use error::VaultError;
@@ -34,7 +35,7 @@ pub mod toyvault {
         let mut position = ctx.accounts.position.load_mut()?;
         require_keys_eq!(position.vault, ctx.accounts.vault.key(), VaultError::WrongVault);
         require_keys_eq!(position.owner, ctx.accounts.owner.key(), VaultError::NotOwner);
-        let shares = vault.deposit(assets)?;
+        let shares = vault.deposit(ctx.accounts.owner.key(), assets)?;
         position.shares = position
             .shares
             .checked_add(shares)
@@ -68,6 +69,13 @@ pub mod toyvault {
         let mut vault = ctx.accounts.vault.load_mut()?;
         require_keys_eq!(vault.admin, ctx.accounts.admin.key(), VaultError::NotAdmin);
         vault.slash(assets)
+    }
+
+    /// Blocks `address` from depositing. Only the admin may call it.
+    pub fn block(ctx: Context<Admin>, address: Pubkey) -> Result<()> {
+        let mut vault = ctx.accounts.vault.load_mut()?;
+        require_keys_eq!(vault.admin, ctx.accounts.admin.key(), VaultError::NotAdmin);
+        vault.block(address)
     }
 }
 

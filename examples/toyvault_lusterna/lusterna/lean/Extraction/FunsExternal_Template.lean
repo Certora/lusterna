@@ -50,6 +50,34 @@ axiom Str.Insts.CoreFmtDisplay.fmt
 axiom alloc.string.ToString.Blanket.to_string
   {T : Type _} (corefmtDisplayInst : core.fmt.Display T) : T → Result String
 
+/-- [solana_program::pubkey::{impl core::clone::Clone for solana_program::pubkey::Pubkey}::clone]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 74:4-74:9
+    Name pattern: [solana_program::pubkey::{core::clone::Clone<solana_program::pubkey::Pubkey>}::clone]
+    Visibility: public -/
+@[rust_fun
+  "solana_program::pubkey::{core::clone::Clone<solana_program::pubkey::Pubkey>}::clone"]
+axiom solana_program.pubkey.Pubkey.Insts.CoreCloneClone.clone
+  : solana_program.pubkey.Pubkey → Result solana_program.pubkey.Pubkey
+
+/-- [solana_program::pubkey::{impl core::default::Default for solana_program::pubkey::Pubkey}::default]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 76:4-76:11
+    Name pattern: [solana_program::pubkey::{core::default::Default<solana_program::pubkey::Pubkey>}::default]
+    Visibility: public -/
+@[rust_fun
+  "solana_program::pubkey::{core::default::Default<solana_program::pubkey::Pubkey>}::default"]
+axiom solana_program.pubkey.Pubkey.Insts.CoreDefaultDefault.default
+  : Result solana_program.pubkey.Pubkey
+
+/-- [solana_program::pubkey::{impl core::cmp::PartialEq<solana_program::pubkey::Pubkey> for solana_program::pubkey::Pubkey}::eq]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 81:4-81:13
+    Name pattern: [solana_program::pubkey::{core::cmp::PartialEq<solana_program::pubkey::Pubkey, solana_program::pubkey::Pubkey>}::eq]
+    Visibility: public -/
+@[rust_fun
+  "solana_program::pubkey::{core::cmp::PartialEq<solana_program::pubkey::Pubkey, solana_program::pubkey::Pubkey>}::eq"]
+axiom solana_program.pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq
+  :
+  solana_program.pubkey.Pubkey → solana_program.pubkey.Pubkey → Result Bool
+
 /-- [toyvault::error::{impl core::fmt::Display for toyvault::error::VaultError}::fmt]:
     Source: 'src/error.rs', lines 3:0-3:13
     Visibility: public -/

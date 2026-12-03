@@ -20,7 +20,7 @@
 
 | Date | Crate Name | Commit | Lusterna Commit | Aeneas Version |
 |------|------------|--------|-----------------|----------------|
-| 2026-12-03 | toyvault | `107ad07` | N/A | `f383079` |
+| 2026-12-03 | toyvault | `2fc5683` | `98694d4` | `f383079` |
 
 This report summarizes the formal verification that Lusterna did for *toyvault*.
 
@@ -28,7 +28,7 @@ Lusterna tried to verify **5** properties, of which **5** were formalized in Lea
 
 | Proven | Open | Unprovable | Refuted |
 | -------- | ------ | ------------ | --------- |
-| 3 | 0 | 0 | 2 |
+| 4 | 0 | 0 | 1 |
 
 Each property is expressed in one or more Lean theorems. A property has the first of these statuses that one of its theorems has:
 
@@ -44,15 +44,19 @@ Each property is expressed in one or more Lean theorems. A property has the firs
 Lusterna translated the Rust code that is reachable from the items that match these paths:
 
 
-- `crate::state::Vault::new`
+- `crate::operations`
 
-- `crate::state::Vault::deposit`
+#### Code Adjustments
 
-- `crate::state::Vault::redeem`
 
-- `crate::state::Vault::add_rewards`
+Lusterna edited these files to work around limitations of Charon and Aeneas:
 
-- `crate::state::Vault::slash`
+
+- `src/operations.rs`
+
+- `Cargo.toml`
+
+By default, each edit is checked by an equivalence test. [Translate Stage Details](#details-translate) describes each edit, why it was needed, and its equivalence test, if it has one.
 
 <a id="trust-assumptions"></a>
 
@@ -83,11 +87,11 @@ Every claim of this report holds only under these assumptions:
 
 | # | Property | Kind | Status | Proven theorems |
 |---|----------|------|--------|-----------------|
-| 1 | [Vault is solvent](#property-1) | invariant on `state::Vault` | Proven | 5/5 |
+| 1 | [Vault is solvent](#property-1) | invariant on `state::Vault` | Proven | 6/6 |
 | 2 | [No dilution](#property-2) | rule | Proven | 2/2 |
 | 3 | [Shares can always be redeemed](#property-3) | rule | Refuted | 0/1 |
-| 4 | [Deposit into a vault without shares](#property-4) | rule | Refuted | 0/1 |
-| 5 | [Redeem pays the pro rata assets](#property-5) | rule | Proven | 1/1 |
+| 4 | [Returned amounts match the vault totals](#property-4) | rule | Proven | 2/2 |
+| 5 | [Blocked addresses cannot deposit](#property-5) | rule | Proven | 2/2 |
 
 <a id="proven-with-assumptions"></a>
 
@@ -125,7 +129,7 @@ A property that was not formalized has the status **Skipped**. If the prove stag
 
 | Kind | Formalization | Status |
 |------|---------------|--------|
-| Invariant on `state::Vault` | `Spec/VaultIsSolvent.lean` | **Proven** |
+| Invariant on `state::Vault` | `Spec/VaultSolvent.lean` | **Proven** |
 
 
 ##### Theorems
@@ -133,15 +137,16 @@ A property that was not formalized has the status **Skipped**. If the prove stag
 <details>
 <summary>List of Theorems</summary>
 
-The theorems in `Spec/VaultIsSolvent.lean` state this property.
+The theorems in `Spec/VaultSolvent.lean` state this property.
 
 | Theorem | Status |
 |---------|--------|
-| `Spec.VaultIsSolvent.new_solvent` | Proven |
-| `Spec.VaultIsSolvent.deposit_keeps_solvent` | Proven |
-| `Spec.VaultIsSolvent.redeem_keeps_solvent` | Proven |
-| `Spec.VaultIsSolvent.add_rewards_keeps_solvent` | Proven |
-| `Spec.VaultIsSolvent.slash_keeps_solvent` | Proven |
+| `Spec.VaultSolvent.new_solvent` | Proven |
+| `Spec.VaultSolvent.block_keeps_solvent` | Proven |
+| `Spec.VaultSolvent.deposit_keeps_solvent` | Proven |
+| `Spec.VaultSolvent.redeem_keeps_solvent` | Proven |
+| `Spec.VaultSolvent.add_rewards_keeps_solvent` | Proven |
+| `Spec.VaultSolvent.slash_keeps_solvent` | Proven |
 
 </details>
 
@@ -184,7 +189,7 @@ None.
 
 | Kind | Formalization | Status |
 |------|---------------|--------|
-| Rule over `state::Vault::redeem` | `Spec/SharesCanAlwaysBeRedeemed.lean` | **Refuted** |
+| Rule over `state::Vault::redeem` | `Spec/RedeemSucceeds.lean` | **Refuted** |
 
 
 ##### Theorems
@@ -192,32 +197,32 @@ None.
 <details>
 <summary>List of Theorems</summary>
 
-The theorems in `Spec/SharesCanAlwaysBeRedeemed.lean` state this property.
+The theorems in `Spec/RedeemSucceeds.lean` state this property.
 
 | Theorem | Status |
 |---------|--------|
-| `Spec.SharesCanAlwaysBeRedeemed.redeem_succeeds` | Refuted |
+| `Spec.RedeemSucceeds.redeem_succeeds` | Refuted |
 
 </details>
 
 ##### Counterexamples
 
-###### `Spec.SharesCanAlwaysBeRedeemed.redeem_succeeds`
+###### `Spec.RedeemSucceeds.redeem_succeeds`
 
-> Counterexample: v = { admin := any, shares := 0, assets := 1 }, shares = 0. Hypotheses hold: Solvent v (0 <= 1) and shares = 0 <= v.shares = 0. Rust `Vault::redeem` (src/state.rs): `convert_shares_to_assets(0)`: `self.shares == self.assets` is 0 == 1, false, so it calls `mul_div_floor(0, 1, 0)` (src/math.rs): product = 0, `product.checked_div(0)` returns None, `.ok_or(VaultError::MathOverflow)?` returns Err(MathOverflow); redeem propagates it with `?`, returning Err. The conclusion requires redeem to return Ok (the `.Err _ => False` branch), so it fails. The state is reachable: Vault::new gives (0, 0), and add_rewards(1) by the admin gives (0, 1), solvent; `shares` is a user argument of the `redeem` instruction (position.shares.checked_sub(0) succeeds), so no invariant, caller precondition, System or Reasonable assumption excludes it. In a scratch file (deleted) I checked with the proven step lemmas (mul_div_floor.fspec, convert_shares_to_assets.fspec) that `redeem {shares := 0, assets := 1} 0` never returns Ok: after `unfold state.Vault.redeem; step*`, the convert result is Err (mul_div_floor yields Ok only when the divisor is nonzero), so the goal of the theorem at that result is `False`.
+> On a vault with `shares = 0` and `assets > 0` (reachable with `Vault::new` then `add_rewards(5)`), which is solvent, `redeem(0)` satisfies `shares <= vault.shares` but fails: `convert_shares_to_assets(0)` sees `shares != assets` and calls `mul_div_floor(0, assets, 0)`, whose `checked_div` by zero returns `None`, so `redeem` returns `Err(MathOverflow)`. The property's claim that `redeem` succeeds for every amount up to the vault's shares fails for amount `0`.
 
 ##### Unprovable
 
 None.
 <a id="property-4"></a>
 
-#### P4: Deposit into a vault without shares
+#### P4: Returned amounts match the vault totals
 
-> On a solvent vault whose shares are 0, deposit(assets) with assets > 0 and vault.assets + assets <= u64::MAX does not fail and issues at least one share. (Intent from the README: users deposit assets and receive shares; a vault whose shares were all redeemed while assets remain, for example rewards, must still accept deposits.)
+> If `Vault::deposit(address, assets)` succeeds and returns `minted`, then the vault's `assets` field increased by exactly `assets`, its `shares` field increased by exactly `minted`, and its `admin`, `blocked` and `num_blocked` fields are unchanged. If `Vault::redeem(shares)` succeeds and returns `paid`, then the vault's `shares` field decreased by exactly `shares`, its `assets` field decreased by exactly `paid`, and its `admin`, `blocked` and `num_blocked` fields are unchanged. (The caller credits the returned `minted` shares to a position and debits redeemed shares from it, so any difference makes the positions disagree with the vault's totals.)
 
 | Kind | Formalization | Status |
 |------|---------------|--------|
-| Rule over `state::Vault::deposit` | `Spec/DepositIntoVaultWithoutShares.lean` | **Refuted** |
+| Rule over `state::Vault::deposit`, `state::Vault::redeem` | `Spec/ReturnedAmounts.lean` | **Proven** |
 
 
 ##### Theorems
@@ -225,32 +230,27 @@ None.
 <details>
 <summary>List of Theorems</summary>
 
-The theorems in `Spec/DepositIntoVaultWithoutShares.lean` state this property.
+The theorems in `Spec/ReturnedAmounts.lean` state this property.
 
 | Theorem | Status |
 |---------|--------|
-| `Spec.DepositIntoVaultWithoutShares.deposit_without_shares_issues_shares` | Refuted |
+| `Spec.ReturnedAmounts.deposit_returned_amount` | Proven |
+| `Spec.ReturnedAmounts.redeem_returned_amount` | Proven |
 
 </details>
-
-##### Counterexamples
-
-###### `Spec.DepositIntoVaultWithoutShares.deposit_without_shares_issues_shares`
-
-> Counterexample: v = { admin := any, shares := 0, assets := 1 }, assets = 1. All hypotheses hold: Solvent v (0 <= 1), v.shares = 0, 0 < assets, v.assets + assets = 2 <= u64::MAX. Rust `Vault::deposit` (src/state.rs): `require!(assets > 0)` passes; `convert_assets_to_shares(1)`: `self.shares == self.assets` is 0 == 1, false, so it calls `mul_div_floor(1, 0, 1)` = (1*0)/1 = 0 and returns Ok(0); then `require!(shares > 0, VaultError::ZeroAmount)` fails, so deposit returns Err(ZeroAmount). The conclusion requires the `.Err _ => False` branch never to be taken (and that deposit returns Ok with issued >= 1), so it fails. In general every vault with shares = 0 and assets > 0 issues 0 shares (assets * 0 / vault.assets = 0) and rejects the deposit. The state is reachable: Vault::new gives (shares 0, assets 0) and add_rewards(1) gives (0, 1), which is solvent; so no invariant of the state excludes it, and `assets` is a user argument of the `deposit` instruction, so no caller precondition, System or Reasonable assumption excludes it. I proved the step lemmas for convert_assets_to_shares and mul_div_floor and, in a scratch file (deleted), checked with them that `deposit {shares := 0, assets := 1} 1` never returns Ok: after `unfold state.Vault.deposit; step*`, the branch `val > 0` is false since val = 1*0/1 = 0, leaving the goal of the theorem at the Err result as `False`, which does not hold.
 
 ##### Unprovable
 
 None.
 <a id="property-5"></a>
 
-#### P5: Redeem pays the pro rata assets
+#### P5: Blocked addresses cannot deposit
 
-> If redeem(shares) succeeds on a solvent vault with shares_before > 0, it returns floor(shares * assets_before / shares_before) assets (the pro rata part rounded down, as the README specifies), the vault's assets decrease by exactly the returned amount, and the vault's shares decrease by exactly shares.
+> If `Vault::block(address)` succeeds on a vault, then afterwards `Vault::deposit(a, assets)` on that vault fails, for every `assets`, when `a` is `address` or `a` is any address for which `Vault::is_blocked(a)` was true before the call to `block`. `block` also leaves the vault's `admin`, `shares` and `assets` fields unchanged.
 
 | Kind | Formalization | Status |
 |------|---------------|--------|
-| Rule over `state::Vault::redeem` | `Spec/RedeemPaysProRata.lean` | **Proven** |
+| Rule over `state::Vault::block`, `state::Vault::deposit` | `Spec/BlockedCannotDeposit.lean` | **Proven** |
 
 
 ##### Theorems
@@ -258,11 +258,12 @@ None.
 <details>
 <summary>List of Theorems</summary>
 
-The theorems in `Spec/RedeemPaysProRata.lean` state this property.
+The theorems in `Spec/BlockedCannotDeposit.lean` state this property.
 
 | Theorem | Status |
 |---------|--------|
-| `Spec.RedeemPaysProRata.redeem_pays_pro_rata` | Proven |
+| `Spec.BlockedCannotDeposit.block_then_deposit_fails` | Proven |
+| `Spec.BlockedCannotDeposit.block_keeps_totals` | Proven |
 
 </details>
 
@@ -282,18 +283,20 @@ An invariant is proven by induction over the functions that create or change its
 #### Base cases
 
 
-- `toyvault.state.Vault.new`
+- `toyvault.operations.Vault.new`
 
 #### Induction steps
 
 
-- `toyvault.state.Vault.deposit`
+- `toyvault.operations.Vault.block`
 
-- `toyvault.state.Vault.redeem`
+- `toyvault.operations.Vault.deposit`
 
-- `toyvault.state.Vault.add_rewards`
+- `toyvault.operations.Vault.redeem`
 
-- `toyvault.state.Vault.slash`
+- `toyvault.operations.Vault.add_rewards`
+
+- `toyvault.operations.Vault.slash`
 
 
 #### Helpers
@@ -303,7 +306,7 @@ A helper changes the struct and is only called inside other functions that chang
 
 | Name | Callers |
 |------|---------|
-| `toyvault.state.Vault.remove_assets` | `toyvault.state.Vault.redeem`,`toyvault.state.Vault.slash` |
+| `toyvault.operations.Vault.remove_assets` | `toyvault.operations.Vault.redeem`,`toyvault.operations.Vault.slash` |
 
 
 <a id="stage-details"></a>
@@ -324,13 +327,40 @@ The crate builds on the host, so the stage made no changes.
 
 Charon and Aeneas translate the code that the entrypoints reach to Lean. Where they fail on the Rust code, an agent replaces the code with an equivalent version, and a separate agent checks the replacement.
 
+<a id="changes-to-the-rust-code"></a>
+
+#### Changes to the Rust code
+
+The Rust code that Charon or Aeneas failed on, what the agent replaced it with, and the test that checks that the replacement computes the same as the original.
+
+- `Cargo.toml`
+  - ``
+    - Replaced: Added `[dev-dependencies] proptest = "1"` for the equivalence tests. Cargo.lock was updated to match.
+    - Failure: Not a tool failure: the equivalence tests need proptest, which the crate did not list.
+    - Equivalence test: None
+- `src/operations.rs`
+  - `toyvault::state::Vault::is_blocked`
+    - Replaced: Under `feature = "lusterna"`, `Vault::is_blocked` calls `operations::lusterna::is_blocked_lusterna` (in src/lusterna/operations.rs). That function replaces the chain `iter().take(n).filter(|b| **b == address).count() > 0` with a `while i < n && i < MAX_BLOCKED` loop that counts the matching entries and returns `count > 0`. Without the feature, the original stays.
+    - Failure: The iterator adaptor chain with a closure (`Take`, `Filter`, `count`) left Aeneas with axioms for the `Filter` type and for the `count` and `filter` methods of `Iterator`. The Lean model of the `Iterator` trait has no `count` or `filter` fields, and the skill rules out `--include` for `Iterator` methods.
+    - Equivalence test: `operations::lusterna::tests::is_blocked_edge_cases, operations::lusterna::tests::is_blocked_matches, operations::lusterna::tests::is_blocked_matches_random_keys`
+
 #### Changes to the extraction
 
 The changes to the options that `lusterna/extract-args.sh` passes to Charon and Aeneas.
 
-- Added `--target-dir target/lusterna-charon` to EXTRA_CARGO_ARGS. Reason: Known Solana problem: the Charon build output conflicts with `cargo build` without a separate target dir.
-- Added `--include anchor_lang::error::ERROR_CODE_OFFSET` to EXTRA_CHARON_ARGS. Reason: Axiom in FunsExternal_Template.lean that matches no opaque pattern; Charon/Aeneas translate it into Funs.lean.
-- Added `--include anchor_lang::error::{core::convert::From<anchor_lang::error::Error, anchor_lang::error::AnchorError>}::from` to EXTRA_CHARON_ARGS. Reason: Axiom in FunsExternal_Template.lean that matches no opaque pattern; Charon/Aeneas translate it into Funs.lean.
+- Added `--target-dir target/lusterna-charon` to EXTRA_CARGO_ARGS. Reason: Known Solana problem: without a separate target directory the Charon build output conflicts with `cargo build`.
+- Added `--include 'anchor_lang::error::ERROR_CODE_OFFSET'` to EXTRA_CHARON_ARGS. Reason: Aeneas declared the constant as an axiom; with the include Charon translates it (`6000#u32`) into Funs.lean.
+- Added `--include 'anchor_lang::error::{core::convert::From<anchor_lang::error::Error, anchor_lang::error::AnchorError>}::from'` to EXTRA_CHARON_ARGS. Reason: Aeneas declared `From<AnchorError> for Error` as an axiom; with the include Charon translates its body (`Error::AnchorError(ae)`) into Funs.lean.
+
+<a id="lean-definitions"></a>
+
+#### Lean definitions
+
+Aeneas translates some Rust items to axioms, Lean declarations without a definition. The agent gave these a Lean definition of what the Rust item computes, so the proofs can use it.
+
+| Lean name | Rust item |
+|-----------|-----------|
+| `solana_program.pubkey.Pubkey.Insts.CoreCloneClone.clone` | `solana_program::pubkey::Pubkey::clone (derived Clone of a Copy type: returns *self)` |
 
 #### Axioms
 
@@ -344,14 +374,13 @@ These items stay axioms because they match an opaque pattern. Lean has no defini
 
 #### Unused opaque patterns
 
-These opaque patterns match no item, so they have no effect: `solana_pubkey::_::create_program_address`, `solana_pubkey::_::find_program_address`, `solana_pubkey::_::try_find_program_address`, `solana_address::syscalls::_::create_program_address`, `solana_address::syscalls::_::find_program_address`, `solana_address::syscalls::_::try_find_program_address`, `spl_associated_token_account::get_associated_token_address`, `spl_associated_token_account::get_associated_token_address_with_program_id`, `spl_associated_token_account_interface::address::get_associated_token_address`, `spl_associated_token_account_interface::address::get_associated_token_address_with_program_id`, `fixed`, `uint`
+These opaque patterns match no item, so they have no effect: `{impl core::fmt::Debug for _}`, `{impl core::fmt::LowerHex for _}`, `{impl core::fmt::UpperHex for _}`, `{impl core::fmt::Binary for _}`, `{impl core::fmt::Octal for _}`, `{impl core::fmt::LowerExp for _}`, `{impl core::fmt::UpperExp for _}`, `{impl core::fmt::Pointer for _}`, `{impl core::error::Error for _}`, `core::mem::size_of`, `core::any::type_name`, `alloc::fmt::format`, `solana_program::pubkey::_::create_program_address`, `solana_program::pubkey::_::find_program_address`, `solana_program::pubkey::_::try_find_program_address`, `solana_pubkey::_::create_program_address`, `solana_pubkey::_::find_program_address`, `solana_pubkey::_::try_find_program_address`, `solana_address::syscalls::_::create_program_address`, `solana_address::syscalls::_::find_program_address`, `solana_address::syscalls::_::try_find_program_address`, `spl_associated_token_account::get_associated_token_address`, `spl_associated_token_account::get_associated_token_address_with_program_id`, `spl_associated_token_account_interface::address::get_associated_token_address`, `spl_associated_token_account_interface::address::get_associated_token_address_with_program_id`, `anchor_lang::accounts::account_loader::AccountLoader`, `anchor_lang::accounts::account_loader::_::load`, `anchor_lang::accounts::account_loader::_::load_mut`, `anchor_lang::accounts::account_loader::_::try_from`, `{impl anchor_lang::Key for anchor_lang::accounts::account_loader::AccountLoader<_, _>}`, `fixed`, `uint`
 
 #### Notes
 
-- No entrypoint reaches `AccountLoader::load_mut` or `load` (or a crate method wrapping them): all five entrypoints are inherent methods of `state::Vault` operating on `&mut self` / values. So no entrypoint writes through a loader, and no function writes through one loader and reads through another.
-- Axioms deleted because LusternaLib defines them: `solana_program.pubkey.Pubkey` (LusternaLib.SolanaProgram.Pubkey) and `U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from` (LusternaLib.Core.Num, `try_from_impl U64 U128`). TypesExternal.lean and FunsExternal.lean import `LusternaLib` and `Extraction.Lusterna`.
-- An `--include` for `core::convert::num::{core::convert::TryFrom<u64, u128>}::try_from` made Aeneas crash (constructing the opaque `TryFromIntError`), so it was removed; the LusternaLib definition is used instead.
-- No Rust code changed, so there are no equivalence tests; `cargo test lusterna::` runs 0 tests and passes (the crate does not use `feature = "lusterna"`).
+- TypesExternal.lean and FunsExternal.lean import LusternaLib. The axioms of the items that LusternaLib defines were deleted: the type `solana_program.pubkey.Pubkey`, `Pubkey` `eq` and `default`, and `U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from`.
+- No entrypoint reaches `AccountLoader::load`, `load_mut` or a crate method that wraps them. The entrypoints (`crate::operations`) are only the inherent methods of `Vault`, so no entrypoint writes through a loader.
+- In the Lean code, `mul_div_floor`'s `a as u128 * b as u128` and the counter in `is_blocked_lusterna` become wrapping operations. The release profile has no overflow checks. The u128 product of two u64 values cannot overflow, and the counter is at most 8.
 
 
 <a id="details-formalize"></a>
@@ -362,6 +391,6 @@ Formalize states each property as Lean theorems without proofs. A separate agent
 
 The theorems that this run of the stage added, changed and removed:
 
-- New theorems: `Spec.VaultIsSolvent.new_solvent`, `Spec.VaultIsSolvent.deposit_keeps_solvent`, `Spec.VaultIsSolvent.redeem_keeps_solvent`, `Spec.VaultIsSolvent.add_rewards_keeps_solvent`, `Spec.VaultIsSolvent.slash_keeps_solvent`, `Spec.NoDilution.deposit_no_dilution`, `Spec.NoDilution.redeem_no_dilution`, `Spec.SharesCanAlwaysBeRedeemed.redeem_succeeds`, `Spec.DepositIntoVaultWithoutShares.deposit_without_shares_issues_shares`, `Spec.RedeemPaysProRata.redeem_pays_pro_rata`
+- New theorems: `Spec.VaultSolvent.new_solvent`, `Spec.VaultSolvent.block_keeps_solvent`, `Spec.VaultSolvent.deposit_keeps_solvent`, `Spec.VaultSolvent.redeem_keeps_solvent`, `Spec.VaultSolvent.add_rewards_keeps_solvent`, `Spec.VaultSolvent.slash_keeps_solvent`, `Spec.NoDilution.deposit_no_dilution`, `Spec.NoDilution.redeem_no_dilution`, `Spec.RedeemSucceeds.redeem_succeeds`, `Spec.ReturnedAmounts.deposit_returned_amount`, `Spec.ReturnedAmounts.redeem_returned_amount`, `Spec.BlockedCannotDeposit.block_then_deposit_fails`, `Spec.BlockedCannotDeposit.block_keeps_totals`, `toyvault.operations.Vault.is_blocked.spec`
 - Updated theorems: none
 - Removed theorems: none

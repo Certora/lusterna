@@ -1,43 +1,45 @@
 import Extraction.Funs
 import LusternaSpec
-import Spec.VaultIsSolvent
-import Spec.Lemmas.Vault
-import Spec.NoDilutionAux
+import Spec.VaultSolvent
+import Spec.Lemmas.Operations
 
 /-!
 # No dilution (property 2)
 
-Theorems that a successful `Vault::deposit` or `Vault::redeem` on a solvent
-vault does not decrease the assets per share:
-`assets_before * shares_after ≤ assets_after * shares_before`.
-Uses `Solvent` from `Spec.VaultIsSolvent`.
+If `deposit` or `redeem` succeeds on a solvent vault, the assets per share do
+not decrease. Uses `Solvent` from `Spec/VaultSolvent.lean`.
 -/
 
 open Aeneas Aeneas.Std Result Lusterna.Spec
-open toyvault Spec.VaultIsSolvent
+open toyvault Spec.VaultSolvent Spec.Lemmas
 
 namespace Spec.NoDilution
 
 @[lusterna 2 "No dilution"]
 theorem deposit_no_dilution
     -- Inputs
-    (v : state.Vault) (assets : U64)
+    (v : state.Vault) (address : solana_program.pubkey.Pubkey) (assets : U64)
     -- Preconditions
     (h_solvent : Solvent v) :
     -- Statement
-    state.Vault.deposit v assets ⦃ (res, v') =>
+    operations.Vault.deposit v address assets ⦃ (res, v') =>
       match res with
       | .Ok _ => v.assets.val * v'.shares.val ≤ v'.assets.val * v.shares.val
       | .Err _ => True ⦄fail := by
-  unfold state.Vault.deposit
-  step*
-  all_goals simp_all
-  cases r <;> cases o <;> cases o1 <;> simp_all
-  apply Spec.NoDilutionAux.deposit_ratio
-  rcases r_post with ⟨hsa, rfl⟩ | ⟨_, _, hy⟩
-  · rw [hsa, Nat.mul_comm]
-  · rw [hy]
-    exact Nat.mul_div_le _ _
+  apply fspec_mono (deposit.fspec v address assets)
+  rintro ⟨res, v'⟩ h
+  cases res with
+  | Ok m =>
+    obtain ⟨-, -, -, hm, hs, ha, -⟩ := h
+    show v.assets.val * v'.shares.val ≤ v'.assets.val * v.shares.val
+    rw [hs, ha]
+    rcases hm with ⟨heq, rfl⟩ | ⟨-, hA, hq⟩
+    · rw [heq]; exact le_of_eq (by ring)
+    · -- `A * m ≤ a * S` because `m = a * S / A`
+      have hle : v.assets.val * m.val ≤ assets.val * v.shares.val := by
+        rw [hq, Nat.mul_comm]; exact Nat.div_mul_le_self _ _
+      nlinarith
+  | Err _ => trivial
 
 @[lusterna 2 "No dilution"]
 theorem redeem_no_dilution
@@ -46,20 +48,30 @@ theorem redeem_no_dilution
     -- Preconditions
     (h_solvent : Solvent v) :
     -- Statement
-    state.Vault.redeem v shares ⦃ (res, v') =>
+    operations.Vault.redeem v shares ⦃ (res, v') =>
       match res with
       | .Ok _ => v.assets.val * v'.shares.val ≤ v'.assets.val * v.shares.val
       | .Err _ => True ⦄fail := by
-  unfold state.Vault.redeem
-  step*
-  all_goals simp_all
-  cases r2 <;> simp_all
-  obtain ⟨h1, h2, _⟩ := r2_post
-  cases r <;> cases o <;> simp_all
-  refine Spec.NoDilutionAux.redeem_ratio _ _ shares.val _ _ _ (by omega) h2 ?_
-  rcases r_post with ⟨hsa, rfl⟩ | ⟨_, _, hy⟩
-  · rw [hsa, Nat.mul_comm]
-  · rw [hy]
-    exact Nat.div_mul_le_self _ _
+  apply fspec_mono (redeem.fspec v shares)
+  rintro ⟨res, v'⟩ h
+  cases res with
+  | Ok p =>
+    obtain ⟨hm, hs, ha, -⟩ := h
+    show v.assets.val * v'.shares.val ≤ v'.assets.val * v.shares.val
+    rcases hm with ⟨heq, rfl⟩ | ⟨-, hS, hq⟩
+    · have : v'.shares.val = v'.assets.val := by rw [heq] at hs; omega
+      rw [this, heq]; exact le_of_eq (Nat.mul_comm _ _)
+    · -- `p * S ≤ s * A` because `p = s * A / S`
+      have hle : p.val * v.shares.val ≤ shares.val * v.assets.val := by
+        rw [hq]; exact Nat.div_mul_le_self _ _
+      have e1 : v'.shares.val = v.shares.val - shares.val := by omega
+      have e2 : v'.assets.val = v.assets.val - p.val := by omega
+      have hsle : shares.val ≤ v.shares.val := by omega
+      have hple : p.val ≤ v.assets.val := by omega
+      rw [e1, e2, Nat.mul_sub, Nat.sub_mul]
+      have : v.assets.val * shares.val ≥ p.val * v.shares.val := by rw [Nat.mul_comm]; exact hle
+      have : v.assets.val * v.shares.val ≥ v.assets.val * shares.val := Nat.mul_le_mul_left _ hsle
+      omega
+  | Err _ => trivial
 
 end Spec.NoDilution

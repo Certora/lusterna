@@ -16,4 +16,8 @@ pub enum VaultError {
     NotOwner,
     #[msg("Position belongs to another vault")]
     WrongVault,
+    #[msg("Address is blocked from depositing")]
+    Blocked,
+    #[msg("The blocklist is full")]
+    BlocklistFull,
 }

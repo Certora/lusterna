@@ -117,7 +117,7 @@ inductive anchor_lang.error.Error where
   anchor_lang.error.Error
 
 /-- [toyvault::error::VaultError]
-    Source: 'src/error.rs', lines 4:0-19:1
+    Source: 'src/error.rs', lines 4:0-23:1
     Visibility: public -/
 @[discriminant u32]
 inductive error.VaultError where
@@ -128,18 +128,22 @@ inductive error.VaultError where
 | NotAdmin : error.VaultError
 | NotOwner : error.VaultError
 | WrongVault : error.VaultError
-
-/-- [toyvault::math::mul_div_floor::{closure}]
-    Source: 'src/math.rs', lines 12:49-12:77 -/
-@[reducible]
-def math.mul_div_floor.closure := Unit
+| Blocked : error.VaultError
+| BlocklistFull : error.VaultError
 
 /-- [toyvault::state::Vault]
-    Source: 'src/state.rs', lines 8:0-15:1
+    Source: 'src/state.rs', lines 8:0-18:1
     Visibility: public -/
 structure state.Vault where
   admin : solana_program.pubkey.Pubkey
   shares : Std.U64
   assets : Std.U64
+  blocked : Array solana_program.pubkey.Pubkey 8#usize
+  num_blocked : Std.U64
+
+/-- [toyvault::math::mul_div_floor::{closure}]
+    Source: 'src/math.rs', lines 12:49-12:77 -/
+@[reducible]
+def math.mul_div_floor.closure := Unit
 
 end toyvault

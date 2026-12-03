@@ -51,6 +51,16 @@ def anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
   (ae : anchor_lang.error.AnchorError) : Result anchor_lang.error.Error := do
   ok (anchor_lang.error.Error.AnchorError ae)
 
+/-- Trait implementation: [solana_program::pubkey::{impl core::clone::Clone for solana_program::pubkey::Pubkey}]
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 74:4-74:9
+    Name pattern: [core::clone::Clone<solana_program::pubkey::Pubkey>] -/
+@[reducible, rust_trait_impl
+  "core::clone::Clone<solana_program::pubkey::Pubkey>"]
+def solana_program.pubkey.Pubkey.Insts.CoreCloneClone : core.clone.Clone
+  solana_program.pubkey.Pubkey := {
+  clone := solana_program.pubkey.Pubkey.Insts.CoreCloneClone.clone
+}
+
 /-- [toyvault::error::{impl core::convert::From<toyvault::error::VaultError> for u32}::from]:
     Source: 'src/error.rs', lines 3:0-3:13
     Visibility: public -/
@@ -102,6 +112,12 @@ def error.VaultError.name (self : error.VaultError) : Result String := do
   | error.VaultError.WrongVault =>
     alloc.string.ToString.Blanket.to_string Str.Insts.CoreFmtDisplay (toStr
       "WrongVault")
+  | error.VaultError.Blocked =>
+    alloc.string.ToString.Blanket.to_string Str.Insts.CoreFmtDisplay (toStr
+      "Blocked")
+  | error.VaultError.BlocklistFull =>
+    alloc.string.ToString.Blanket.to_string Str.Insts.CoreFmtDisplay (toStr
+      "BlocklistFull")
 
 /-- [toyvault::error::{impl core::convert::From<toyvault::error::VaultError> for anchor_lang::error::Error}::from]:
     Source: 'src/error.rs', lines 3:0-3:13
@@ -130,6 +146,62 @@ def anchor_lang.error.Error.Insts.CoreConvertFromVaultError : core.convert.From
   anchor_lang.error.Error error.VaultError := {
   «from» := anchor_lang.error.Error.Insts.CoreConvertFromVaultError.from
 }
+
+/-- [toyvault::state::MAX_BLOCKED]
+    Source: 'src/state.rs', lines 4:0-4:33
+    Visibility: public -/
+@[global_simps, irreducible] def state.MAX_BLOCKED : Std.Usize := 8#usize
+
+/-- [toyvault::operations::lusterna::is_blocked_lusterna]: loop body 0:
+    Source: 'src/lusterna/operations.rs', lines 9:4-14:5 -/
+@[rust_loop_body]
+def operations.lusterna.is_blocked_lusterna_loop.body
+  (a : Array solana_program.pubkey.Pubkey 8#usize)
+  (address : solana_program.pubkey.Pubkey) (n : Std.Usize) (count : Std.Usize)
+  (i : Std.Usize) :
+  Result (ControlFlow (Std.Usize × Std.Usize) Std.Usize)
+  := do
+  if i < n
+  then
+    if i < state.MAX_BLOCKED
+    then
+      let p ← Array.index_usize a i
+      let b ←
+        solana_program.pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq p address
+      let count1 ←
+        if b
+        then ok (Std.Usize.wrapping_add count 1#usize)
+        else ok count
+      let i1 ← lift (Std.Usize.wrapping_add i 1#usize)
+      ok (cont (count1, i1))
+    else ok (done count)
+  else ok (done count)
+
+/-- [toyvault::operations::lusterna::is_blocked_lusterna]: loop 0:
+    Source: 'src/lusterna/operations.rs', lines 9:4-14:5 -/
+@[rust_loop]
+def operations.lusterna.is_blocked_lusterna_loop
+  (a : Array solana_program.pubkey.Pubkey 8#usize)
+  (address : solana_program.pubkey.Pubkey) (n : Std.Usize) (count : Std.Usize)
+  (i : Std.Usize) :
+  Result Std.Usize
+  := do
+  loop
+    (fun (count1, i1) => operations.lusterna.is_blocked_lusterna_loop.body a
+      address n count1 i1)
+    (count, i)
+
+/-- [toyvault::operations::lusterna::is_blocked_lusterna]:
+    Source: 'src/lusterna/operations.rs', lines 5:0-16:1 -/
+def operations.lusterna.is_blocked_lusterna
+  (vault : state.Vault) (address : solana_program.pubkey.Pubkey) :
+  Result Bool
+  := do
+  let n ← lift (UScalar.cast .Usize vault.num_blocked)
+  let count ←
+    operations.lusterna.is_blocked_lusterna_loop vault.blocked address n
+      0#usize 0#usize
+  ok (count > 0#usize)
 
 /-- [toyvault::math::mul_div_floor::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), toyvault::error::VaultError> for toyvault::math::mul_div_floor::{closure}}::call_once]:
     Source: 'src/math.rs', lines 12:49-12:77 -/
@@ -185,114 +257,52 @@ def math.mul_div_floor
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
       Std.U64 anchor_lang.error.Error.Insts.CoreConvertFromVaultError residual
 
-/-- [toyvault::state::{toyvault::state::Vault}::new]:
-    Source: 'src/state.rs', lines 27:4-33:5
+/-- [toyvault::operations::{toyvault::state::Vault}::new]:
+    Source: 'src/operations.rs', lines 13:4-21:5
     Visibility: public -/
-def state.Vault.new
+def operations.Vault.new
   (admin : solana_program.pubkey.Pubkey) : Result state.Vault := do
-  ok { admin, shares := 0#u64, assets := 0#u64 }
+  let p ← solana_program.pubkey.Pubkey.Insts.CoreDefaultDefault.default
+  let a := Array.repeat 8#usize p
+  ok
+    {
+      admin,
+      shares := 0#u64,
+      assets := 0#u64,
+      blocked := a,
+      num_blocked := 0#u64
+    }
 
-/-- [toyvault::state::{toyvault::state::Vault}::is_solvent]:
-    Source: 'src/state.rs', lines 35:4-37:5
+/-- [toyvault::operations::{toyvault::state::Vault}::is_blocked]:
+    Source: 'src/operations.rs', lines 34:4-36:5
     Visibility: public -/
-def state.Vault.is_solvent (self : state.Vault) : Result Bool := do
-  ok (self.shares <= self.assets)
-
-/-- [toyvault::state::{toyvault::state::Vault}::convert_assets_to_shares]:
-    Source: 'src/state.rs', lines 41:4-47:5
-    Visibility: public -/
-def state.Vault.convert_assets_to_shares
-  (self : state.Vault) (assets : Std.U64) :
-  Result (core.result.Result Std.U64 anchor_lang.error.Error)
+def operations.Vault.is_blocked
+  (self : state.Vault) (address : solana_program.pubkey.Pubkey) :
+  Result Bool
   := do
-  if self.shares = self.assets
-  then ok (core.result.Result.Ok assets)
-  else math.mul_div_floor assets self.shares self.assets
+  operations.lusterna.is_blocked_lusterna self address
 
-/-- [toyvault::state::{toyvault::state::Vault}::convert_shares_to_assets]:
-    Source: 'src/state.rs', lines 51:4-57:5
+/-- [toyvault::operations::{toyvault::state::Vault}::block]:
+    Source: 'src/operations.rs', lines 39:4-45:5
     Visibility: public -/
-def state.Vault.convert_shares_to_assets
-  (self : state.Vault) (shares : Std.U64) :
-  Result (core.result.Result Std.U64 anchor_lang.error.Error)
+def operations.Vault.block
+  (self : state.Vault) (address : solana_program.pubkey.Pubkey) :
+  Result ((core.result.Result Unit anchor_lang.error.Error) × state.Vault)
   := do
-  if self.shares = self.assets
-  then ok (core.result.Result.Ok shares)
-  else math.mul_div_floor shares self.assets self.shares
-
-/-- [toyvault::state::{toyvault::state::Vault}::deposit]:
-    Source: 'src/state.rs', lines 61:4-74:5
-    Visibility: public -/
-def state.Vault.deposit
-  (self : state.Vault) (assets : Std.U64) :
-  Result ((core.result.Result Std.U64 anchor_lang.error.Error) × state.Vault)
-  := do
-  if assets > 0#u64
+  let index ← lift (UScalar.cast .Usize self.num_blocked)
+  if index < state.MAX_BLOCKED
   then
-    let r ← state.Vault.convert_assets_to_shares self assets
-    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-    match cf with
-    | core.ops.control_flow.ControlFlow.Continue val =>
-      if val > 0#u64
-      then
-        let o ← lift (U64.checked_add self.shares val)
-        let r1 ← core.option.Option.ok_or o error.VaultError.MathOverflow
-        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-        match cf1 with
-        | core.ops.control_flow.ControlFlow.Continue val1 =>
-          let o1 ← lift (U64.checked_add self.assets assets)
-          let r2 ← core.option.Option.ok_or o1 error.VaultError.MathOverflow
-          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-          match cf2 with
-          | core.ops.control_flow.ControlFlow.Continue val2 =>
-            ok (core.result.Result.Ok val,
-              { self with shares := val1, assets := val2 })
-          | core.ops.control_flow.ControlFlow.Break residual =>
-            let r3 ←
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                Std.U64 anchor_lang.error.Error.Insts.CoreConvertFromVaultError
-                residual
-            ok (r3, { self with shares := val1 })
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          let r2 ←
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              Std.U64 anchor_lang.error.Error.Insts.CoreConvertFromVaultError
-              residual
-          ok (r2, self)
-      else
-        let s ← error.VaultError.name error.VaultError.ZeroAmount
-        let i ←
-          core.convert.IntoFrom.into U32.Insts.CoreConvertFromVaultError
-            error.VaultError.ZeroAmount
-        let s1 ←
-          alloc.string.ToString.Blanket.to_string
-            error.VaultError.Insts.CoreFmtDisplay error.VaultError.ZeroAmount
-        let e ←
-          anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
-            {
-              error_name := s,
-              error_code_number := i,
-              error_msg := s1,
-              error_origin :=
-                (some
-                  (anchor_lang.error.ErrorOrigin.Source
-                  { filename := (toStr "src/state.rs"), line := 64#u32 })),
-              compared_values := none
-            }
-        ok (core.result.Result.Err e, self)
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      let r1 ←
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          Std.U64 (core.convert.FromSame anchor_lang.error.Error) residual
-      ok (r1, self)
+    let a ← Array.update self.blocked index address
+    let i ← lift (Std.U64.wrapping_add self.num_blocked 1#u64)
+    ok (core.result.Result.Ok (), { self with blocked := a, num_blocked := i })
   else
-    let s ← error.VaultError.name error.VaultError.ZeroAmount
+    let s ← error.VaultError.name error.VaultError.BlocklistFull
     let i ←
       core.convert.IntoFrom.into U32.Insts.CoreConvertFromVaultError
-        error.VaultError.ZeroAmount
+        error.VaultError.BlocklistFull
     let s1 ←
       alloc.string.ToString.Blanket.to_string
-        error.VaultError.Insts.CoreFmtDisplay error.VaultError.ZeroAmount
+        error.VaultError.Insts.CoreFmtDisplay error.VaultError.BlocklistFull
     let e ←
       anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
         {
@@ -302,14 +312,156 @@ def state.Vault.deposit
           error_origin :=
             (some
               (anchor_lang.error.ErrorOrigin.Source
-              { filename := (toStr "src/state.rs"), line := 62#u32 })),
+              { filename := (toStr "src/operations.rs"), line := 41#u32 })),
           compared_values := none
         }
     ok (core.result.Result.Err e, self)
 
-/-- [toyvault::state::{toyvault::state::Vault}::remove_assets]:
-    Source: 'src/state.rs', lines 107:4-114:5 -/
-def state.Vault.remove_assets
+/-- [toyvault::operations::{toyvault::state::Vault}::is_solvent]:
+    Source: 'src/operations.rs', lines 47:4-49:5
+    Visibility: public -/
+def operations.Vault.is_solvent (self : state.Vault) : Result Bool := do
+  ok (self.shares <= self.assets)
+
+/-- [toyvault::operations::{toyvault::state::Vault}::convert_assets_to_shares]:
+    Source: 'src/operations.rs', lines 53:4-59:5
+    Visibility: public -/
+def operations.Vault.convert_assets_to_shares
+  (self : state.Vault) (assets : Std.U64) :
+  Result (core.result.Result Std.U64 anchor_lang.error.Error)
+  := do
+  if self.shares = self.assets
+  then ok (core.result.Result.Ok assets)
+  else math.mul_div_floor assets self.shares self.assets
+
+/-- [toyvault::operations::{toyvault::state::Vault}::convert_shares_to_assets]:
+    Source: 'src/operations.rs', lines 63:4-69:5
+    Visibility: public -/
+def operations.Vault.convert_shares_to_assets
+  (self : state.Vault) (shares : Std.U64) :
+  Result (core.result.Result Std.U64 anchor_lang.error.Error)
+  := do
+  if self.shares = self.assets
+  then ok (core.result.Result.Ok shares)
+  else math.mul_div_floor shares self.assets self.shares
+
+/-- [toyvault::operations::{toyvault::state::Vault}::deposit]:
+    Source: 'src/operations.rs', lines 73:4-87:5
+    Visibility: public -/
+def operations.Vault.deposit
+  (self : state.Vault) (address : solana_program.pubkey.Pubkey)
+  (assets : Std.U64) :
+  Result ((core.result.Result Std.U64 anchor_lang.error.Error) × state.Vault)
+  := do
+  let b ← operations.Vault.is_blocked self address
+  if b
+  then
+    let s ← error.VaultError.name error.VaultError.Blocked
+    let i ←
+      core.convert.IntoFrom.into U32.Insts.CoreConvertFromVaultError
+        error.VaultError.Blocked
+    let s1 ←
+      alloc.string.ToString.Blanket.to_string
+        error.VaultError.Insts.CoreFmtDisplay error.VaultError.Blocked
+    let e ←
+      anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
+        {
+          error_name := s,
+          error_code_number := i,
+          error_msg := s1,
+          error_origin :=
+            (some
+              (anchor_lang.error.ErrorOrigin.Source
+              { filename := (toStr "src/operations.rs"), line := 74#u32 })),
+          compared_values := none
+        }
+    ok (core.result.Result.Err e, self)
+  else
+    if assets > 0#u64
+    then
+      let r ← operations.Vault.convert_assets_to_shares self assets
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue val =>
+        if val > 0#u64
+        then
+          let o ← lift (U64.checked_add self.shares val)
+          let r1 ← core.option.Option.ok_or o error.VaultError.MathOverflow
+          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+          match cf1 with
+          | core.ops.control_flow.ControlFlow.Continue val1 =>
+            let o1 ← lift (U64.checked_add self.assets assets)
+            let r2 ←
+              core.option.Option.ok_or o1 error.VaultError.MathOverflow
+            let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
+            match cf2 with
+            | core.ops.control_flow.ControlFlow.Continue val2 =>
+              ok (core.result.Result.Ok val,
+                { self with shares := val1, assets := val2 })
+            | core.ops.control_flow.ControlFlow.Break residual =>
+              let r3 ←
+                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                  Std.U64
+                  anchor_lang.error.Error.Insts.CoreConvertFromVaultError
+                  residual
+              ok (r3, { self with shares := val1 })
+          | core.ops.control_flow.ControlFlow.Break residual =>
+            let r2 ←
+              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                Std.U64 anchor_lang.error.Error.Insts.CoreConvertFromVaultError
+                residual
+            ok (r2, self)
+        else
+          let s ← error.VaultError.name error.VaultError.ZeroAmount
+          let i ←
+            core.convert.IntoFrom.into U32.Insts.CoreConvertFromVaultError
+              error.VaultError.ZeroAmount
+          let s1 ←
+            alloc.string.ToString.Blanket.to_string
+              error.VaultError.Insts.CoreFmtDisplay error.VaultError.ZeroAmount
+          let e ←
+            anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
+              {
+                error_name := s,
+                error_code_number := i,
+                error_msg := s1,
+                error_origin :=
+                  (some
+                    (anchor_lang.error.ErrorOrigin.Source
+                    { filename := (toStr "src/operations.rs"), line := 77#u32 })),
+                compared_values := none
+              }
+          ok (core.result.Result.Err e, self)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        let r1 ←
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            Std.U64 (core.convert.FromSame anchor_lang.error.Error) residual
+        ok (r1, self)
+    else
+      let s ← error.VaultError.name error.VaultError.ZeroAmount
+      let i ←
+        core.convert.IntoFrom.into U32.Insts.CoreConvertFromVaultError
+          error.VaultError.ZeroAmount
+      let s1 ←
+        alloc.string.ToString.Blanket.to_string
+          error.VaultError.Insts.CoreFmtDisplay error.VaultError.ZeroAmount
+      let e ←
+        anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
+          {
+            error_name := s,
+            error_code_number := i,
+            error_msg := s1,
+            error_origin :=
+              (some
+                (anchor_lang.error.ErrorOrigin.Source
+                { filename := (toStr "src/operations.rs"), line := 75#u32 })),
+            compared_values := none
+          }
+      ok (core.result.Result.Err e, self)
+
+/-- [toyvault::operations::{toyvault::state::Vault}::remove_assets]:
+    Source: 'src/operations.rs', lines 120:4-127:5 -/
+def operations.Vault.remove_assets
   (self : state.Vault) (assets : Std.U64) :
   Result ((core.result.Result Unit anchor_lang.error.Error) × state.Vault)
   := do
@@ -318,7 +470,7 @@ def state.Vault.remove_assets
   let cf ← core.result.Result.Insts.CoreOpsTry.branch r
   match cf with
   | core.ops.control_flow.ControlFlow.Continue val =>
-    let b ← state.Vault.is_solvent { self with assets := val }
+    let b ← operations.Vault.is_solvent { self with assets := val }
     if b
     then ok (core.result.Result.Ok (), { self with assets := val })
     else
@@ -338,7 +490,7 @@ def state.Vault.remove_assets
             error_origin :=
               (some
                 (anchor_lang.error.ErrorOrigin.Source
-                { filename := (toStr "src/state.rs"), line := 112#u32 })),
+                { filename := (toStr "src/operations.rs"), line := 125#u32 })),
             compared_values := none
           }
       ok (core.result.Result.Err e, { self with assets := val })
@@ -348,14 +500,14 @@ def state.Vault.remove_assets
         Unit anchor_lang.error.Error.Insts.CoreConvertFromVaultError residual
     ok (r1, self)
 
-/-- [toyvault::state::{toyvault::state::Vault}::redeem]:
-    Source: 'src/state.rs', lines 78:4-86:5
+/-- [toyvault::operations::{toyvault::state::Vault}::redeem]:
+    Source: 'src/operations.rs', lines 91:4-99:5
     Visibility: public -/
-def state.Vault.redeem
+def operations.Vault.redeem
   (self : state.Vault) (shares : Std.U64) :
   Result ((core.result.Result Std.U64 anchor_lang.error.Error) × state.Vault)
   := do
-  let r ← state.Vault.convert_shares_to_assets self shares
+  let r ← operations.Vault.convert_shares_to_assets self shares
   let cf ← core.result.Result.Insts.CoreOpsTry.branch r
   match cf with
   | core.ops.control_flow.ControlFlow.Continue val =>
@@ -365,7 +517,7 @@ def state.Vault.redeem
     match cf1 with
     | core.ops.control_flow.ControlFlow.Continue val1 =>
       let (r2, self1) ←
-        state.Vault.remove_assets { self with shares := val1 } val
+        operations.Vault.remove_assets { self with shares := val1 } val
       let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
       match cf2 with
       | core.ops.control_flow.ControlFlow.Continue _ =>
@@ -387,10 +539,10 @@ def state.Vault.redeem
         Std.U64 (core.convert.FromSame anchor_lang.error.Error) residual
     ok (r1, self)
 
-/-- [toyvault::state::{toyvault::state::Vault}::add_rewards]:
-    Source: 'src/state.rs', lines 90:4-97:5
+/-- [toyvault::operations::{toyvault::state::Vault}::add_rewards]:
+    Source: 'src/operations.rs', lines 103:4-110:5
     Visibility: public -/
-def state.Vault.add_rewards
+def operations.Vault.add_rewards
   (self : state.Vault) (assets : Std.U64) :
   Result ((core.result.Result Unit anchor_lang.error.Error) × state.Vault)
   := do
@@ -424,18 +576,18 @@ def state.Vault.add_rewards
           error_origin :=
             (some
               (anchor_lang.error.ErrorOrigin.Source
-              { filename := (toStr "src/state.rs"), line := 91#u32 })),
+              { filename := (toStr "src/operations.rs"), line := 104#u32 })),
           compared_values := none
         }
     ok (core.result.Result.Err e, self)
 
-/-- [toyvault::state::{toyvault::state::Vault}::slash]:
-    Source: 'src/state.rs', lines 101:4-103:5
+/-- [toyvault::operations::{toyvault::state::Vault}::slash]:
+    Source: 'src/operations.rs', lines 114:4-116:5
     Visibility: public -/
-def state.Vault.slash
+def operations.Vault.slash
   (self : state.Vault) (assets : Std.U64) :
   Result ((core.result.Result Unit anchor_lang.error.Error) × state.Vault)
   := do
-  state.Vault.remove_assets self assets
+  operations.Vault.remove_assets self assets
 
 end toyvault
