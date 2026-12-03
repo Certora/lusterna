@@ -42,7 +42,17 @@ Lusterna commits the result of each stage and the report on the checked out bran
 
 ### Status
 
-Lusterna is experimental and under active development. Its interface, capabilities, and output can change.
+> [!WARNING]
+> Lusterna is experimental and under active development. Its interface, capabilities, and output can change.
+
+Lusterna currently has the following limitations:
+
+1. Solana instruction handlers are not supported: Aeneas currently does not support code that takes `AccountInfo` or an Anchor `Context`.
+2. Reruns are not supported: running Lusterna again on a new version of the codebase, with the artifacts of a previous run in place, can fail or produce invalid or incomplete results.
+3. A run verifies one crate. In a workspace with several crates, each crate needs its own run.
+4. Claude Code is the only supported agent backend.
+
+We are currently working to address all four of those limitations.
 
 ## Installation
 
