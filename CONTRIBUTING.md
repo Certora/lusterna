@@ -17,14 +17,15 @@ Report security vulnerabilities as described in [SECURITY.md](SECURITY.md), not 
 
 ## Development setup
 
+The [README](README.md#requirements) lists the tools you need.
+
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
-pytest -m "not integration"
+just setup   # check out and build Aeneas and Charon
+just lint    # cargo fmt --check, cargo check, cargo clippy
+just test    # Rust and Lean tests
 ```
 
-Tests marked `integration` need Docker and the `lusterna-toolchain` image (`lusterna build-image`). They are skipped when it is unavailable.
+CI also runs the integration tests on pull requests once a maintainer approves the run.
 
 ## License
 
