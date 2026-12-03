@@ -79,8 +79,8 @@ impl CharonBuild {
     }
 }
 
-/// The `lakefile.toml` of the Lean project, with `{rev}` standing for the
-/// Aeneas git revision and `{lusterna_spec_root}` for `LUSTERNA_SPEC`.
+/// The `lakefile.toml` of the Lean project, with `{aeneas_root}` standing for
+/// the Aeneas checkout and `{lusterna_spec_root}` for `LUSTERNA_SPEC`.
 /// `extract.sh` makes Aeneas write the generated modules to `Extraction/`.
 const LAKEFILE_TEMPLATE: &str = include_str!("res/lakefile.toml.template");
 
@@ -191,7 +191,7 @@ pub(super) fn run_setup(
 
     translate_info!("setup: initializing lake project (may take a minute)");
     let lakefile = match &input.platform {
-        Platform::Generic => make_lakefile(&input.aeneas_rev),
+        Platform::Generic => make_lakefile(&input.aeneas_root),
         Platform::Solana => make_solana_lakefile(&input.aeneas_root, &input.solanlib_root),
     };
     let lean_root = init_lake_project(crate_root, &lakefile, &input.lean_toolchain)?;
@@ -252,11 +252,11 @@ pub fn make_extraction_script(
         .replace("{charon_lock}", &charon_lock)
 }
 
-/// Returns the content of the Lean project's `lakefile.toml` for the given
-/// Aeneas git revision, which also requires `LusternaSpec`.
-fn make_lakefile(aeneas_rev: &str) -> String {
+/// Returns the content of the Lean project's `lakefile.toml`, which requires
+/// Aeneas from the given checkout and `LusternaSpec`.
+fn make_lakefile(aeneas_root: &Path) -> String {
     LAKEFILE_TEMPLATE
-        .replace("{rev}", aeneas_rev)
+        .replace("{aeneas_root}", &aeneas_root.display().to_string())
         .replace("{lusterna_spec_root}", super::LUSTERNA_SPEC)
 }
 
@@ -371,13 +371,16 @@ mod tests {
     }
 
     #[test]
-    fn lakefile_requires_aeneas_at_rev() {
-        let doc: DocumentMut = make_lakefile("abc123").parse().unwrap();
+    fn lakefile_requires_local_aeneas() {
+        let doc: DocumentMut = make_lakefile(Path::new("/a")).parse().unwrap();
 
+        assert_eq!(
+            doc["packagesDir"].as_str(),
+            Some("/a/backends/lean/.lake/packages")
+        );
         let aeneas = &doc["require"][0];
         assert_eq!(aeneas["name"].as_str(), Some("aeneas"));
-        assert_eq!(aeneas["rev"].as_str(), Some("abc123"));
-        assert_eq!(aeneas["subDir"].as_str(), Some("backends/lean"));
+        assert_eq!(aeneas["path"].as_str(), Some("/a/backends/lean"));
         let lusterna_spec = &doc["require"][1];
         assert_eq!(lusterna_spec["name"].as_str(), Some("lusternaSpec"));
         assert_eq!(
