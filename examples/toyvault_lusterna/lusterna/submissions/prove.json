@@ -1,0 +1,25 @@
+{
+  "theorems": {
+    "Spec.DepositIntoVaultWithoutShares.deposit_without_shares_issues_shares": {
+      "Refuted": {
+        "reason": "Counterexample: v = { admin := any, shares := 0, assets := 1 }, assets = 1. All hypotheses hold: Solvent v (0 <= 1), v.shares = 0, 0 < assets, v.assets + assets = 2 <= u64::MAX. Rust `Vault::deposit` (src/state.rs): `require!(assets > 0)` passes; `convert_assets_to_shares(1)`: `self.shares == self.assets` is 0 == 1, false, so it calls `mul_div_floor(1, 0, 1)` = (1*0)/1 = 0 and returns Ok(0); then `require!(shares > 0, VaultError::ZeroAmount)` fails, so deposit returns Err(ZeroAmount). The conclusion requires the `.Err _ => False` branch never to be taken (and that deposit returns Ok with issued >= 1), so it fails. In general every vault with shares = 0 and assets > 0 issues 0 shares (assets * 0 / vault.assets = 0) and rejects the deposit. The state is reachable: Vault::new gives (shares 0, assets 0) and add_rewards(1) gives (0, 1), which is solvent; so no invariant of the state excludes it, and `assets` is a user argument of the `deposit` instruction, so no caller precondition, System or Reasonable assumption excludes it. I proved the step lemmas for convert_assets_to_shares and mul_div_floor and, in a scratch file (deleted), checked with them that `deposit {shares := 0, assets := 1} 1` never returns Ok: after `unfold state.Vault.deposit; step*`, the branch `val > 0` is false since val = 1*0/1 = 0, leaving the goal of the theorem at the Err result as `False`, which does not hold."
+      }
+    },
+    "Spec.NoDilution.deposit_no_dilution": "Proven",
+    "Spec.NoDilution.redeem_no_dilution": "Proven",
+    "Spec.RedeemPaysProRata.redeem_pays_pro_rata": "Proven",
+    "Spec.SharesCanAlwaysBeRedeemed.redeem_succeeds": {
+      "Refuted": {
+        "reason": "Counterexample: v = { admin := any, shares := 0, assets := 1 }, shares = 0. Hypotheses hold: Solvent v (0 <= 1) and shares = 0 <= v.shares = 0. Rust `Vault::redeem` (src/state.rs): `convert_shares_to_assets(0)`: `self.shares == self.assets` is 0 == 1, false, so it calls `mul_div_floor(0, 1, 0)` (src/math.rs): product = 0, `product.checked_div(0)` returns None, `.ok_or(VaultError::MathOverflow)?` returns Err(MathOverflow); redeem propagates it with `?`, returning Err. The conclusion requires redeem to return Ok (the `.Err _ => False` branch), so it fails. The state is reachable: Vault::new gives (0, 0), and add_rewards(1) by the admin gives (0, 1), solvent; `shares` is a user argument of the `redeem` instruction (position.shares.checked_sub(0) succeeds), so no invariant, caller precondition, System or Reasonable assumption excludes it. In a scratch file (deleted) I checked with the proven step lemmas (mul_div_floor.fspec, convert_shares_to_assets.fspec) that `redeem {shares := 0, assets := 1} 0` never returns Ok: after `unfold state.Vault.redeem; step*`, the convert result is Err (mul_div_floor yields Ok only when the divisor is nonzero), so the goal of the theorem at that result is `False`."
+      }
+    },
+    "Spec.VaultIsSolvent.add_rewards_keeps_solvent": "Proven",
+    "Spec.VaultIsSolvent.deposit_keeps_solvent": "Proven",
+    "Spec.VaultIsSolvent.new_solvent": "Proven",
+    "Spec.VaultIsSolvent.redeem_keeps_solvent": "Proven",
+    "Spec.VaultIsSolvent.slash_keeps_solvent": "Proven"
+  },
+  "dropped_writes": {},
+  "additional_invariants": {},
+  "additional_inductions": {}
+}

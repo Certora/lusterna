@@ -1,0 +1,76 @@
+{
+  "properties": [
+    {
+      "id": 1,
+      "kind": {
+        "Invariant": {
+          "struct": "state::Vault"
+        }
+      },
+      "title": "Vault is solvent",
+      "natspec": "A vault never has more shares than assets.",
+      "locked": true
+    },
+    {
+      "id": 2,
+      "kind": {
+        "Rule": {
+          "fns": [
+            "state::Vault::deposit",
+            "state::Vault::redeem"
+          ]
+        }
+      },
+      "title": "No dilution",
+      "natspec": "If deposit or redeem succeeds on a solvent vault, the assets per share do not decrease: assets_before * shares_after <= assets_after * shares_before.",
+      "locked": true
+    },
+    {
+      "id": 3,
+      "kind": {
+        "Rule": {
+          "fns": [
+            "state::Vault::redeem"
+          ]
+        }
+      },
+      "title": "Shares can always be redeemed",
+      "natspec": "On a solvent vault, redeem(shares) succeeds for every amount of shares up to the shares of the vault.",
+      "locked": true
+    },
+    {
+      "id": 4,
+      "kind": {
+        "Rule": {
+          "fns": [
+            "state::Vault::deposit"
+          ]
+        }
+      },
+      "title": "Deposit into a vault without shares",
+      "natspec": "On a solvent vault whose shares are 0, deposit(assets) with assets > 0 and vault.assets + assets <= u64::MAX does not fail and issues at least one share. (Intent from the README: users deposit assets and receive shares; a vault whose shares were all redeemed while assets remain, for example rewards, must still accept deposits.)",
+      "locked": false
+    },
+    {
+      "id": 5,
+      "kind": {
+        "Rule": {
+          "fns": [
+            "state::Vault::redeem"
+          ]
+        }
+      },
+      "title": "Redeem pays the pro rata assets",
+      "natspec": "If redeem(shares) succeeds on a solvent vault with shares_before > 0, it returns floor(shares * assets_before / shares_before) assets (the pro rata part rounded down, as the README specifies), the vault's assets decrease by exactly the returned amount, and the vault's shares decrease by exactly shares.",
+      "locked": false
+    }
+  ],
+  "entrypoints": [
+    "crate::state::Vault::new",
+    "crate::state::Vault::deposit",
+    "crate::state::Vault::redeem",
+    "crate::state::Vault::add_rewards",
+    "crate::state::Vault::slash"
+  ],
+  "design_doc": null
+}

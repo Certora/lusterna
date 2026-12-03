@@ -1,0 +1,52 @@
+{
+  "extract_changes": [
+    {
+      "change": "Added `--target-dir target/lusterna-charon` to EXTRA_CARGO_ARGS.",
+      "reason": "Known Solana problem: the Charon build output conflicts with `cargo build` without a separate target dir."
+    },
+    {
+      "change": "Added `--include anchor_lang::error::ERROR_CODE_OFFSET` to EXTRA_CHARON_ARGS.",
+      "reason": "Axiom in FunsExternal_Template.lean that matches no opaque pattern; Charon/Aeneas translate it into Funs.lean."
+    },
+    {
+      "change": "Added `--include anchor_lang::error::{core::convert::From<anchor_lang::error::Error, anchor_lang::error::AnchorError>}::from` to EXTRA_CHARON_ARGS.",
+      "reason": "Axiom in FunsExternal_Template.lean that matches no opaque pattern; Charon/Aeneas translate it into Funs.lean."
+    }
+  ],
+  "rust_changes": [],
+  "lean_definitions": [],
+  "kept_axioms": [
+    {
+      "name": "Str.Insts.CoreFmtDisplay.fmt",
+      "opaque_pattern": "{impl core::fmt::Display for _}"
+    },
+    {
+      "name": "alloc.string.ToString.Blanket.to_string",
+      "opaque_pattern": "{impl alloc::string::ToString for _}"
+    },
+    {
+      "name": "error.VaultError.Insts.CoreFmtDisplay.fmt",
+      "opaque_pattern": "{impl core::fmt::Display for _}"
+    }
+  ],
+  "unmatched_opaque_patterns": [
+    "solana_pubkey::_::create_program_address",
+    "solana_pubkey::_::find_program_address",
+    "solana_pubkey::_::try_find_program_address",
+    "solana_address::syscalls::_::create_program_address",
+    "solana_address::syscalls::_::find_program_address",
+    "solana_address::syscalls::_::try_find_program_address",
+    "spl_associated_token_account::get_associated_token_address",
+    "spl_associated_token_account::get_associated_token_address_with_program_id",
+    "spl_associated_token_account_interface::address::get_associated_token_address",
+    "spl_associated_token_account_interface::address::get_associated_token_address_with_program_id",
+    "fixed",
+    "uint"
+  ],
+  "notes": [
+    "No entrypoint reaches `AccountLoader::load_mut` or `load` (or a crate method wrapping them): all five entrypoints are inherent methods of `state::Vault` operating on `&mut self` / values. So no entrypoint writes through a loader, and no function writes through one loader and reads through another.",
+    "Axioms deleted because LusternaLib defines them: `solana_program.pubkey.Pubkey` (LusternaLib.SolanaProgram.Pubkey) and `U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from` (LusternaLib.Core.Num, `try_from_impl U64 U128`). TypesExternal.lean and FunsExternal.lean import `LusternaLib` and `Extraction.Lusterna`.",
+    "An `--include` for `core::convert::num::{core::convert::TryFrom<u64, u128>}::try_from` made Aeneas crash (constructing the opaque `TryFromIntError`), so it was removed; the LusternaLib definition is used instead.",
+    "No Rust code changed, so there are no equivalence tests; `cargo test lusterna::` runs 0 tests and passes (the crate does not use `feature = \"lusterna\"`)."
+  ]
+}

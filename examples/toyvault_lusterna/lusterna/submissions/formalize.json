@@ -1,0 +1,88 @@
+{
+  "property_status": {
+    "1": {
+      "Formalized": {
+        "file": "Spec/VaultIsSolvent.lean",
+        "theorems": [
+          "Spec.VaultIsSolvent.new_solvent",
+          "Spec.VaultIsSolvent.deposit_keeps_solvent",
+          "Spec.VaultIsSolvent.redeem_keeps_solvent",
+          "Spec.VaultIsSolvent.add_rewards_keeps_solvent",
+          "Spec.VaultIsSolvent.slash_keeps_solvent"
+        ],
+        "exceptions": {}
+      }
+    },
+    "2": {
+      "Formalized": {
+        "file": "Spec/NoDilution.lean",
+        "theorems": [
+          "Spec.NoDilution.deposit_no_dilution",
+          "Spec.NoDilution.redeem_no_dilution"
+        ],
+        "exceptions": {}
+      }
+    },
+    "3": {
+      "Formalized": {
+        "file": "Spec/SharesCanAlwaysBeRedeemed.lean",
+        "theorems": [
+          "Spec.SharesCanAlwaysBeRedeemed.redeem_succeeds"
+        ],
+        "exceptions": {}
+      }
+    },
+    "4": {
+      "Formalized": {
+        "file": "Spec/DepositIntoVaultWithoutShares.lean",
+        "theorems": [
+          "Spec.DepositIntoVaultWithoutShares.deposit_without_shares_issues_shares"
+        ],
+        "exceptions": {}
+      }
+    },
+    "5": {
+      "Formalized": {
+        "file": "Spec/RedeemPaysProRata.lean",
+        "theorems": [
+          "Spec.RedeemPaysProRata.redeem_pays_pro_rata"
+        ],
+        "exceptions": {}
+      }
+    }
+  },
+  "induction": {
+    "state::Vault": {
+      "base_cases": [
+        "toyvault.state.Vault.new"
+      ],
+      "steps": [
+        "toyvault.state.Vault.deposit",
+        "toyvault.state.Vault.redeem",
+        "toyvault.state.Vault.add_rewards",
+        "toyvault.state.Vault.slash"
+      ],
+      "unmodelled_steps": {},
+      "helpers": {
+        "toyvault.state.Vault.remove_assets": [
+          "toyvault.state.Vault.redeem",
+          "toyvault.state.Vault.slash"
+        ]
+      }
+    }
+  },
+  "new_theorems": [
+    "Spec.VaultIsSolvent.new_solvent",
+    "Spec.VaultIsSolvent.deposit_keeps_solvent",
+    "Spec.VaultIsSolvent.redeem_keeps_solvent",
+    "Spec.VaultIsSolvent.add_rewards_keeps_solvent",
+    "Spec.VaultIsSolvent.slash_keeps_solvent",
+    "Spec.NoDilution.deposit_no_dilution",
+    "Spec.NoDilution.redeem_no_dilution",
+    "Spec.SharesCanAlwaysBeRedeemed.redeem_succeeds",
+    "Spec.DepositIntoVaultWithoutShares.deposit_without_shares_issues_shares",
+    "Spec.RedeemPaysProRata.redeem_pays_pro_rata"
+  ],
+  "updated_theorems": [],
+  "removed_theorems": []
+}
