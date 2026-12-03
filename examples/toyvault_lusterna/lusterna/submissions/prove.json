@@ -1,0 +1,26 @@
+{
+  "theorems": {
+    "Spec.BlockedCannotDeposit.block_keeps_totals": "Proven",
+    "Spec.BlockedCannotDeposit.block_then_deposit_fails": "Proven",
+    "Spec.NoDilution.deposit_no_dilution": "Proven",
+    "Spec.NoDilution.redeem_no_dilution": "Proven",
+    "Spec.RedeemSucceeds.redeem_succeeds": {
+      "Refuted": {
+        "reason": "Counterexample: v.shares = 0, v.assets = 5 (any positive value), shares = 0. Hypotheses hold: Solvent v is 0 <= 5, and h_shares is 0 <= 0. In Vault::redeem (src/operations.rs) the first call is convert_shares_to_assets(0): since self.shares (0) != self.assets (5) it calls mul_div_floor(0, 5, 0) (src/math.rs). There product = 0u128 and product.checked_div(0u128) returns None because the divisor c as u128 = 0. ok_or(VaultError::MathOverflow) gives Err, the `?` operator returns Err(MathOverflow) from mul_div_floor, convert_shares_to_assets returns that Err, and redeem's `?` propagates it, so redeem returns Err. The theorem's postcondition is False on Err, so it fails. The proof attempt (unfold redeem and convert_shares_to_assets, split on shares == assets, case v.shares.val = 0, unfold mul_div_floor, step*) stops at the goal where checked_div has returned `x` with x_post : (match x with | some z => ... | none => ↑(cast U128 v.shares) = 0), so x = none, and the remaining computation is ok_or none MathOverflow >>= branch >>= from_residual, which returns Err, and the goal asks that the result be Ok. The state is reachable: Solvent is the only invariant property and it holds; Vault::new followed by add_rewards(5) (an operation of the induction, callable by the admin) produces shares = 0, assets = 5. No CallerPrecondition applies since redeem is pub and called with user-chosen shares, and Reasonable does not apply because an administrator can create the state.",
+        "summary": "On a vault with `shares = 0` and `assets > 0` (reachable with `Vault::new` then `add_rewards(5)`), which is solvent, `redeem(0)` satisfies `shares <= vault.shares` but fails: `convert_shares_to_assets(0)` sees `shares != assets` and calls `mul_div_floor(0, assets, 0)`, whose `checked_div` by zero returns `None`, so `redeem` returns `Err(MathOverflow)`. The property's claim that `redeem` succeeds for every amount up to the vault's shares fails for amount `0`."
+      }
+    },
+    "Spec.ReturnedAmounts.deposit_returned_amount": "Proven",
+    "Spec.ReturnedAmounts.redeem_returned_amount": "Proven",
+    "Spec.VaultSolvent.add_rewards_keeps_solvent": "Proven",
+    "Spec.VaultSolvent.block_keeps_solvent": "Proven",
+    "Spec.VaultSolvent.deposit_keeps_solvent": "Proven",
+    "Spec.VaultSolvent.new_solvent": "Proven",
+    "Spec.VaultSolvent.redeem_keeps_solvent": "Proven",
+    "Spec.VaultSolvent.slash_keeps_solvent": "Proven",
+    "toyvault.operations.Vault.is_blocked.spec": "Proven"
+  },
+  "dropped_writes": {},
+  "additional_invariants": {},
+  "additional_inductions": {}
+}

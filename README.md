@@ -90,6 +90,8 @@ Both commands must be run on a working tree without uncommitted changes.
 
 ## Usage
 
+For a worked example of how to use Lusterna, see [examples/toyvault.md](examples/toyvault.md).
+
 ### Writing a Spec File
 
 You start by writing a `lusterna.json` file. At minimum, that file contains the following

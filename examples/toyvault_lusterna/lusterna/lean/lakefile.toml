@@ -1,0 +1,28 @@
+name = "Extraction"
+defaultTargets = ["Extraction"]
+packagesDir = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/deps/aeneas/backends/lean/.lake/packages"
+
+[[require]]
+name = "aeneas"
+path = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/deps/aeneas/backends/lean"
+
+[[require]]
+name = "solanalib"
+path = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/deps/solanalib"
+
+[[require]]
+name = "lusternaLib"
+path = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/lusterna-lib"
+
+[[require]]
+name = "lusternaSpec"
+path = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/lusterna-spec"
+
+[[lean_lib]]
+name = "Extraction"
+globs = ["Extraction.Lusterna", "Extraction.TypesExternal", "Extraction.Types", "Extraction.FunsExternal", "Extraction.Funs"]
+
+[[lean_lib]]
+name = "Spec"
+globs = ["Spec.+"]
+moreLeanArgs = ["--memory=8192"]

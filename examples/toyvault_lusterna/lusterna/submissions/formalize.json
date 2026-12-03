@@ -1,0 +1,96 @@
+{
+  "property_status": {
+    "1": {
+      "Formalized": {
+        "file": "Spec/VaultSolvent.lean",
+        "theorems": [
+          "Spec.VaultSolvent.new_solvent",
+          "Spec.VaultSolvent.block_keeps_solvent",
+          "Spec.VaultSolvent.deposit_keeps_solvent",
+          "Spec.VaultSolvent.redeem_keeps_solvent",
+          "Spec.VaultSolvent.add_rewards_keeps_solvent",
+          "Spec.VaultSolvent.slash_keeps_solvent"
+        ],
+        "exceptions": {}
+      }
+    },
+    "2": {
+      "Formalized": {
+        "file": "Spec/NoDilution.lean",
+        "theorems": [
+          "Spec.NoDilution.deposit_no_dilution",
+          "Spec.NoDilution.redeem_no_dilution"
+        ],
+        "exceptions": {}
+      }
+    },
+    "3": {
+      "Formalized": {
+        "file": "Spec/RedeemSucceeds.lean",
+        "theorems": [
+          "Spec.RedeemSucceeds.redeem_succeeds"
+        ],
+        "exceptions": {}
+      }
+    },
+    "4": {
+      "Formalized": {
+        "file": "Spec/ReturnedAmounts.lean",
+        "theorems": [
+          "Spec.ReturnedAmounts.deposit_returned_amount",
+          "Spec.ReturnedAmounts.redeem_returned_amount"
+        ],
+        "exceptions": {}
+      }
+    },
+    "5": {
+      "Formalized": {
+        "file": "Spec/BlockedCannotDeposit.lean",
+        "theorems": [
+          "Spec.BlockedCannotDeposit.block_then_deposit_fails",
+          "Spec.BlockedCannotDeposit.block_keeps_totals"
+        ],
+        "exceptions": {}
+      }
+    }
+  },
+  "induction": {
+    "state::Vault": {
+      "base_cases": [
+        "toyvault.operations.Vault.new"
+      ],
+      "steps": [
+        "toyvault.operations.Vault.block",
+        "toyvault.operations.Vault.deposit",
+        "toyvault.operations.Vault.redeem",
+        "toyvault.operations.Vault.add_rewards",
+        "toyvault.operations.Vault.slash"
+      ],
+      "unmodelled_steps": {},
+      "helpers": {
+        "toyvault.operations.Vault.remove_assets": [
+          "toyvault.operations.Vault.redeem",
+          "toyvault.operations.Vault.slash"
+        ]
+      }
+    }
+  },
+  "new_theorems": [
+    "Spec.VaultSolvent.new_solvent",
+    "Spec.VaultSolvent.block_keeps_solvent",
+    "Spec.VaultSolvent.deposit_keeps_solvent",
+    "Spec.VaultSolvent.redeem_keeps_solvent",
+    "Spec.VaultSolvent.add_rewards_keeps_solvent",
+    "Spec.VaultSolvent.slash_keeps_solvent",
+    "Spec.NoDilution.deposit_no_dilution",
+    "Spec.NoDilution.redeem_no_dilution",
+    "Spec.RedeemSucceeds.redeem_succeeds",
+    "Spec.ReturnedAmounts.deposit_returned_amount",
+    "Spec.ReturnedAmounts.redeem_returned_amount",
+    "Spec.BlockedCannotDeposit.block_then_deposit_fails",
+    "Spec.BlockedCannotDeposit.block_keeps_totals",
+    "toyvault.operations.Vault.is_blocked.spec"
+  ],
+  "updated_theorems": [],
+  "removed_theorems": []
+}
