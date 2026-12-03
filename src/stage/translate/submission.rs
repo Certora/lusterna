@@ -60,7 +60,8 @@ pub struct RustChange {
 pub struct LeanDefinition {
     /// The Lean name.
     pub name: String,
-    /// The Rust item that the definition models.
+    /// The Rust item that the definition models, by its path, without
+    /// backticks.
     pub rust_item: String,
 }
 
