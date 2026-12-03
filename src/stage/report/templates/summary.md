@@ -1,6 +1,6 @@
 | Date | Crate Name | Commit | Lusterna Commit | Aeneas Version |
 |------|------------|--------|-----------------|----------------|
-| {{ date }} | {{ crate_name }} | `{{ commit[:7] }}` | N/A | `{{ aeneas_rev[:7] }}` |
+| {{ date }} | {{ crate_name }} | `{{ commit[:7] }}` | `{{ lusterna_commit[:7] }}` | `{{ aeneas_rev[:7] }}` |
 
 This report summarizes the formal verification that Lusterna did for *{{ crate_name }}*.
 
