@@ -675,7 +675,6 @@ impl Pipeline {
             entrypoints,
             opaque,
             aeneas_root: self.config.aeneas_root()?,
-            aeneas_rev: self.config.aeneas_rev()?,
             lean_toolchain: self.config.lean_toolchain()?,
             platform: self.config.get_platform()?,
             solanlib_root: self.config.solanalib_root()?,
