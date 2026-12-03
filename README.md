@@ -93,7 +93,6 @@ You start by writing a `lusterna.json` file. At minimum, that file contains the 
 In that case, Lusterna will run the full pipeline explained above.
 You can add more field to `lusterna.json`:
 
-- `entrypoints`: a list of rust patterns to start the translation from
 - `properties`: the properties your want Lusterna to formalize and prove.
 - `design_doc`: a design document, relative to the workspace root, for the infer stage. Without it, the infer agent finds the design documents in the repository.
 - `infer_max_properties`: the most properties the infer stage adds. It keeps the ones whose violation does the most harm.
@@ -102,7 +101,6 @@ A full example looks similar to this
 
 ```jsonc
 {
-  "entrypoints": ["crate::math", "crate::vault"],
   "properties": [
     {
       "id": 1,
