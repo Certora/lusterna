@@ -216,6 +216,8 @@ pub(super) struct ReportView<'s> {
     crate_name: String,
     /// The commit of the crate's repository that the run starts from
     commit: &'s str,
+    /// The commit of Lusterna that built this binary
+    lusterna_commit: &'static str,
     /// The commit of the Aeneas checkout
     aeneas_rev: &'s str,
     /// The Charon `--start-from` patterns of the translation
@@ -276,6 +278,7 @@ impl<'s> ReportView<'s> {
             date: now[..10].to_owned(),
             crate_name,
             commit,
+            lusterna_commit: env!("LUSTERNA_COMMIT"),
             aeneas_rev,
             entrypoints,
             properties: property_views,

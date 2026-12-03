@@ -18,6 +18,7 @@ pub struct Property {
     pub title: String,
     /// The property in words, in Rust names and with no reference to the Lean
     /// code. It states only the property, not the work that led to it.
+    /// Markdown, with Rust names and values in backticks.
     pub natspec: String,
     /// Whether the infer stage must return the property unchanged. Defaults
     /// to `DEFAULT_LOCKED`.

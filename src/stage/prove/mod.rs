@@ -91,7 +91,8 @@ pub enum TheoremStatus {
         /// The counterexample for the reader of the report, in Rust names and
         /// in the words of the property, with no reference to the Lean code:
         /// the state before the call, the call, what goes wrong, and which part
-        /// of the property fails.
+        /// of the property fails. Markdown, with Rust names and values in
+        /// backticks.
         summary: String,
     },
     /// Still `sorry`.
@@ -100,7 +101,8 @@ pub enum TheoremStatus {
         /// The open theorem for the reader of the report, in Rust names and in
         /// the words of the property, with no reference to the Lean code: which
         /// part of the property is unproven, and which fact about which Rust
-        /// function the proof is missing.
+        /// function the proof is missing. Markdown, with Rust names and values
+        /// in backticks.
         summary: String,
     },
     /// Still `sorry`: the natspec names the function of the theorem as an
@@ -184,7 +186,7 @@ pub struct AddedInvariant {
     pub title: String,
     /// What the invariant states, in plain English, in Rust names and with no
     /// reference to the Lean code. It states only the invariant, not the work
-    /// that led to it.
+    /// that led to it. Markdown, with Rust names and values in backticks.
     pub natspec: String,
     /// The file of the invariant and its theorems, relative to the Lean
     /// project root.
