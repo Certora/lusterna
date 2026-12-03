@@ -1,18 +1,4 @@
-*venv
-*.egg-info/
-*-lusterna/
-__pycache__
-__pycache__/
-*.py[cod]
-*$py.class
-.Python
-env/
-venv/
-.venv
 .env
-tmp
-.log
-LOG*
-
-# Presentation/demo scratch (not part of the package)
-demo/
+/target
+.vscode/
+.local/

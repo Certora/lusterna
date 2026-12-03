@@ -1,0 +1,28 @@
+name = "Extraction"
+defaultTargets = ["Extraction"]
+packagesDir = "{aeneas_root}/backends/lean/.lake/packages"
+
+[[require]]
+name = "aeneas"
+path = "{aeneas_root}/backends/lean"
+
+[[require]]
+name = "solanalib"
+path = "{solanalib_root}"
+
+[[require]]
+name = "lusternaLib"
+path = "{lusterna_lib_root}"
+
+[[require]]
+name = "lusternaSpec"
+path = "{lusterna_spec_root}"
+
+[[lean_lib]]
+name = "Extraction"
+globs = ["Extraction.Lusterna", "Extraction.TypesExternal", "Extraction.Types", "Extraction.FunsExternal", "Extraction.Funs"]
+
+[[lean_lib]]
+name = "Spec"
+globs = ["Spec.+"]
+moreLeanArgs = ["--memory=8192"]

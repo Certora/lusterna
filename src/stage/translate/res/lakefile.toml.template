@@ -1,0 +1,20 @@
+name = "Extraction"
+defaultTargets = ["Extraction"]
+packagesDir = "{aeneas_root}/backends/lean/.lake/packages"
+
+[[require]]
+name = "aeneas"
+path = "{aeneas_root}/backends/lean"
+
+[[require]]
+name = "lusternaSpec"
+path = "{lusterna_spec_root}"
+
+[[lean_lib]]
+name = "Extraction"
+globs = ["Extraction.+"]
+
+[[lean_lib]]
+name = "Spec"
+globs = ["Spec.+"]
+moreLeanArgs = ["--memory=8192"]
