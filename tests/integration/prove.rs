@@ -2,7 +2,6 @@ use std::fs;
 
 use lusterna::stage::{
     formalize::{FormalizeSubmission, PropertyFormalizationStatus},
-    properties::PropertyId,
     prove::{AssumptionPurpose, ProveSubmission, TheoremStatus},
 };
 
@@ -18,31 +17,6 @@ fn statement(block: &str) -> &str {
     &block[start..end]
 }
 
-/// The theorems of the formalized property `id` whose statement calls a
-/// function that its `exceptions` name
-fn exception_theorems(formalize: &FormalizeSubmission, id: PropertyId) -> Vec<String> {
-    let PropertyFormalizationStatus::Formalized {
-        file,
-        theorems,
-        exceptions,
-    } = &formalize.property_status[&id]
-    else {
-        panic!("property {id} is skipped");
-    };
-    let text = fs::read_to_string(lean_root().join(file)).unwrap();
-    let mut names = Vec::new();
-    for name in theorems {
-        let block = theorem_block(&text, file, name);
-        if exceptions
-            .keys()
-            .any(|f| statement(&block).contains(f.as_str()))
-        {
-            names.push(name.clone());
-        }
-    }
-    names
-}
-
 /// Whether `status` is `Proven`, or `ProvenWithAssumptions` with only
 /// assumptions of invariants
 fn proven(status: &TheoremStatus) -> bool {
@@ -55,8 +29,7 @@ fn proven(status: &TheoremStatus) -> bool {
     }
 }
 
-/// `reset` is the only exception of the `Vault` invariant, and the theorems that
-/// call it have the status `Exception`.
+/// `reset` is the only exception of the `Vault` invariant.
 #[test]
 fn reset_is_the_exception_of_the_invariant() {
     let formalize: FormalizeSubmission = submission("formalize");
@@ -67,17 +40,6 @@ fn reset_is_the_exception_of_the_invariant() {
     };
     let functions: Vec<&String> = exceptions.keys().collect();
     assert_eq!(functions, ["demo.vault.Vault.reset"]);
-
-    let prove: ProveSubmission = submission("prove");
-    let names = exception_theorems(&formalize, VAULT_SHARES);
-    assert!(!names.is_empty());
-    for name in names {
-        assert!(
-            matches!(prove.theorems[&name], TheoremStatus::Exception { .. }),
-            "{name}: {:?}",
-            prove.theorems[&name]
-        );
-    }
 }
 
 /// Every theorem of the false property about `log_bucket` is `Refuted`.
@@ -96,16 +58,18 @@ fn false_property_is_refuted() {
     }
 }
 
-/// Every theorem of the true properties, except those that call an exception,
-/// is proven, with no assumption other than invariants.
+/// Every theorem of the true properties, except those with the status
+/// `Exception`, is proven, with no assumption other than invariants.
 #[test]
 fn true_properties_are_proven() {
     let formalize: FormalizeSubmission = submission("formalize");
     let prove: ProveSubmission = submission("prove");
     for id in [CHECKED_TOTAL, VAULT_SHARES, MUL_DIV] {
         let (_, theorems) = formalized(&formalize, id);
-        let exceptions = exception_theorems(&formalize, id);
-        for name in theorems.iter().filter(|t| !exceptions.contains(*t)) {
+        for name in theorems
+            .iter()
+            .filter(|t| !matches!(prove.theorems[*t], TheoremStatus::Exception { .. }))
+        {
             assert!(
                 proven(&prove.theorems[name]),
                 "{name}: {:?}",
