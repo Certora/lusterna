@@ -21,7 +21,8 @@ pub struct TranslateSubmission {
     /// Each opaque pattern that matches nothing.
     pub unmatched_opaque_patterns: Vec<String>,
     /// Each fact that a skill tells the agent to report, for example the
-    /// entrypoints that write through a loader.
+    /// entrypoints that write through a loader. A note does not repeat
+    /// `rust_changes` and does not describe the work that led to the result.
     pub notes: Vec<String>,
 }
 
@@ -29,7 +30,7 @@ pub struct TranslateSubmission {
 pub struct ExtractChange {
     /// What changed, for example an added option.
     pub change: String,
-    /// Why.
+    /// Why the final change is needed, not the work that led to it.
     pub reason: String,
 }
 
@@ -44,9 +45,11 @@ pub struct RustChange {
     /// by its path, without backticks. `replaced` says which part of an item
     /// changed, if not all of it.
     pub items: Vec<String>,
-    /// What the agent replaced, and with what.
+    /// What the agent replaced, and with what. It describes the final change,
+    /// not the work that led to it.
     pub replaced: String,
-    /// Why Charon or Aeneas failed on the original.
+    /// Why Charon or Aeneas failed on the original, not on an earlier attempt
+    /// at the replacement.
     pub failure: String,
     /// The name of the equivalence test, or `null` for a change that needs
     /// none, such as a replaced logging macro.
