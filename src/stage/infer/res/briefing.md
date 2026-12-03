@@ -53,7 +53,7 @@ Rules for every property:
 
 Run up to three rounds per component. After a round, check its properties against the rules above, then ask what is missing. Stop when a round adds nothing.
 
-Then read the properties of all components together. Where several state the same claim about the whole program, keep one property that names every function of its members, and remove the members.
+Then read the properties of all components together. Where several state the same claim about the whole program, keep one property that names every function of its members, and remove the members.{property_limit}
 
 ## The entrypoints
 
@@ -75,14 +75,14 @@ An entrypoint is a Charon `--start-from` pattern. It starts with `crate::` and n
 
 Lusterna checks these conditions after you stop. If one fails, you get the error and must continue.
 
-1. The properties of your submission whose `locked` is `true` are exactly the given properties whose `locked` is `true`, unchanged.
-2. No two properties have the same `id`.
-3. No property whose `locked` is `false` has the `title` of another property.
-4. No rule whose `locked` is `false` has an empty `fns`.
-5. Every given entrypoint is in your submission.
-6. Your submission has at least one entrypoint.
-7. Every entrypoint that you add starts with `crate::`.
-8. No entrypoint that you add is inside another entrypoint, as `crate::a::f` is inside `crate::a`.{entrypoint_conditions}
+- The properties of your submission whose `locked` is `true` are exactly the given properties whose `locked` is `true`, unchanged.
+- No two properties have the same `id`.
+- No property whose `locked` is `false` has the `title` of another property.
+- No rule whose `locked` is `false` has an empty `fns`.
+- Every given entrypoint is in your submission.
+- Your submission has at least one entrypoint.
+- Every entrypoint that you add starts with `crate::`.
+- No entrypoint that you add is inside another entrypoint, as `crate::a::f` is inside `crate::a`.{entrypoint_conditions}{limit_condition}
 
 Nobody reads your messages while you work, and nobody answers questions. Do not stop to ask a question or to wait for an answer. If you must choose between options, choose the one that follows this briefing and continue.
 

@@ -25,6 +25,9 @@ pub struct Spec {
     /// Infer entrypoints and properties in addition to the given ones.
     #[serde(default)]
     pub infer: bool,
+    /// The most properties that the infer stage adds. No limit if `None`.
+    #[serde(default)]
+    pub infer_max_properties: Option<usize>,
     /// The design document of the crate, relative to the workspace root. The
     /// infer stage uses it.
     #[serde(default)]

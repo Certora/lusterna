@@ -692,6 +692,7 @@ impl Pipeline {
             existing_properties: self.state.spec.properties.clone(),
             existing_entrypoints: self.state.spec.entrypoints.clone(),
             design_doc: self.state.spec.design_doc.clone(),
+            max_inferred_properties: self.state.spec.infer_max_properties,
             platform: self.config.get_platform()?,
         };
         let submission = self

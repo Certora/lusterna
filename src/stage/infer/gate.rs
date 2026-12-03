@@ -31,6 +31,12 @@ pub enum InferGateFailure {
     DuplicateTitles(Vec<(Property, Property)>),
     #[display("{} rules name no function", _0.len())]
     EmptyFns(Vec<Property>),
+    #[display("{} properties are new, more than {max}", new.len())]
+    TooManyNew {
+        max: usize,
+        /// The properties of the submission that are not given properties.
+        new: Vec<Property>,
+    },
     #[display("{} given entrypoints are missing from the submission", _0.len())]
     MissingEntrypoints(Vec<String>),
     #[display("the submission has no entrypoints")]
@@ -106,6 +112,13 @@ impl InferGateFailure {
                  Name the functions that each rule is about.",
                 bullet_list(rules.iter().map(name))
             ),
+            InferGateFailure::TooManyNew { max, new } => format!(
+                "These {} properties are new, but at most {max} may be:\n\n{}\n\n\
+                 Keep the {max} whose violation does the most harm to a user of the program, \
+                 and remove the others.",
+                new.len(),
+                bullet_list(new.iter().map(name))
+            ),
             InferGateFailure::MissingEntrypoints(entrypoints) => format!(
                 "These given entrypoints are missing from your submission:\n\n{}\n\n\
                  Add them unchanged.",
@@ -137,6 +150,7 @@ pub(super) fn run_gate(
     submission: &InferStageSubmission,
     existing: &Properties,
     existing_eps: &[String],
+    max_new: Option<usize>,
 ) -> Option<InferGateFailure> {
     // No id is used twice
     if let Some(e) = duplicate_ids(&submission.properties) {
@@ -152,6 +166,12 @@ pub(super) fn run_gate(
     }
     // Every rule names a function
     if let Some(e) = empty_fns(&submission.properties) {
+        return Some(e);
+    }
+    // At most `max_new` properties are new
+    if let Some(max) = max_new
+        && let Some(e) = too_many_new(existing, &submission.properties, max)
+    {
         return Some(e);
     }
     // Every given entrypoint is returned
@@ -245,6 +265,23 @@ fn empty_fns(props: &Properties) -> Option<InferGateFailure> {
     }
 
     (!empty.is_empty()).then_some(InferGateFailure::EmptyFns(empty))
+}
+
+/// Fails if more than `max` properties of `submitted` have an id that no
+/// property of `existing` has.
+fn too_many_new(
+    existing: &Properties,
+    submitted: &Properties,
+    max: usize,
+) -> Option<InferGateFailure> {
+    let mut new = Vec::new();
+    for p in submitted.iter() {
+        if !existing.iter().any(|e| e.id == p.id) {
+            new.push(p.clone());
+        }
+    }
+
+    (new.len() > max).then_some(InferGateFailure::TooManyNew { max, new })
 }
 
 /// Fails if an entrypoint of `existing` is not in `submitted`.
@@ -431,6 +468,24 @@ mod tests {
     }
 
     #[test]
+    fn too_many_new_counts_only_properties_that_are_not_given() {
+        let given = Properties(vec![rule(1, "a", false)]);
+        // 1 is revised, 2 and 3 are new
+        let submitted = Properties(vec![
+            rule(1, "a2", false),
+            rule(2, "b", false),
+            rule(3, "c", false),
+        ]);
+        assert!(too_many_new(&given, &submitted, 2).is_none());
+        let Some(InferGateFailure::TooManyNew { max, new }) = too_many_new(&given, &submitted, 1)
+        else {
+            panic!("expected TooManyNew");
+        };
+        assert_eq!(max, 1);
+        assert_eq!(new, [rule(2, "b", false), rule(3, "c", false)]);
+    }
+
+    #[test]
     fn missing_entrypoints_reports_the_given_entrypoints_that_are_not_returned() {
         let given = eps(&["crate::a", "crate::b"]);
         let submitted = eps(&["crate::b", "crate::c"]);
@@ -487,7 +542,7 @@ mod tests {
             entrypoints: Vec::new(),
             design_doc: None,
         };
-        let failure = run_gate(&submission, &Properties::default(), &[]);
+        let failure = run_gate(&submission, &Properties::default(), &[], None);
         assert!(matches!(failure, Some(InferGateFailure::NoEntrypoints)));
     }
 
@@ -499,7 +554,7 @@ mod tests {
             entrypoints: eps(&["crate::a", "crate::b"]),
             design_doc: None,
         };
-        let failure = run_gate(&submission, &given, &eps(&["crate::a"]));
+        let failure = run_gate(&submission, &given, &eps(&["crate::a"]), None);
         assert!(failure.is_none());
     }
 }

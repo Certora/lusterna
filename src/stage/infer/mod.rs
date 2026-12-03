@@ -27,6 +27,8 @@ pub struct InferStageInput {
     pub existing_properties: Properties,
     pub existing_entrypoints: Vec<String>,
     pub design_doc: Option<PathBuf>,
+    /// The most properties that the stage adds. No limit if `None`.
+    pub max_inferred_properties: Option<usize>,
     pub platform: Platform,
 }
 
@@ -45,6 +47,7 @@ pub struct InferStage {
     existing_props: Properties,
     existing_eps: Vec<String>,
     design_doc: Option<PathBuf>,
+    max_inferred_properties: Option<usize>,
     platform: Platform,
 }
 
@@ -70,6 +73,7 @@ impl Stage for InferStage {
             existing_props: input.existing_properties,
             existing_eps: input.existing_entrypoints,
             design_doc: input.design_doc,
+            max_inferred_properties: input.max_inferred_properties,
             platform: input.platform,
         })
     }
@@ -99,8 +103,22 @@ impl Stage for InferStage {
     }
 
     fn briefing(&self) -> String {
+        let (property_limit, limit_condition) = self
+            .max_inferred_properties
+            .map(|max| {
+                (
+                    format!(
+                        "\n\nThen keep at most {max} new properties: the {max} whose violation \
+                         does the most harm to a user of the program. Remove the others."
+                    ),
+                    format!("\n- At most {max} properties are new."),
+                )
+            })
+            .unwrap_or_default();
         BRIEFING
             .replace("{crate_root}", &self.crate_root.display().to_string())
+            .replace("{property_limit}", &property_limit)
+            .replace("{limit_condition}", &limit_condition)
             .replace(
                 "{skills}",
                 match &self.platform {
@@ -143,7 +161,7 @@ impl Stage for InferStage {
                 match &self.platform {
                     Platform::Generic => "",
                     Platform::Solana => {
-                        "\n9. No entrypoint that you add names a function that takes an account \
+                        "\n- No entrypoint that you add names a function that takes an account \
                          type, or a module that contains one."
                     }
                 },
@@ -178,6 +196,7 @@ impl Stage for InferStage {
             submission,
             &self.existing_props,
             &self.existing_eps,
+            self.max_inferred_properties,
         ))
     }
 
@@ -221,6 +240,7 @@ mod tests {
             existing_props: Properties::default(),
             existing_eps: vec!["crate::vault".to_owned()],
             design_doc: Some(PathBuf::from("docs/design.md")),
+            max_inferred_properties: None,
             platform,
         }
     }
@@ -242,6 +262,18 @@ mod tests {
             assert_no_placeholders(&briefing, &[]);
             assert!(briefing.contains("/c"));
         }
+    }
+
+    #[test]
+    fn briefing_states_the_property_limit() {
+        let briefing = InferStage {
+            max_inferred_properties: Some(3),
+            ..stage(Platform::Generic)
+        }
+        .briefing();
+
+        assert!(briefing.contains("keep at most 3 new properties"));
+        assert!(briefing.contains("\n- At most 3 properties are new."));
     }
 
     #[test]
