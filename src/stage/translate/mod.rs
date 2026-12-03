@@ -102,10 +102,7 @@ pub struct TranslateInput {
 
     pub solanlib_root: PathBuf,
 
-    /// The Aeneas git revision the Lean project depends on
-    pub aeneas_rev: String,
-
-    /// The Lean toolchain of that Aeneas revision, as in its
+    /// The Lean toolchain of the Aeneas checkout, as in its
     /// `backends/lean/lean-toolchain`
     pub lean_toolchain: String,
 
@@ -276,7 +273,6 @@ mod tests {
                 opaque: vec!["core::fmt".to_owned()],
                 aeneas_root: PathBuf::from("/aeneas"),
                 solanlib_root: PathBuf::from("/solanalib"),
-                aeneas_rev: "def456".to_owned(),
                 lean_toolchain: "leanprover/lean4:v4.0.0".to_owned(),
                 platform,
             },
