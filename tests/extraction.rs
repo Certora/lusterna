@@ -31,6 +31,7 @@ fn fixture_extracts_and_builds() {
 
     // Copy the files of the fixture that git does not ignore into a new
     // repository
+    eprintln!("copying the fixture to {}", crate_root.display());
     let files = Command::new("git")
         .args([
             "ls-files",
@@ -73,8 +74,10 @@ fn fixture_extracts_and_builds() {
         lean_toolchain: fs::read_to_string(toolchain).unwrap().trim().to_owned(),
         platform: Platform::Solana,
     };
+    eprintln!("running translate setup");
     let setup = run_setup(&input).unwrap();
 
+    eprintln!("running extract.sh");
     assert_success(&Command::new(&setup.extraction_script).output().unwrap());
 
     // Put the files of `lean/` next to the modules that Aeneas wrote, then
@@ -84,6 +87,7 @@ fn fixture_extracts_and_builds() {
         let path = entry.unwrap().path();
         fs::copy(&path, extraction.join(path.file_name().unwrap())).unwrap();
     }
+    eprintln!("running lake build");
     assert_success(
         &Command::new("lake")
             .args(["build", "Extraction"])
