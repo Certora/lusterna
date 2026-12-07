@@ -84,6 +84,12 @@ pub fn solana_opaque() -> Vec<String> {
         .collect()
 }
 
+/// `setup::run_setup`, for the test that extracts `tests/fixtures/extract`.
+#[cfg(feature = "test-extraction")]
+pub fn run_setup(input: &TranslateInput) -> Result<TranslateSetupOutcome, TranslateSetupErr> {
+    setup::run_setup(input)
+}
+
 #[derive(Serialize, Deserialize, Clone)]
 pub struct TranslateInput {
     /// Absolute path to the workspace of the Rust project.

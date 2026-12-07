@@ -94,6 +94,10 @@ integration-test-continue: setup install
     just integration-check "$run_dir"
     rm -rf "$run_dir"
 
+# Runs translate setup and `extract.sh` on `tests/fixtures/extract`, without agents, and builds the extraction
+extraction-test: setup
+    PATH="{{ justfile_directory() }}/deps/aeneas/bin:{{ justfile_directory() }}/deps/aeneas/charon/bin:$PATH" cargo test --features test-extraction --test extraction
+
 # Runs `integration-test-run` and `integration-test-continue`
 # To bill the subscription instead of an approved API key: `env -u ANTHROPIC_API_KEY just integration-test`
 integration-test: integration-test-run integration-test-continue
