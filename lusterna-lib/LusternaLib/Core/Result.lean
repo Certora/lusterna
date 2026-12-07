@@ -54,49 +54,5 @@ theorem core.result.Result.ok.step_spec {T E : Type _}
       | .Err _ => y = none ⦄ := by
   cases r <;> simp
 
-/-- Pure model of `Result::map`: maps the payload of `Ok` through `fnOnce`
-    and leaves `Err` untouched. -/
-@[expose, rust_fun "core::result::{core::result::Result<@T, @E>}::map"]
-def core.result.Result.map
-  {T E U F : Type _} (fnOnce : core.ops.function.FnOnce F T U)
-  (x : core.result.Result T E) (f : F) :
-  Std.Result (core.result.Result U E) :=
-  match x with
-  | .Ok value => do
-      let mapped ← fnOnce.call_once f value
-      .ok (.Ok mapped)
-  | .Err error => .ok (.Err error)
-
-@[simp]
-theorem core.result.Result.map_Ok
-  {T E U F : Type _} (fnOnce : core.ops.function.FnOnce F T U) (value : T) (f : F) :
-  core.result.Result.map fnOnce (.Ok value : core.result.Result T E) f = (do
-    let mapped ← fnOnce.call_once f value
-    .ok (core.result.Result.Ok mapped : core.result.Result U E)) := rfl
-
-@[simp]
-theorem core.result.Result.map_Err
-  {T E U F : Type _} (fnOnce : core.ops.function.FnOnce F T U) (error : E) (f : F) :
-  core.result.Result.map fnOnce (.Err error : core.result.Result T E) f =
-    .ok (core.result.Result.Err error : core.result.Result U E) := rfl
-
-/-- Step spec for `Result::map`: `post` is the postcondition of the closure,
-    which `step` can infer with `+inferPost`. -/
-@[step]
-theorem core.result.Result.map.spec {T E U F : Type _}
-  (fnOnce : core.ops.function.FnOnce F T U) (x : core.result.Result T E) (f : F)
-  {post : T → U → Prop}
-  (hf : ∀ value, x = .Ok value → fnOnce.call_once f value ⦃ post value ⦄) :
-  core.result.Result.map fnOnce x f ⦃ y =>
-    match x with
-    | .Ok value => ∃ mapped, y = .Ok mapped ∧ post value mapped
-    | .Err error => y = .Err error ⦄ := by
-  cases x with
-  | Ok value =>
-    simp only [core.result.Result.map]
-    apply WP.spec_bind (hf value rfl)
-    intro mapped h
-    simp [h]
-  | Err error => simp [core.result.Result.map]
 
 end Aeneas.Std
