@@ -25,6 +25,7 @@ bump-aeneas rev:
     cd lusterna-spec && lake update
     cd lusterna-lib &&lake update
     just test
+    just extraction-test
 
 bump-solanalib rev:
     [ -z "$(git status --porcelain)" ] || { echo "error: commit or stash your changes before a bump" >&2; exit 1; }
@@ -33,6 +34,7 @@ bump-solanalib rev:
     git add deps/solanalib
     cd lusterna-lib &&lake update
     just test
+    just extraction-test
 
 lint:
     cargo fmt --check
