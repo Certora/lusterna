@@ -26,6 +26,7 @@ bump-aeneas rev:
     cd lusterna-lib &&lake update
     just test
     just extraction-test
+    @echo "Next: check the agent prompts with the aeneas-bump-check skill"
 
 bump-solanalib rev:
     [ -z "$(git status --porcelain)" ] || { echo "error: commit or stash your changes before a bump" >&2; exit 1; }
