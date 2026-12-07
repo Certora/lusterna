@@ -32,12 +32,12 @@ Patterns cannot contain tuple types such as `(_, _)` or array types such as `[_;
 
 Each rewrite must behave exactly like the original for every input.
 
-- `Option` and `Result` combinators: use a `match`. For example, replace `o.ok_or(e)` with `match o { Some(v) => Ok(v), None => Err(e) }`, and `o.map(f)` with `match o { Some(v) => Some(f(v)), None => None }`.
-- Iterator adaptor chains: use a `while` loop over an index that writes to a mutable local. For example, replace `v.iter().map(g).sum()` with a loop that adds `g(&v[i])` to an accumulator.
+- `Option` and `Result` combinators that Aeneas does not model: use a `match`. For example, replace `o.map_or(d, f)` with `match o { Some(v) => f(v), None => d }`.
+- Iterator chains with an adaptor or consumer that Aeneas does not model: use a `while` loop over an index that writes to a mutable local. For example, replace `v.iter().map(g).sum()` with a loop that adds `g(&v[i])` to an accumulator.
 - Early `return`, `break` or `continue` inside a loop: use one exit. Keep the result in a mutable local. Add a flag to the loop condition (`while i < n && !done`). Set the flag where the original leaves the loop.
 - `&dyn Trait`: make the function generic (`fn f<T: Trait>(x: &T)`) or use the concrete type.
 - Function pointers and globals of function type: use a generic type parameter or a direct call.
-- Closure parameters with a higher-ranked bound, such as `f: impl Fn(&T) -> bool`: write a function without the closure parameter that runs the code of the closure in place.
+- Closure parameters with a higher-ranked bound, such as `f: impl Fn(&T) -> bool`, when Aeneas fails with "found an occurrence of a lifetime constraint relating": write a function without the closure parameter that runs the code of the closure in place.
 - `str` methods that take a pattern, such as `trim_end_matches`: use a `while` loop over `as_bytes()`.
 - `BTreeMap` or `HashMap`: use a `Vec<(K, V)>`. `get` scans for the key. If the key exists, `insert` updates its entry. Otherwise, `insert` pushes a new entry. If the code depends on the iteration order, do not use this rewrite.
 

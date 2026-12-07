@@ -54,5 +54,9 @@ theorem core.result.Result.ok.step_spec {T E : Type _}
       | .Err _ => y = none ⦄ := by
   cases r <;> simp
 
+/- The `@[step]` theorems of `Result::map` in the Aeneas library, `map.spec_Ok` and
+   `map.spec_Err`, apply only to an `Ok` or `Err` constructor. `map.spec` applies to any
+   `Result`. -/
+attribute [step] core.result.Result.map.spec
 
 end Aeneas.Std
