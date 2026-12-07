@@ -78,7 +78,12 @@ fn fixture_extracts_and_builds() {
     let setup = run_setup(&input).unwrap();
 
     eprintln!("running extract.sh");
-    assert_success(&Command::new(&setup.extraction_script).output().unwrap());
+    assert!(
+        Command::new(&setup.extraction_script)
+            .status()
+            .unwrap()
+            .success()
+    );
 
     // Put the files of `lean/` next to the modules that Aeneas wrote, then
     // build them
@@ -88,11 +93,12 @@ fn fixture_extracts_and_builds() {
         fs::copy(&path, extraction.join(path.file_name().unwrap())).unwrap();
     }
     eprintln!("running lake build");
-    assert_success(
-        &Command::new("lake")
+    assert!(
+        Command::new("lake")
             .args(["build", "Extraction"])
             .current_dir(&setup.lean_root)
-            .output()
-            .unwrap(),
+            .status()
+            .unwrap()
+            .success()
     );
 }
