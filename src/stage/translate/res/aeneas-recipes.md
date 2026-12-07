@@ -26,7 +26,7 @@ In every pattern, `crate` stands for the crate that Charon builds, so a pattern 
 
 The `rust_fun` attribute above an `axiom` gives the Rust name of the item. Charon fails to parse an impl block in braces that contains `@` or a lifetime, such as `{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}`. To use the name as a pattern, replace each impl block in braces with `_`. For example, the pattern for `core::num::{u64}::abs_diff` is `core::num::_::abs_diff`.
 
-Patterns cannot contain tuple types such as `(_, _)` or array types such as `[_; _]`. For such a pattern, Charon prints `failed to parse pattern` and the run fails. Write the Lean definitions of these items by hand.
+Write an array type in a pattern as `Array<_, _>` and a slice type as `Slice<_>`. Patterns cannot contain tuple types such as `(_, _)`. For such a pattern, Charon prints `failed to parse pattern` and the run fails. Write the Lean definitions of these items by hand.
 
 ## Rewrites
 
