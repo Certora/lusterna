@@ -27,7 +27,7 @@ private def addFSpecSkip (fn : Name) : CommandElabM Unit := liftTermElabM do
     let proof ← mkAppM ``fspec_true #[mkAppN (mkConst fn (info.levelParams.map Level.param)) xs]
     return (← mkForallFVars xs (← inferType proof), ← mkLambdaFVars xs proof)
   let thm := fn ++ `fspec_skip
-  addDecl (.thmDecl (mkTheoremValEx thm info.levelParams type value [thm]))
+  addDecl (.thmDecl { «name» := thm, levelParams := info.levelParams, type, value })
   Term.applyAttributes thm #[⟨.global, `step, .missing⟩]
 
 @[command_elab stepSkip]
