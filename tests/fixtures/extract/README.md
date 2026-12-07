@@ -20,6 +20,8 @@ Each module uses one crate that Lusterna stubs or makes opaque:
 
 The stub `fixed-macro-impl` has no module, because its `fixed!` does not expand in the Charon build.
 
+`src/panics.rs` panics with `panic!`, `assert!` and `Option::unwrap` and `Option::expect`, with and without a formatted message.
+
 ## Lean files
 
 `lean/FunsExternal.lean` and `lean/TypesExternal.lean` take the place of the files that the translate agent writes in `Extraction/`. Both import LusternaLib. `FunsExternal.lean` also declares four axioms copied from the `FunsExternal_Template.lean` that Aeneas writes: `hash` of `Hash` for `[T; N]` and for `u64`, and `fmt` of `Debug` and `Display` for `U256`. `construct_uint!` gives `U256` these impls, and no library models them.
