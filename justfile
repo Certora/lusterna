@@ -8,6 +8,8 @@ setup: && setup-lean
     opam install deps/aeneas/src --deps-only --yes
     {{ make }} -C deps/aeneas setup-charon
     git -C deps/aeneas/charon submodule update --init
+    # Install the OCaml packages that the `.opam` files of Charon list
+    opam install deps/aeneas/charon --deps-only --yes
     # `opam exec` puts `dune` of the opam switch on `PATH` for the Aeneas build
     opam exec -- {{ make }} -C deps/aeneas
 
