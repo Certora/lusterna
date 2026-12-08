@@ -15,7 +15,7 @@ fn stub_solana_program() {
 
 fn stub_fixture(name: &str) {
     let fixture = setup_fixture(name);
-    check_against_stubs(fixture.dir.path());
+    check_against_stubs(&fixture.crate_root);
     extract_and_build(&fixture);
 }
 

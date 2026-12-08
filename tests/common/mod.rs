@@ -8,20 +8,22 @@ use lusterna::{
     config::{AENEAS_ROOT, Platform, SOLANALIB_ROOT},
     stage::translate::{DEFAULT_OPAQUE, TranslateInput, run_setup, solana_opaque, stubs},
 };
-use tempfile::TempDir;
 
 pub struct Fixture {
-    pub dir: TempDir,
+    pub crate_root: PathBuf,
     pub extraction_script: PathBuf,
     pub lean_root: PathBuf,
 }
 
 pub fn setup_fixture(name: &str) -> Fixture {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("tests/fixtures")
-        .join(name);
-    let dir = tempfile::tempdir().unwrap();
-    let crate_root = dir.path().canonicalize().unwrap();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let fixture = root.join("tests/fixtures").join(name);
+    let crate_root = root.join("target/fixtures").join(name);
+    if crate_root.exists() {
+        fs::remove_dir_all(&crate_root).unwrap();
+    }
+    fs::create_dir_all(&crate_root).unwrap();
+    let crate_root = crate_root.canonicalize().unwrap();
 
     // Copy the files of the fixture that git does not ignore into a new
     // repository
@@ -82,7 +84,7 @@ pub fn setup_fixture(name: &str) -> Fixture {
     eprintln!("running translate setup");
     let setup = run_setup(&input).unwrap();
     Fixture {
-        dir,
+        crate_root,
         extraction_script: setup.extraction_script,
         lean_root: setup.lean_root,
     }
@@ -100,7 +102,7 @@ pub fn extract_and_build(fixture: &Fixture) {
     // Put the files of `lean/` next to the modules that Aeneas wrote, then
     // build them
     let extraction = fixture.lean_root.join("Extraction");
-    for entry in fs::read_dir(fixture.dir.path().join("lean")).unwrap() {
+    for entry in fs::read_dir(fixture.crate_root.join("lean")).unwrap() {
         let path = entry.unwrap().path();
         fs::copy(&path, extraction.join(path.file_name().unwrap())).unwrap();
     }
