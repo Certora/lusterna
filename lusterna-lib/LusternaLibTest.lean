@@ -97,6 +97,32 @@ example :
   simp [core.ops.range.RangeInclusive.contains, core.cmp.impls.PartialOrdU64.le,
     core.cmp.impls.PartialOrdU64.lt]
 
+section ResultMap
+open Aeneas Result
+
+/-- The closure of `r.map(|x| x + 1)`, in the shape that Aeneas generates. -/
+@[reducible] def incr.closure := Unit
+
+@[step_simps]
+def incr.closure.call_once (_ : incr.closure) (x : U32) : Result U32 := x + 1#u32
+
+@[reducible] def incr.closure.FnOnceInst :
+    core.ops.function.FnOnce incr.closure U32 U32 := { call_once := incr.closure.call_once }
+
+/-- `step* +inferPost` proves `Result::map` on an `Ok` value. -/
+example (x : U32) (hx : x.val < U32.max) :
+    core.result.Result.map incr.closure.FnOnceInst (.Ok x : core.result.Result U32 Bool) ()
+      ⦃ r => ∃ y, r = .Ok y ∧ y.val = x.val + 1 ⦄ := by
+  step* +inferPost
+
+/-- `step*` proves `Result::map` on an `Err` value. -/
+example (e : Bool) :
+    core.result.Result.map incr.closure.FnOnceInst (.Err e : core.result.Result U32 Bool) ()
+      ⦃ r => r = .Err e ⦄ := by
+  step*
+
+end ResultMap
+
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the
 -- packages it imports. A pattern is the string of a `rust_type`, `rust_const`, `rust_fun`,
 -- `rust_trait` or `rust_trait_impl` attribute.

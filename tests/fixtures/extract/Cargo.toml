@@ -1,0 +1,12 @@
+[package]
+name = "extract"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+fixed = "=1.23.1"
+solana-program = "=1.18.26"
+uint = "=0.9.5"
+
+[workspace]

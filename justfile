@@ -8,6 +8,8 @@ setup: && setup-lean
     opam install deps/aeneas/src --deps-only --yes
     {{ make }} -C deps/aeneas setup-charon
     git -C deps/aeneas/charon submodule update --init
+    # Install the OCaml packages that the `.opam` files of Charon list
+    opam install deps/aeneas/charon --deps-only --yes
     # `opam exec` puts `dune` of the opam switch on `PATH` for the Aeneas build
     opam exec -- {{ make }} -C deps/aeneas
 
@@ -25,6 +27,8 @@ bump-aeneas rev:
     cd lusterna-spec && lake update
     cd lusterna-lib &&lake update
     just test
+    just extraction-test
+    @echo "Next: check the agent prompts with the aeneas-bump-check skill"
 
 bump-solanalib rev:
     [ -z "$(git status --porcelain)" ] || { echo "error: commit or stash your changes before a bump" >&2; exit 1; }
@@ -33,6 +37,7 @@ bump-solanalib rev:
     git add deps/solanalib
     cd lusterna-lib &&lake update
     just test
+    just extraction-test
 
 lint:
     cargo fmt --check
@@ -93,6 +98,10 @@ integration-test-continue: setup install
     RUST_LOG=debug lusterna --workspace-root "$run_dir" --stage-max-budget 4 --yes continue
     just integration-check "$run_dir"
     rm -rf "$run_dir"
+
+# Runs translate setup and `extract.sh` on `tests/fixtures/extract`, without agents, and builds the extraction
+extraction-test: setup
+    PATH="{{ justfile_directory() }}/deps/aeneas/bin:{{ justfile_directory() }}/deps/aeneas/charon/bin:$PATH" cargo test --features test-extraction --test extraction -- --nocapture
 
 # Runs `integration-test-run` and `integration-test-continue`
 # To bill the subscription instead of an approved API key: `env -u ANTHROPIC_API_KEY just integration-test`

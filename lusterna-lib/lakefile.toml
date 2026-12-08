@@ -16,6 +16,7 @@ packagesDir = "../deps/aeneas/backends/lean/.lake/packages"
 [leanOptions]
 pp.unicode.fun = true
 autoImplicit = false
+weak.linter.concreteInstances = false
 
 [[require]]
 name = "solanalib"

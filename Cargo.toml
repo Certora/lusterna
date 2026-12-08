@@ -29,11 +29,18 @@ uuid = { version = "1.28.0", features = ["v4", "serde"] }
 no-lake = []
 # Builds the tests that check the output of `just integration-test`
 integration = []
+# Builds the test that extracts `tests/fixtures/extract`
+test-extraction = []
 
 [[test]]
 name = "integration"
 path = "tests/integration/main.rs"
 required-features = ["integration"]
+
+[[test]]
+name = "extraction"
+path = "tests/extraction.rs"
+required-features = ["test-extraction"]
 
 [dev-dependencies]
 tempfile = "3.27.0"

@@ -7,37 +7,37 @@ description: Rewrites for Rust constructs that Charon or Aeneas cannot translate
 
 ## Find out whether Aeneas models a standard library item
 
-If a standard library item is in the builtin registry of Aeneas, Aeneas has a Lean model for it. Aeneas declares every other item that the entrypoints reach as an `axiom`. The registry is in the Aeneas checkout at `{aeneas_root}`:
+If a standard library item is in the builtin registry of Aeneas, Aeneas has a Lean model for it. Aeneas declares every other item that the entrypoints reach as an `axiom`, except an enum or a struct whose fields are all public: Charon translates those in full. The registry is in the Aeneas checkout at `{aeneas_root}`:
 
-- `src/extract/ExtractBuiltin.ml` lists the registered Rust paths as string literals, for example `"core::option::Option"`.
+- `src/extract/ExtractBuiltin.ml` and `src/extract/ExtractBuiltinLean.ml` list the registered Rust paths as string literals, for example `"core::option::Option"`. A method of an impl block has the block in braces, for example `"core::option::{core::option::Option<@T>}::ok_or"`.
 - `src/extract/ExtractBuiltinLean.ml` gives the Lean name of each registered item.
 
 For example, this command shows whether Aeneas models `Option::ok_or`:
 
 ```sh
-grep -rn '"core::option::Option::ok_or' {aeneas_root}/src/extract/ExtractBuiltin*.ml
+grep -rn '::ok_or"' {aeneas_root}/src/extract/ExtractBuiltin*.ml
 ```
 
-To see the constructs that Aeneas rejects, run `grep -n 'not supported\|unsupported' {aeneas_root}/src/PrePasses.ml`.
+To see the constructs that Aeneas rejects, run `grep -rn 'not supported\|unsupported' {aeneas_root}/src --include='*.ml' --exclude-dir=_build`.
 
 ## Pattern names
 
-A `--start-from` pattern resolves in the crate that Charon builds, so it starts with `crate::`. An `--opaque`, `--include` or `--exclude` pattern uses the real name of the crate, for example `core::fmt::Formatter`.
+In every pattern, `crate` stands for the crate that Charon builds, so a pattern for an item of the crate can start with `crate::`. A pattern for an item of another crate uses the real name of that crate, for example `core::fmt::Formatter`.
 
-The `rust_fun` attribute above an `axiom` gives the Rust name of the item. Patterns cannot name an inherent impl block. For a method in one, replace the impl block with `_`. For example, the pattern for `core::num::{u64}::abs_diff` is `core::num::_::abs_diff`.
+The `rust_fun` attribute above an `axiom` gives the Rust name of the item. Charon fails to parse an impl block in braces that contains `@` or a lifetime, such as `{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}`. To use the name as a pattern, replace each impl block in braces with `_`. For example, the pattern for `core::num::{u64}::abs_diff` is `core::num::_::abs_diff`.
 
-Patterns cannot contain tuple types such as `(_, _)` or array types such as `[_; _]`. For such a pattern, Charon prints `failed to parse pattern` and the run fails. Do not add `--include` for methods of the `Iterator` trait, because Aeneas then crashes on the trait. Write the Lean definitions of these items by hand.
+Write an array type in a pattern as `Array<_, _>` and a slice type as `Slice<_>`. Patterns cannot contain tuple types such as `(_, _)`. For such a pattern, Charon prints `failed to parse pattern` and the run fails. Write the Lean definitions of these items by hand.
 
 ## Rewrites
 
 Each rewrite must behave exactly like the original for every input.
 
-- `Option` and `Result` combinators: use a `match`. For example, replace `o.ok_or(e)` with `match o { Some(v) => Ok(v), None => Err(e) }`, and `o.map(f)` with `match o { Some(v) => Some(f(v)), None => None }`.
-- Iterator adaptor chains: use a `while` loop over an index that writes to a mutable local. For example, replace `v.iter().map(g).sum()` with a loop that adds `g(&v[i])` to an accumulator.
+- `Option` and `Result` combinators that Aeneas does not model: use a `match`. For example, replace `o.map_or(d, f)` with `match o { Some(v) => f(v), None => d }`.
+- Iterator chains with an adaptor or consumer that Aeneas does not model: use a `while` loop over an index that writes to a mutable local. For example, replace `v.iter().map(g).sum()` with a loop that adds `g(&v[i])` to an accumulator.
 - Early `return`, `break` or `continue` inside a loop: use one exit. Keep the result in a mutable local. Add a flag to the loop condition (`while i < n && !done`). Set the flag where the original leaves the loop.
 - `&dyn Trait`: make the function generic (`fn f<T: Trait>(x: &T)`) or use the concrete type.
 - Function pointers and globals of function type: use a generic type parameter or a direct call.
-- Closure parameters with a higher-ranked bound, such as `f: impl Fn(&T) -> bool`: write a function without the closure parameter that runs the code of the closure in place.
+- Closure parameters with a higher-ranked bound, such as `f: impl Fn(&T) -> bool`, when Aeneas fails with "found an occurrence of a lifetime constraint relating": write a function without the closure parameter that runs the code of the closure in place.
 - `str` methods that take a pattern, such as `trim_end_matches`: use a `while` loop over `as_bytes()`.
 - `BTreeMap` or `HashMap`: use a `Vec<(K, V)>`. `get` scans for the key. If the key exists, `insert` updates its entry. Otherwise, `insert` pushes a new entry. If the code depends on the iteration order, do not use this rewrite.
 
@@ -57,7 +57,7 @@ Each entry is a fix that worked once. Apply an entry only when its condition hol
 - If Aeneas fails with "Early returns inside of loops are not supported yet" or "Returns inside of nested loops are not supported yet", move the loop unchanged into its own function. Replace that function with a recursive one that handles one element per call and returns the same error at the same element. Do not copy the function that contains the loop. It stays unchanged, except that it calls the new function where the loop was. If the loop is in one branch of an `if` or `match`, this rule also holds.
 - If Aeneas fails with "Unreachable" or "Internal error" after `?` on a `Result` whose `Ok` value holds a borrow, such as `Result<&mut T, E>` or `Result<(&T, usize), E>`, replace the `?` with `match r { Ok(v) => v, Err(e) => return Err(From::from(e)) }`. If Aeneas still fails, replace the function that returns the `Result` with one that returns an index or a plain value.
 - If Aeneas fails to join the branches of an `if` or `match` because a borrow stays open in one branch, end the borrow before the branch. Copy the value, or move the code that uses the borrow into a helper that returns plain values.
-- If Aeneas fails with "Function pointers are not supported yet", the code calls a method through a `&dyn Trait` parameter. Under the feature, make the function generic with one type parameter for each `&dyn Trait` parameter, for example `repay: &R, withdraw: &W` with `R: Trait, W: Trait`. Callers then compile unchanged. Test the generic version against the original, also with two arguments that are the same value.
+- If Aeneas fails with "Function pointers are not supported yet", the code calls a function pointer: apply the rewrite above. If it fails with "Dynamic trait method calls are not supported yet", the code calls a method through a `&dyn Trait` parameter. Under the feature, make the function generic with one type parameter for each `&dyn Trait` parameter, for example `repay: &R, withdraw: &W` with `R: Trait, W: Trait`. Callers then compile unchanged. Test the generic version against the original, also with two arguments that are the same value.
 - If Aeneas fails on a function item passed as an `Fn` value, pass a closure that calls it.
 - An `Iterator` instance in `Funs.lean` can have fields that the Lean model of the trait does not have. If `lake build` fails on these fields, add `-filter-trait-methods` to `EXTRA_AENEAS_ARGS` in `lusterna/extract-args.sh`.
 - If `lake build` fails on the `Iterator` instance for `&mut I`, the code passes `&mut it` to a function that takes an `I: Iterator` by value. Under the feature, add a version of that function that takes `it: &mut I`, and call it at those call sites.

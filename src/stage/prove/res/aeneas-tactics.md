@@ -86,7 +86,7 @@ Unfold only the function of the theorem. Do not unfold a function that it calls:
 #step_skip Struct.log
 ```
 
-A proof sees the `@[step]` theorems of its own file and of the files that it imports. Among them, `step` takes the first theorem that applies, and does not try another one when the proof gets stuck later. `<function>.fspec_skip` is a `⦄fail` theorem that always applies, so on a `⦄fail` goal `step` then uses no other theorem of the function, `⦃ ⦄` theorems included. Use `#step_skip` only for a function whose result no proof that sees it needs.
+A proof sees the `@[step]` theorems of its own file and of the files that it imports. Among them, `step` takes the first theorem that applies, and does not try another one when the proof gets stuck later. On a `⦄fail` goal, `step` tries the `⦄fail` theorems of a function before its `⦃ ⦄` theorems, the most recently declared one first. `<function>.fspec_skip` is a `⦄fail` theorem that always applies, so `step` then uses no other theorem of the function, except a `⦄fail` theorem declared after the `#step_skip`. Use `#step_skip` only for a function whose result no proof that sees it needs.
 
 With these theorems the proof of `f` does not look into `get_total` or `log`:
 
@@ -181,7 +181,7 @@ theorem Struct.get_total.total_spec (s : Struct)
 | A statement modulo `n` | `zmodify`, then `ring` | |
 | An `if` | `simp_ifs` | `split` |
 | A conjunction | `split_conjs <;> agrind` | prove the hard parts by hand |
-| Booleans and propositions | `simp_bool_prop` | `tauto` |
+| Booleans and propositions | `simp [simp_bool_prop]` | `tauto` |
 | A fact about fixed numbers | `decide` | |
 | Anything else | `agrind` | `simp [*]; agrind` |
 
@@ -231,4 +231,4 @@ If the function uses the operator `loop`, apply `loop.spec_decr_nat`. It takes a
 
 ## The Aeneas documentation
 
-`lakefile.toml` of the Lean project gives the path of the `aeneas` package, which ends in `backends/lean`. The documentation is in the directory `documentation/` at the root of that repository. `tactics-reference.md` describes every tactic, `proof-strategies.md` describes loops, large functions and bit vectors in more detail, and `tips-and-tricks.md` lists more pitfalls. Those files are about `⦃ ⦄` triples, and they tell the reader to use `lean-lsp-mcp`, which you do not have.
+`lakefile.toml` of the Lean project gives the path of the `aeneas` package, which ends in `backends/lean`. The documentation is in the directory `documentation/` at the root of that repository. `tactics-reference.md` describes the main tactics, `proof-strategies.md` describes loops, large functions and bit vectors in more detail, and `tips-and-tricks.md` lists more pitfalls. Those files are about `⦃ ⦄` triples. `proof-strategies.md` tells the reader to use `lean-lsp-mcp`, which you do not have.

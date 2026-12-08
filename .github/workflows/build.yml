@@ -49,3 +49,54 @@ jobs:
       - run: just setup-lean
       - run: just test
       - run: just build
+
+  extraction-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: cargo-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+      - name: Install just
+        run: command -v just || cargo install just --locked
+      - uses: actions/cache@v4
+        id: opam-cache
+        with:
+          path: ~/.opam
+          key: opam-${{ runner.os }}-5.3.0
+      - uses: actions/cache@v4
+        id: elan-cache
+        with:
+          path: ~/.elan
+          key: elan-${{ runner.os }}-${{ hashFiles('**/lean-toolchain') }}
+      - name: Read the Aeneas revision
+        id: aeneas
+        run: echo "rev=$(git rev-parse HEAD:deps/aeneas)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: deps/aeneas/backends/lean/.lake
+          key: aeneas-lean-${{ runner.os }}-${{ steps.aeneas.outputs.rev }}
+      - name: Install opam and OCaml
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y opam
+          if [ "${{ steps.opam-cache.outputs.cache-hit }}" != "true" ]; then
+            opam init --bare --disable-sandboxing --yes
+            opam switch create 5.3.0 --yes
+          fi
+          echo "OPAMSWITCH=5.3.0" >> "$GITHUB_ENV"
+      - name: Install elan
+        run: |
+          if [ "${{ steps.elan-cache.outputs.cache-hit }}" != "true" ]; then
+            curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain "$(cat deps/aeneas/backends/lean/lean-toolchain)"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - run: just extraction-test
