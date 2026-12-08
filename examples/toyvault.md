@@ -30,9 +30,9 @@ For ToyVault, we use the following `lusterna.json`:
     },
     {
       "id": 3,
-      "kind": {"Rule": {"fns": ["state::Vault::redeem"]}},
-      "title": "Shares can always be redeemed",
-      "natspec": "On a solvent vault, redeem(shares) succeeds for every amount of shares up to the shares of the vault.",
+      "kind": {"Invariant": {"struct": "state::Vault"}},
+      "title": "No assets without shares",
+      "natspec": "A vault without shares has no assets.",
       "locked": true
     }
   ],
@@ -48,7 +48,7 @@ Each property has an `id`, a `title`, a statement in natural language (`natspec`
 - `Rule`: a functional correctness property of the functions listed in `fns`. Lusterna formalizes it as Hoare triples over these functions.
 - `Invariant`: a state invariant over the fields of `struct`. Lusterna proves it by induction, with a base case for each function that creates a value of the struct and an induction step for each function that changes one.
 
-Our spec states three properties that every vault should satisfy: the vault is solvent, deposits and redemptions do not dilute existing shares, and holders can always redeem their shares.
+Our spec states three properties that every vault should satisfy: the vault is solvent, deposits and redemptions do not dilute existing shares, and a vault without shares has no assets.
 
 We also set `"infer": true`, which instructs Lusterna to search for additional properties. With `infer` set, Lusterna also refines the given properties, and `"locked": true` keeps each of ours as written. Finally, `"infer_max_properties": 2` limits the inference to the two additional properties whose violation would cause the most harm.
 

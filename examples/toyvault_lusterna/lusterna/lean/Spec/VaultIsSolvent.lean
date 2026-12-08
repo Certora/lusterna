@@ -1,37 +1,32 @@
 import Extraction.Funs
 import LusternaSpec
-import Spec.Lemmas.Operations
+import Spec.VaultInvariants
+import Spec.Lemmas.Vault
 
 /-!
-# Vault is solvent (property 1)
-
-The invariant that a vault never has more shares than assets, by induction
-over the functions that create or change a `Vault`: the base case `Vault::new`
-and the steps `block`, `deposit`, `redeem`, `add_rewards` and `slash`.
-`Solvent` is also used by `Spec/NoDilution.lean` and `Spec/RedeemSucceeds.lean`.
+The invariant "Vault is solvent" of `state::Vault` (property 1): a base case for
+`Vault::new` and an induction step for each mutating operation
+(`block`, `deposit`, `redeem`, `add_rewards`, `slash`).
+Used by the prove stage.
 -/
 
 open Aeneas Aeneas.Std Result Lusterna.Spec
-open toyvault Spec.Lemmas
+open toyvault Spec.VaultInvariants
 
-namespace Spec.VaultSolvent
-
-/-- A vault is solvent if it has no more shares than assets. -/
-def Solvent (v : state.Vault) : Prop :=
-  v.shares.val ≤ v.assets.val
+namespace Spec.VaultIsSolvent
 
 @[lusterna 1 "Vault is solvent"]
-theorem new_solvent
+theorem new_establishes
     -- Inputs
     (admin : solana_program.pubkey.Pubkey) :
     -- Statement
     operations.Vault.new admin ⦃ v => Solvent v ⦄fail := by
   unfold operations.Vault.new
-  step
+  step*
   simp [Solvent]
 
 @[lusterna 1 "Vault is solvent"]
-theorem block_keeps_solvent
+theorem block_preserves
     -- State
     (v : state.Vault)
     -- Inputs
@@ -43,16 +38,12 @@ theorem block_keeps_solvent
       match res with
       | .Ok _ => Solvent v'
       | .Err _ => True ⦄fail := by
-  apply fspec_mono (block.fspec v address)
+  refine fspec_mono (Spec.Lemmas.Vault.block.fspec v address) ?_
   rintro ⟨res, v'⟩ h
-  cases res with
-  | Ok _ =>
-    obtain ⟨a, i, rfl, -⟩ := h
-    exact h_inv
-  | Err _ => trivial
+  cases res <;> simp_all [Solvent]
 
 @[lusterna 1 "Vault is solvent"]
-theorem deposit_keeps_solvent
+theorem deposit_preserves
     -- State
     (v : state.Vault)
     -- Inputs
@@ -64,25 +55,21 @@ theorem deposit_keeps_solvent
       match res with
       | .Ok _ => Solvent v'
       | .Err _ => True ⦄fail := by
-  apply fspec_mono (deposit.fspec v address assets)
+  refine fspec_mono (Spec.Lemmas.Vault.deposit.fspec v address assets) ?_
   rintro ⟨res, v'⟩ h
   cases res with
+  | Err => trivial
   | Ok m =>
-    obtain ⟨-, -, -, hm, hs, ha, -⟩ := h
-    show v'.shares.val ≤ v'.assets.val
-    simp only [Solvent] at *
-    have : m.val ≤ assets.val := by
-      rcases hm with ⟨-, rfl⟩ | ⟨-, hA, hq⟩
-      · exact le_refl _
-      · rw [hq]
-        apply Nat.div_le_of_le_mul
-        rw [Nat.mul_comm]
-        exact Nat.mul_le_mul_right _ h_inv
-    omega
-  | Err _ => trivial
+    simp at h ⊢
+    obtain ⟨hs, ha, -, -, -, -, -, hm⟩ := h
+    simp only [Solvent] at h_inv ⊢
+    rcases hm with ⟨-, rfl⟩ | ⟨-, -, hm⟩
+    · omega
+    · have := Spec.Lemmas.Vault.mul_div_le_self assets.val v.shares.val v.assets.val h_inv
+      omega
 
 @[lusterna 1 "Vault is solvent"]
-theorem redeem_keeps_solvent
+theorem redeem_preserves
     -- State
     (v : state.Vault)
     -- Inputs
@@ -94,14 +81,14 @@ theorem redeem_keeps_solvent
       match res with
       | .Ok _ => Solvent v'
       | .Err _ => True ⦄fail := by
-  apply fspec_mono (redeem.fspec v shares)
+  refine fspec_mono (Spec.Lemmas.Vault.redeem.fspec v shares) ?_
   rintro ⟨res, v'⟩ h
   cases res with
-  | Ok _ => exact h.2.2.2.1
-  | Err _ => trivial
+  | Err => trivial
+  | Ok p => simp at h ⊢; exact h.2.2.1
 
 @[lusterna 1 "Vault is solvent"]
-theorem add_rewards_keeps_solvent
+theorem add_rewards_preserves
     -- State
     (v : state.Vault)
     -- Inputs
@@ -113,18 +100,17 @@ theorem add_rewards_keeps_solvent
       match res with
       | .Ok _ => Solvent v'
       | .Err _ => True ⦄fail := by
-  apply fspec_mono (add_rewards.fspec v assets)
+  refine fspec_mono (Spec.Lemmas.Vault.add_rewards.fspec v assets) ?_
   rintro ⟨res, v'⟩ h
   cases res with
+  | Err => trivial
   | Ok _ =>
-    obtain ⟨hs, ha⟩ := h
-    show v'.shares.val ≤ v'.assets.val
-    simp only [Solvent] at *
-    rw [hs, ha]; omega
-  | Err _ => trivial
+    simp at h ⊢
+    simp only [Solvent] at h_inv ⊢
+    rw [h.1]; omega
 
 @[lusterna 1 "Vault is solvent"]
-theorem slash_keeps_solvent
+theorem slash_preserves
     -- State
     (v : state.Vault)
     -- Inputs
@@ -137,12 +123,10 @@ theorem slash_keeps_solvent
       | .Ok _ => Solvent v'
       | .Err _ => True ⦄fail := by
   unfold operations.Vault.slash
-  apply fspec_mono (remove_assets.fspec v assets)
+  refine fspec_mono (Spec.Lemmas.Vault.remove_assets.fspec v assets) ?_
   rintro ⟨res, v'⟩ h
   cases res with
-  | Ok _ =>
-    obtain ⟨a', rfl, -, h2⟩ := h
-    exact h2
-  | Err _ => trivial
+  | Err => trivial
+  | Ok _ => simp at h ⊢; exact h.2.1
 
-end Spec.VaultSolvent
+end Spec.VaultIsSolvent

@@ -26,7 +26,7 @@ noncomputable section
 namespace toyvault
 
 /-- Trait implementation: [core::fmt::{impl core::fmt::Display for str}]
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2964:0-2964:20
+    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2965:0-2965:20
     Name pattern: [core::fmt::Display<str>] -/
 @[reducible, rust_trait_impl "core::fmt::Display<str>"]
 def Str.Insts.CoreFmtDisplay : core.fmt.Display Str := {
@@ -51,6 +51,18 @@ def anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
   (ae : anchor_lang.error.AnchorError) : Result anchor_lang.error.Error := do
   ok (anchor_lang.error.Error.AnchorError ae)
 
+/-- [solana_program::pubkey::{impl core::clone::Clone for solana_program::pubkey::Pubkey}::clone]:
+    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 74:4-74:9
+    Name pattern: [solana_program::pubkey::{core::clone::Clone<solana_program::pubkey::Pubkey>}::clone]
+    Visibility: public -/
+@[rust_fun
+  "solana_program::pubkey::{core::clone::Clone<solana_program::pubkey::Pubkey>}::clone"]
+def solana_program.pubkey.Pubkey.Insts.CoreCloneClone.clone
+  (self : solana_program.pubkey.Pubkey) :
+  Result solana_program.pubkey.Pubkey
+  := do
+  ok self
+
 /-- Trait implementation: [solana_program::pubkey::{impl core::clone::Clone for solana_program::pubkey::Pubkey}]
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 74:4-74:9
     Name pattern: [core::clone::Clone<solana_program::pubkey::Pubkey>] -/
@@ -59,31 +71,6 @@ def anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
 def solana_program.pubkey.Pubkey.Insts.CoreCloneClone : core.clone.Clone
   solana_program.pubkey.Pubkey := {
   clone := solana_program.pubkey.Pubkey.Insts.CoreCloneClone.clone
-}
-
-/-- [toyvault::error::{impl core::convert::From<toyvault::error::VaultError> for u32}::from]:
-    Source: 'src/error.rs', lines 3:0-3:13
-    Visibility: public -/
-def U32.Insts.CoreConvertFromVaultError.from
-  (e : error.VaultError) : Result Std.U32 := do
-  let e1 := read_discriminant e
-  let i ← lift (UScalar.cast .U32 e1)
-  ok (Std.U32.wrapping_add i anchor_lang.error.ERROR_CODE_OFFSET)
-
-/-- Trait implementation: [toyvault::error::{impl core::convert::From<toyvault::error::VaultError> for u32}]
-    Source: 'src/error.rs', lines 3:0-3:13 -/
-@[reducible]
-def U32.Insts.CoreConvertFromVaultError : core.convert.From Std.U32
-  error.VaultError := {
-  «from» := U32.Insts.CoreConvertFromVaultError.from
-}
-
-/-- Trait implementation: [toyvault::error::{impl core::fmt::Display for toyvault::error::VaultError}]
-    Source: 'src/error.rs', lines 3:0-3:13 -/
-@[reducible]
-def error.VaultError.Insts.CoreFmtDisplay : core.fmt.Display error.VaultError
-  := {
-  fmt := error.VaultError.Insts.CoreFmtDisplay.fmt
 }
 
 /-- [toyvault::error::{toyvault::error::VaultError}::name]:
@@ -119,6 +106,31 @@ def error.VaultError.name (self : error.VaultError) : Result String := do
     alloc.string.ToString.Blanket.to_string Str.Insts.CoreFmtDisplay (toStr
       "BlocklistFull")
 
+/-- Trait implementation: [toyvault::error::{impl core::fmt::Display for toyvault::error::VaultError}]
+    Source: 'src/error.rs', lines 3:0-3:13 -/
+@[reducible]
+def error.VaultError.Insts.CoreFmtDisplay : core.fmt.Display error.VaultError
+  := {
+  fmt := error.VaultError.Insts.CoreFmtDisplay.fmt
+}
+
+/-- [toyvault::error::{impl core::convert::From<toyvault::error::VaultError> for u32}::from]:
+    Source: 'src/error.rs', lines 3:0-3:13
+    Visibility: public -/
+def U32.Insts.CoreConvertFromVaultError.from
+  (e : error.VaultError) : Result Std.U32 := do
+  let e1 := read_discriminant e
+  let i ← lift (UScalar.cast .U32 e1)
+  ok (Std.U32.wrapping_add i anchor_lang.error.ERROR_CODE_OFFSET)
+
+/-- Trait implementation: [toyvault::error::{impl core::convert::From<toyvault::error::VaultError> for u32}]
+    Source: 'src/error.rs', lines 3:0-3:13 -/
+@[reducible]
+def U32.Insts.CoreConvertFromVaultError : core.convert.From Std.U32
+  error.VaultError := {
+  «from» := U32.Insts.CoreConvertFromVaultError.from
+}
+
 /-- [toyvault::error::{impl core::convert::From<toyvault::error::VaultError> for anchor_lang::error::Error}::from]:
     Source: 'src/error.rs', lines 3:0-3:13
     Visibility: public -/
@@ -147,15 +159,10 @@ def anchor_lang.error.Error.Insts.CoreConvertFromVaultError : core.convert.From
   «from» := anchor_lang.error.Error.Insts.CoreConvertFromVaultError.from
 }
 
-/-- [toyvault::state::MAX_BLOCKED]
-    Source: 'src/state.rs', lines 4:0-4:33
-    Visibility: public -/
-@[global_simps, irreducible] def state.MAX_BLOCKED : Std.Usize := 8#usize
-
-/-- [toyvault::operations::lusterna::is_blocked_lusterna]: loop body 0:
-    Source: 'src/lusterna/operations.rs', lines 9:4-14:5 -/
+/-- [toyvault::operations::lusterna::{toyvault::state::Vault}::count_blocked_lusterna]: loop body 0:
+    Source: 'src/lusterna/operations.rs', lines 8:8-13:9 -/
 @[rust_loop_body]
-def operations.lusterna.is_blocked_lusterna_loop.body
+def operations.lusterna.Vault.count_blocked_lusterna_loop.body
   (a : Array solana_program.pubkey.Pubkey 8#usize)
   (address : solana_program.pubkey.Pubkey) (n : Std.Usize) (count : Std.Usize)
   (i : Std.Usize) :
@@ -163,7 +170,9 @@ def operations.lusterna.is_blocked_lusterna_loop.body
   := do
   if i < n
   then
-    if i < state.MAX_BLOCKED
+    let s ← lift (Array.to_slice a)
+    let i1 := Slice.len s
+    if i < i1
     then
       let p ← Array.index_usize a i
       let b ←
@@ -172,36 +181,35 @@ def operations.lusterna.is_blocked_lusterna_loop.body
         if b
         then ok (Std.Usize.wrapping_add count 1#usize)
         else ok count
-      let i1 ← lift (Std.Usize.wrapping_add i 1#usize)
-      ok (cont (count1, i1))
+      let i2 ← lift (Std.Usize.wrapping_add i 1#usize)
+      ok (cont (count1, i2))
     else ok (done count)
   else ok (done count)
 
-/-- [toyvault::operations::lusterna::is_blocked_lusterna]: loop 0:
-    Source: 'src/lusterna/operations.rs', lines 9:4-14:5 -/
+/-- [toyvault::operations::lusterna::{toyvault::state::Vault}::count_blocked_lusterna]: loop 0:
+    Source: 'src/lusterna/operations.rs', lines 8:8-13:9 -/
 @[rust_loop]
-def operations.lusterna.is_blocked_lusterna_loop
+def operations.lusterna.Vault.count_blocked_lusterna_loop
   (a : Array solana_program.pubkey.Pubkey 8#usize)
   (address : solana_program.pubkey.Pubkey) (n : Std.Usize) (count : Std.Usize)
   (i : Std.Usize) :
   Result Std.Usize
   := do
   loop
-    (fun (count1, i1) => operations.lusterna.is_blocked_lusterna_loop.body a
-      address n count1 i1)
+    (fun (count1, i1) =>
+      operations.lusterna.Vault.count_blocked_lusterna_loop.body a address n
+      count1 i1)
     (count, i)
 
-/-- [toyvault::operations::lusterna::is_blocked_lusterna]:
-    Source: 'src/lusterna/operations.rs', lines 5:0-16:1 -/
-def operations.lusterna.is_blocked_lusterna
-  (vault : state.Vault) (address : solana_program.pubkey.Pubkey) :
-  Result Bool
+/-- [toyvault::operations::lusterna::{toyvault::state::Vault}::count_blocked_lusterna]:
+    Source: 'src/lusterna/operations.rs', lines 4:4-15:5 -/
+def operations.lusterna.Vault.count_blocked_lusterna
+  (self : state.Vault) (address : solana_program.pubkey.Pubkey) :
+  Result Std.Usize
   := do
-  let n ← lift (UScalar.cast .Usize vault.num_blocked)
-  let count ←
-    operations.lusterna.is_blocked_lusterna_loop vault.blocked address n
-      0#usize 0#usize
-  ok (count > 0#usize)
+  let n ← lift (UScalar.cast .Usize self.num_blocked)
+  operations.lusterna.Vault.count_blocked_lusterna_loop self.blocked address n
+    0#usize 0#usize
 
 /-- [toyvault::math::mul_div_floor::{impl core::ops::function::FnOnce<(core::num::error::TryFromIntError,), toyvault::error::VaultError> for toyvault::math::mul_div_floor::{closure}}::call_once]:
     Source: 'src/math.rs', lines 12:49-12:77 -/
@@ -273,17 +281,31 @@ def operations.Vault.new
       num_blocked := 0#u64
     }
 
+/-- [toyvault::operations::{toyvault::state::Vault}::count_blocked]:
+    Source: 'src/operations.rs', lines 37:4-39:5 -/
+def operations.Vault.count_blocked
+  (self : state.Vault) (address : solana_program.pubkey.Pubkey) :
+  Result Std.Usize
+  := do
+  operations.lusterna.Vault.count_blocked_lusterna self address
+
 /-- [toyvault::operations::{toyvault::state::Vault}::is_blocked]:
-    Source: 'src/operations.rs', lines 34:4-36:5
+    Source: 'src/operations.rs', lines 23:4-25:5
     Visibility: public -/
 def operations.Vault.is_blocked
   (self : state.Vault) (address : solana_program.pubkey.Pubkey) :
   Result Bool
   := do
-  operations.lusterna.is_blocked_lusterna self address
+  let i ← operations.Vault.count_blocked self address
+  ok (i > 0#usize)
+
+/-- [toyvault::state::MAX_BLOCKED]
+    Source: 'src/state.rs', lines 4:0-4:33
+    Visibility: public -/
+@[global_simps, irreducible] def state.MAX_BLOCKED : Std.Usize := 8#usize
 
 /-- [toyvault::operations::{toyvault::state::Vault}::block]:
-    Source: 'src/operations.rs', lines 39:4-45:5
+    Source: 'src/operations.rs', lines 42:4-48:5
     Visibility: public -/
 def operations.Vault.block
   (self : state.Vault) (address : solana_program.pubkey.Pubkey) :
@@ -312,19 +334,19 @@ def operations.Vault.block
           error_origin :=
             (some
               (anchor_lang.error.ErrorOrigin.Source
-              { filename := (toStr "src/operations.rs"), line := 41#u32 })),
+              { filename := (toStr "src/operations.rs"), line := 44#u32 })),
           compared_values := none
         }
     ok (core.result.Result.Err e, self)
 
 /-- [toyvault::operations::{toyvault::state::Vault}::is_solvent]:
-    Source: 'src/operations.rs', lines 47:4-49:5
+    Source: 'src/operations.rs', lines 50:4-52:5
     Visibility: public -/
 def operations.Vault.is_solvent (self : state.Vault) : Result Bool := do
   ok (self.shares <= self.assets)
 
 /-- [toyvault::operations::{toyvault::state::Vault}::convert_assets_to_shares]:
-    Source: 'src/operations.rs', lines 53:4-59:5
+    Source: 'src/operations.rs', lines 56:4-62:5
     Visibility: public -/
 def operations.Vault.convert_assets_to_shares
   (self : state.Vault) (assets : Std.U64) :
@@ -335,7 +357,7 @@ def operations.Vault.convert_assets_to_shares
   else math.mul_div_floor assets self.shares self.assets
 
 /-- [toyvault::operations::{toyvault::state::Vault}::convert_shares_to_assets]:
-    Source: 'src/operations.rs', lines 63:4-69:5
+    Source: 'src/operations.rs', lines 66:4-72:5
     Visibility: public -/
 def operations.Vault.convert_shares_to_assets
   (self : state.Vault) (shares : Std.U64) :
@@ -346,7 +368,7 @@ def operations.Vault.convert_shares_to_assets
   else math.mul_div_floor shares self.assets self.shares
 
 /-- [toyvault::operations::{toyvault::state::Vault}::deposit]:
-    Source: 'src/operations.rs', lines 73:4-87:5
+    Source: 'src/operations.rs', lines 76:4-90:5
     Visibility: public -/
 def operations.Vault.deposit
   (self : state.Vault) (address : solana_program.pubkey.Pubkey)
@@ -372,7 +394,7 @@ def operations.Vault.deposit
           error_origin :=
             (some
               (anchor_lang.error.ErrorOrigin.Source
-              { filename := (toStr "src/operations.rs"), line := 74#u32 })),
+              { filename := (toStr "src/operations.rs"), line := 77#u32 })),
           compared_values := none
         }
     ok (core.result.Result.Err e, self)
@@ -428,7 +450,7 @@ def operations.Vault.deposit
                 error_origin :=
                   (some
                     (anchor_lang.error.ErrorOrigin.Source
-                    { filename := (toStr "src/operations.rs"), line := 77#u32 })),
+                    { filename := (toStr "src/operations.rs"), line := 80#u32 })),
                 compared_values := none
               }
           ok (core.result.Result.Err e, self)
@@ -454,13 +476,13 @@ def operations.Vault.deposit
             error_origin :=
               (some
                 (anchor_lang.error.ErrorOrigin.Source
-                { filename := (toStr "src/operations.rs"), line := 75#u32 })),
+                { filename := (toStr "src/operations.rs"), line := 78#u32 })),
             compared_values := none
           }
       ok (core.result.Result.Err e, self)
 
 /-- [toyvault::operations::{toyvault::state::Vault}::remove_assets]:
-    Source: 'src/operations.rs', lines 120:4-127:5 -/
+    Source: 'src/operations.rs', lines 123:4-130:5 -/
 def operations.Vault.remove_assets
   (self : state.Vault) (assets : Std.U64) :
   Result ((core.result.Result Unit anchor_lang.error.Error) × state.Vault)
@@ -490,7 +512,7 @@ def operations.Vault.remove_assets
             error_origin :=
               (some
                 (anchor_lang.error.ErrorOrigin.Source
-                { filename := (toStr "src/operations.rs"), line := 125#u32 })),
+                { filename := (toStr "src/operations.rs"), line := 128#u32 })),
             compared_values := none
           }
       ok (core.result.Result.Err e, { self with assets := val })
@@ -501,7 +523,7 @@ def operations.Vault.remove_assets
     ok (r1, self)
 
 /-- [toyvault::operations::{toyvault::state::Vault}::redeem]:
-    Source: 'src/operations.rs', lines 91:4-99:5
+    Source: 'src/operations.rs', lines 94:4-102:5
     Visibility: public -/
 def operations.Vault.redeem
   (self : state.Vault) (shares : Std.U64) :
@@ -540,7 +562,7 @@ def operations.Vault.redeem
     ok (r1, self)
 
 /-- [toyvault::operations::{toyvault::state::Vault}::add_rewards]:
-    Source: 'src/operations.rs', lines 103:4-110:5
+    Source: 'src/operations.rs', lines 106:4-113:5
     Visibility: public -/
 def operations.Vault.add_rewards
   (self : state.Vault) (assets : Std.U64) :
@@ -576,13 +598,13 @@ def operations.Vault.add_rewards
           error_origin :=
             (some
               (anchor_lang.error.ErrorOrigin.Source
-              { filename := (toStr "src/operations.rs"), line := 104#u32 })),
+              { filename := (toStr "src/operations.rs"), line := 107#u32 })),
           compared_values := none
         }
     ok (core.result.Result.Err e, self)
 
 /-- [toyvault::operations::{toyvault::state::Vault}::slash]:
-    Source: 'src/operations.rs', lines 114:4-116:5
+    Source: 'src/operations.rs', lines 117:4-119:5
     Visibility: public -/
 def operations.Vault.slash
   (self : state.Vault) (assets : Std.U64) :

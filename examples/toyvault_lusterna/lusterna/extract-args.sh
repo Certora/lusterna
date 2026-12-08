@@ -2,7 +2,8 @@
 # `--`) and to `aeneas`.
 EXTRA_CHARON_ARGS=(
   --include 'anchor_lang::error::ERROR_CODE_OFFSET'
-  --include 'anchor_lang::error::{core::convert::From<anchor_lang::error::Error, anchor_lang::error::AnchorError>}::from'
+  --include 'anchor_lang::error::_::from'
+  --include 'solana_program::pubkey::_::clone'
 )
-EXTRA_CARGO_ARGS=(--target-dir target/lusterna-charon)
+EXTRA_CARGO_ARGS=(--target-dir target/lusterna)
 EXTRA_AENEAS_ARGS=()

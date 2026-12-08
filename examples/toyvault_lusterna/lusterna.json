@@ -16,9 +16,9 @@
     },
     {
       "id": 3,
-      "kind": {"Rule": {"fns": ["state::Vault::redeem"]}},
-      "title": "Shares can always be redeemed",
-      "natspec": "On a solvent vault, redeem(shares) succeeds for every amount of shares up to the shares of the vault.",
+      "kind": {"Invariant": {"struct": "state::Vault"}},
+      "title": "No assets without shares",
+      "natspec": "A vault without shares has no assets.",
       "locked": true
     }
   ],
