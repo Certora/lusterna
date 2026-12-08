@@ -9,7 +9,7 @@ use std::{
 
 use lusterna::{
     config::{AENEAS_ROOT, Platform, SOLANALIB_ROOT},
-    stage::translate::{DEFAULT_OPAQUE, TranslateInput, run_setup, solana_opaque},
+    stage::translate::{DEFAULT_OPAQUE, TranslateInput, run_setup, solana_opaque, stubs},
 };
 
 /// Asserts that the command of `output` exited with 0, and shows its output
@@ -25,7 +25,13 @@ fn assert_success(output: &Output) {
 
 #[test]
 fn fixture_extracts_and_builds() {
-    let fixture = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/extract");
+    extract_and_build("extract");
+}
+
+fn extract_and_build(name: &str) {
+    let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("tests/fixtures")
+        .join(name);
     let dir = tempfile::tempdir().unwrap();
     let crate_root = dir.path().canonicalize().unwrap();
 
@@ -60,6 +66,7 @@ fn fixture_extracts_and_builds() {
 
     // Set up the crate as a run of a Solana crate does
     let toolchain = Path::new(AENEAS_ROOT).join("backends/lean/lean-toolchain");
+    let stubs = stubs::locked(&crate_root.join("Cargo.toml")).unwrap();
     let input = TranslateInput {
         workspace_root: crate_root.clone(),
         crate_root: crate_root.clone(),
@@ -67,12 +74,13 @@ fn fixture_extracts_and_builds() {
         opaque: DEFAULT_OPAQUE
             .lines()
             .map(str::to_owned)
-            .chain(solana_opaque())
+            .chain(solana_opaque(&stubs))
             .collect(),
         aeneas_root: PathBuf::from(AENEAS_ROOT),
         solanlib_root: Path::new(SOLANALIB_ROOT).canonicalize().unwrap(),
         lean_toolchain: fs::read_to_string(toolchain).unwrap().trim().to_owned(),
         platform: Platform::Solana,
+        stubs,
     };
     eprintln!("running translate setup");
     let setup = run_setup(&input).unwrap();
