@@ -42,6 +42,8 @@
 //! - `Sysvar` has no supertraits and no methods other than `get`.
 //! - `msg!` does not evaluate its arguments.
 
+// `declare_id!` expands to paths starting with `::solana_program`. This makes
+// them resolve inside this crate.
 extern crate self as solana_program;
 
 pub mod account_info;
