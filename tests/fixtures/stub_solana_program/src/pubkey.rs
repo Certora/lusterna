@@ -1,0 +1,25 @@
+use solana_program::pubkey::{Pubkey, PubkeyError};
+
+pub fn from_bytes(bytes: [u8; 32]) -> Pubkey {
+    Pubkey::new_from_array(bytes)
+}
+
+pub fn key_bytes(key: &Pubkey) -> [u8; 32] {
+    key.to_bytes()
+}
+
+pub fn is_owner(owner: &Pubkey, signer: &Pubkey) -> bool {
+    owner == signer
+}
+
+pub fn vault_address(owner: &Pubkey, program_id: &Pubkey) -> (Pubkey, u8) {
+    Pubkey::find_program_address(&[b"vault", owner.as_ref()], program_id)
+}
+
+pub fn vault_address_with_bump(
+    owner: &Pubkey,
+    bump: u8,
+    program_id: &Pubkey,
+) -> Result<Pubkey, PubkeyError> {
+    Pubkey::create_program_address(&[b"vault", owner.as_ref(), &[bump]], program_id)
+}
