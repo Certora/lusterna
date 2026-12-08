@@ -1,22 +1,22 @@
 name = "Extraction"
 defaultTargets = ["Extraction"]
-packagesDir = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/deps/aeneas/backends/lean/.lake/packages"
+packagesDir = "../../../../deps/aeneas/backends/lean/.lake/packages"
 
 [[require]]
 name = "aeneas"
-path = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/deps/aeneas/backends/lean"
+path = "../../../../deps/aeneas/backends/lean"
 
 [[require]]
 name = "solanalib"
-path = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/deps/solanalib"
+path = "../../../../deps/solanalib"
 
 [[require]]
 name = "lusternaLib"
-path = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/lusterna-lib"
+path = "../../../../lusterna-lib"
 
 [[require]]
 name = "lusternaSpec"
-path = "/Users/kel/src/lusterna/lusterna.worktrees/kel-rust-rewrite/lusterna-spec"
+path = "../../../../lusterna-spec"
 
 [[lean_lib]]
 name = "Extraction"

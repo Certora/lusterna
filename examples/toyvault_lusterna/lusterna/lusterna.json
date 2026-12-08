@@ -32,14 +32,12 @@
     {
       "id": 3,
       "kind": {
-        "Rule": {
-          "fns": [
-            "state::Vault::redeem"
-          ]
+        "Invariant": {
+          "struct": "state::Vault"
         }
       },
-      "title": "Shares can always be redeemed",
-      "natspec": "On a solvent vault, redeem(shares) succeeds for every amount of shares up to the shares of the vault.",
+      "title": "No assets without shares",
+      "natspec": "A vault without shares has no assets.",
       "locked": true
     },
     {
@@ -52,8 +50,8 @@
           ]
         }
       },
-      "title": "Returned amounts match the vault totals",
-      "natspec": "If `Vault::deposit(address, assets)` succeeds and returns `minted`, then the vault's `assets` field increased by exactly `assets`, its `shares` field increased by exactly `minted`, and its `admin`, `blocked` and `num_blocked` fields are unchanged. If `Vault::redeem(shares)` succeeds and returns `paid`, then the vault's `shares` field decreased by exactly `shares`, its `assets` field decreased by exactly `paid`, and its `admin`, `blocked` and `num_blocked` fields are unchanged. (The caller credits the returned `minted` shares to a position and debits redeemed shares from it, so any difference makes the positions disagree with the vault's totals.)",
+      "title": "Exact share and asset accounting",
+      "natspec": "If `Vault::deposit(address, assets)` succeeds and returns `minted`, then `vault.shares` increases by exactly `minted` and `vault.assets` increases by exactly `assets`. If `Vault::redeem(shares)` succeeds and returns `paid`, then `vault.shares` decreases by exactly `shares` and `vault.assets` decreases by exactly `paid`. In both cases `admin`, `blocked` and `num_blocked` are unchanged.",
       "locked": false
     },
     {
@@ -61,13 +59,12 @@
       "kind": {
         "Rule": {
           "fns": [
-            "state::Vault::block",
-            "state::Vault::deposit"
+            "state::Vault::redeem"
           ]
         }
       },
-      "title": "Blocked addresses cannot deposit",
-      "natspec": "If `Vault::block(address)` succeeds on a vault, then afterwards `Vault::deposit(a, assets)` on that vault fails, for every `assets`, when `a` is `address` or `a` is any address for which `Vault::is_blocked(a)` was true before the call to `block`. `block` also leaves the vault's `admin`, `shares` and `assets` fields unchanged.",
+      "title": "Holders can always redeem",
+      "natspec": "Let `vault` satisfy `vault.shares <= vault.assets`. For every `shares` with `0 < shares <= vault.shares`, `Vault::redeem(shares)` does not fail. This holds whether or not any address is blocked and after any `add_rewards` or `slash` that left the vault in such a state.",
       "locked": false
     }
   ],

@@ -33,7 +33,7 @@ axiom U64.Insts.CoreConvertTryFromU128TryFromIntError.try_from
     core.num.error.TryFromIntError)
 
 /-- [core::fmt::{impl core::fmt::Display for str}::fmt]:
-    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2965:4-2965:50
+    Source: '/rustc/library/core/src/fmt/mod.rs', lines 2966:4-2966:50
     Name pattern: [core::fmt::{core::fmt::Display<str>}::fmt]
     Visibility: public -/
 @[rust_fun "core::fmt::{core::fmt::Display<str>}::fmt"]
@@ -43,21 +43,12 @@ axiom Str.Insts.CoreFmtDisplay.fmt
     core.fmt.Error) × core.fmt.Formatter)
 
 /-- [alloc::string::{impl alloc::string::ToString for T}::to_string]:
-    Source: '/rustc/library/alloc/src/string.rs', lines 2965:4-2965:33
+    Source: '/rustc/library/alloc/src/string.rs', lines 3015:4-3015:33
     Name pattern: [alloc::string::{alloc::string::ToString<@T>}::to_string]
     Visibility: public -/
 @[rust_fun "alloc::string::{alloc::string::ToString<@T>}::to_string"]
 axiom alloc.string.ToString.Blanket.to_string
   {T : Type _} (corefmtDisplayInst : core.fmt.Display T) : T → Result String
-
-/-- [solana_program::pubkey::{impl core::clone::Clone for solana_program::pubkey::Pubkey}::clone]:
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 74:4-74:9
-    Name pattern: [solana_program::pubkey::{core::clone::Clone<solana_program::pubkey::Pubkey>}::clone]
-    Visibility: public -/
-@[rust_fun
-  "solana_program::pubkey::{core::clone::Clone<solana_program::pubkey::Pubkey>}::clone"]
-axiom solana_program.pubkey.Pubkey.Insts.CoreCloneClone.clone
-  : solana_program.pubkey.Pubkey → Result solana_program.pubkey.Pubkey
 
 /-- [solana_program::pubkey::{impl core::default::Default for solana_program::pubkey::Pubkey}::default]:
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 76:4-76:11

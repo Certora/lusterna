@@ -2,14 +2,14 @@
   "property_status": {
     "1": {
       "Formalized": {
-        "file": "Spec/VaultSolvent.lean",
+        "file": "Spec/VaultIsSolvent.lean",
         "theorems": [
-          "Spec.VaultSolvent.new_solvent",
-          "Spec.VaultSolvent.block_keeps_solvent",
-          "Spec.VaultSolvent.deposit_keeps_solvent",
-          "Spec.VaultSolvent.redeem_keeps_solvent",
-          "Spec.VaultSolvent.add_rewards_keeps_solvent",
-          "Spec.VaultSolvent.slash_keeps_solvent"
+          "Spec.VaultIsSolvent.new_establishes",
+          "Spec.VaultIsSolvent.block_preserves",
+          "Spec.VaultIsSolvent.deposit_preserves",
+          "Spec.VaultIsSolvent.redeem_preserves",
+          "Spec.VaultIsSolvent.add_rewards_preserves",
+          "Spec.VaultIsSolvent.slash_preserves"
         ],
         "exceptions": {}
       }
@@ -26,29 +26,33 @@
     },
     "3": {
       "Formalized": {
-        "file": "Spec/RedeemSucceeds.lean",
+        "file": "Spec/NoAssetsWithoutShares.lean",
         "theorems": [
-          "Spec.RedeemSucceeds.redeem_succeeds"
+          "Spec.NoAssetsWithoutShares.new_establishes",
+          "Spec.NoAssetsWithoutShares.block_preserves",
+          "Spec.NoAssetsWithoutShares.deposit_preserves",
+          "Spec.NoAssetsWithoutShares.redeem_preserves",
+          "Spec.NoAssetsWithoutShares.add_rewards_preserves",
+          "Spec.NoAssetsWithoutShares.slash_preserves"
         ],
         "exceptions": {}
       }
     },
     "4": {
       "Formalized": {
-        "file": "Spec/ReturnedAmounts.lean",
+        "file": "Spec/ExactAccounting.lean",
         "theorems": [
-          "Spec.ReturnedAmounts.deposit_returned_amount",
-          "Spec.ReturnedAmounts.redeem_returned_amount"
+          "Spec.ExactAccounting.deposit_exact_accounting",
+          "Spec.ExactAccounting.redeem_exact_accounting"
         ],
         "exceptions": {}
       }
     },
     "5": {
       "Formalized": {
-        "file": "Spec/BlockedCannotDeposit.lean",
+        "file": "Spec/HoldersCanRedeem.lean",
         "theorems": [
-          "Spec.BlockedCannotDeposit.block_then_deposit_fails",
-          "Spec.BlockedCannotDeposit.block_keeps_totals"
+          "Spec.HoldersCanRedeem.redeem_succeeds"
         ],
         "exceptions": {}
       }
@@ -76,20 +80,23 @@
     }
   },
   "new_theorems": [
-    "Spec.VaultSolvent.new_solvent",
-    "Spec.VaultSolvent.block_keeps_solvent",
-    "Spec.VaultSolvent.deposit_keeps_solvent",
-    "Spec.VaultSolvent.redeem_keeps_solvent",
-    "Spec.VaultSolvent.add_rewards_keeps_solvent",
-    "Spec.VaultSolvent.slash_keeps_solvent",
+    "Spec.VaultIsSolvent.new_establishes",
+    "Spec.VaultIsSolvent.block_preserves",
+    "Spec.VaultIsSolvent.deposit_preserves",
+    "Spec.VaultIsSolvent.redeem_preserves",
+    "Spec.VaultIsSolvent.add_rewards_preserves",
+    "Spec.VaultIsSolvent.slash_preserves",
     "Spec.NoDilution.deposit_no_dilution",
     "Spec.NoDilution.redeem_no_dilution",
-    "Spec.RedeemSucceeds.redeem_succeeds",
-    "Spec.ReturnedAmounts.deposit_returned_amount",
-    "Spec.ReturnedAmounts.redeem_returned_amount",
-    "Spec.BlockedCannotDeposit.block_then_deposit_fails",
-    "Spec.BlockedCannotDeposit.block_keeps_totals",
-    "toyvault.operations.Vault.is_blocked.spec"
+    "Spec.NoAssetsWithoutShares.new_establishes",
+    "Spec.NoAssetsWithoutShares.block_preserves",
+    "Spec.NoAssetsWithoutShares.deposit_preserves",
+    "Spec.NoAssetsWithoutShares.redeem_preserves",
+    "Spec.NoAssetsWithoutShares.add_rewards_preserves",
+    "Spec.NoAssetsWithoutShares.slash_preserves",
+    "Spec.ExactAccounting.deposit_exact_accounting",
+    "Spec.ExactAccounting.redeem_exact_accounting",
+    "Spec.HoldersCanRedeem.redeem_succeeds"
   ],
   "updated_theorems": [],
   "removed_theorems": []
