@@ -30,7 +30,7 @@ uuid = { version = "1.28.0", features = ["v4", "serde"] }
 no-lake = []
 # Builds the tests that check the output of `just integration-test`
 integration = []
-# Builds the test that extracts `tests/fixtures/extract`
+# Builds the tests that extract the fixtures in `tests/fixtures` except `demo`
 test-extraction = []
 
 [[test]]
@@ -41,6 +41,11 @@ required-features = ["integration"]
 [[test]]
 name = "extraction"
 path = "tests/extraction.rs"
+required-features = ["test-extraction"]
+
+[[test]]
+name = "stubbing"
+path = "tests/stubbing.rs"
 required-features = ["test-extraction"]
 
 [dev-dependencies]
