@@ -212,6 +212,8 @@ pub(super) fn run_setup(
             extraction.join("Lusterna.lean"),
             stubs::lean_module(&input.stubs, &ws_manifest)?,
         )?;
+        let krate = cargo::package_name(&crate_manifest)?.replace('-', "_");
+        stubs::write_glue(&input.stubs, &krate, &extraction)?;
     }
     translate_info!("setup: initialized lake project at {}", lean_root.display());
 

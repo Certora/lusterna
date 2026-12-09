@@ -32,6 +32,8 @@ pub enum StubsError {
     NotLocked(String),
     #[error("cannot copy a stub crate: {0}")]
     Copy(#[from] io::Error),
+    #[error("cannot write the glue of a stub: {0}")]
+    Glue(io::Error),
 }
 
 /// A crate that `lusterna-stubs` replaces in the Charon build
@@ -106,6 +108,22 @@ impl Stub {
         Ok(locked
             .into_iter()
             .find(|v| Version::parse(v).is_ok_and(|v| versions.matches(&v))))
+    }
+
+    /// The `lean/Glue.lean` of the stub, if it has one, with
+    /// `open stub_<crate>` replaced by `open <krate>`.
+    fn glue(&self, krate: &str) -> Result<Option<String>, StubsError> {
+        let path = Path::new(LUSTERNA_STUBS)
+            .join(&self.krate)
+            .join("lean/Glue.lean");
+        if !path.exists() {
+            return Ok(None);
+        }
+        let content = fs::read_to_string(path).map_err(StubsError::Glue)?;
+        Ok(Some(content.replace(
+            &format!("open stub_{}\n", self.krate.replace('-', "_")),
+            &format!("open {krate}\n"),
+        )))
     }
 }
 
@@ -210,6 +228,32 @@ pub(super) fn lean_module(stubs: &[Stub], manifest: &Path) -> Result<String, Stu
     Ok(LUSTERNA_LEAN_TEMPLATE
         .replace("{imports}", &imports)
         .replace("{instance}", &instance))
+}
+
+/// Writes the glue of each stub that has one for the crate `krate` to
+/// `extraction/Glue/<module>.lean`, where `<module>` is the last component of
+/// the stub's `lean` module, and writes `extraction/FunsExternal.lean` with
+/// the imports of `LusternaLib`, `Extraction.Lusterna` and the glue modules.
+pub(super) fn write_glue(stubs: &[Stub], krate: &str, extraction: &Path) -> Result<(), StubsError> {
+    let mut funs_external =
+        "module\npublic import LusternaLib\npublic import Extraction.Lusterna\n".to_owned();
+    let dir = extraction.join("Glue");
+    fs::create_dir_all(&dir).map_err(StubsError::Glue)?;
+    for stub in stubs {
+        // Skip for stubs with no glue
+        let Some(glue) = stub.glue(krate)? else {
+            continue;
+        };
+        let lean = stub
+            .lean
+            .as_ref()
+            .expect("every stub with a `Glue.lean` has `lean`");
+        let module = lean.rsplit('.').next().unwrap_or(lean);
+        fs::write(dir.join(format!("{module}.lean")), glue).map_err(StubsError::Glue)?;
+        funs_external.push_str(&format!("public import Extraction.Glue.{module}\n"));
+    }
+    funs_external.push_str("@[expose] public section\n");
+    fs::write(extraction.join("FunsExternal.lean"), funs_external).map_err(StubsError::Glue)
 }
 
 #[cfg(test)]
@@ -382,6 +426,27 @@ mod tests {
                     .join(lean.replace('.', "/"))
                     .with_extension("lean");
                 assert!(module.is_file(), "no module {lean} in LusternaLib");
+            }
+            let glue = Path::new(LUSTERNA_STUBS)
+                .join(&r.krate)
+                .join("lean/Glue.lean");
+            assert!(
+                r.lean.is_some() || !glue.is_file(),
+                "the stub of {} has a `Glue.lean` but no `lean`",
+                r.krate
+            );
+        }
+    }
+
+    #[test]
+    fn glue_opens_the_crate() {
+        for stub in all() {
+            if let Some(glue) = stub.glue("a").unwrap() {
+                assert!(
+                    glue.contains("\nopen a\n"),
+                    "the glue of {} does not open `a`",
+                    stub.krate
+                );
             }
         }
     }

@@ -40,7 +40,9 @@ fn build_glue(fixture: &Fixture, krate: &str) {
     fs::create_dir(&extraction).unwrap();
     for entry in fs::read_dir(fixture.lean_root.join("Extraction")).unwrap() {
         let path = entry.unwrap().path();
-        fs::copy(&path, extraction.join(path.file_name().unwrap())).unwrap();
+        if path.is_file() {
+            fs::copy(&path, extraction.join(path.file_name().unwrap())).unwrap();
+        }
     }
 
     // Use the Lean version of Aeneas, as setup does for the fixture
