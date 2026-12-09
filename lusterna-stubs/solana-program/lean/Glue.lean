@@ -140,3 +140,69 @@ def create_program_address (seeds : Slice (Slice U8))
   | error e => cases e <;> simp [create_program_address, h]
 
 end solana_program.pubkey.Pubkey
+
+namespace solana_program.program
+
+/-- The result of the CPI of `invoke`. The value is hidden, so a proof cannot
+know whether the CPI succeeds, except that calls with the same arguments
+return the same result. -/
+opaque invoke.result : solana_program.instruction.Instruction →
+    Slice solana_program.account_info.AccountInfo →
+    core.result.Result Unit solana_program.program_error.ProgramError :=
+  fun _ _ => .Ok ()
+
+/-- `solana_program::program::invoke`. -/
+def invoke (instruction : solana_program.instruction.Instruction)
+    (account_infos : Slice solana_program.account_info.AccountInfo) :
+    Result (core.result.Result Unit solana_program.program_error.ProgramError) :=
+  .ok (invoke.result instruction account_infos)
+
+/-- The result of the CPI of `invoke_signed`. The value is hidden, so a proof
+cannot know whether the CPI succeeds, except that calls with the same
+arguments return the same result. -/
+opaque invoke_signed.result : solana_program.instruction.Instruction →
+    Slice solana_program.account_info.AccountInfo → Slice (Slice (Slice U8)) →
+    core.result.Result Unit solana_program.program_error.ProgramError :=
+  fun _ _ _ => .Ok ()
+
+/-- `solana_program::program::invoke_signed`. -/
+def invoke_signed (instruction : solana_program.instruction.Instruction)
+    (account_infos : Slice solana_program.account_info.AccountInfo)
+    (signers_seeds : Slice (Slice (Slice U8))) :
+    Result (core.result.Result Unit solana_program.program_error.ProgramError) :=
+  .ok (invoke_signed.result instruction account_infos signers_seeds)
+
+@[step] theorem invoke_spec (instruction : solana_program.instruction.Instruction)
+    (account_infos : Slice solana_program.account_info.AccountInfo) :
+    invoke instruction account_infos ⦃ r => r = invoke.result instruction account_infos ⦄ := by
+  simp [invoke]
+
+@[step] theorem invoke_signed_spec (instruction : solana_program.instruction.Instruction)
+    (account_infos : Slice solana_program.account_info.AccountInfo)
+    (signers_seeds : Slice (Slice (Slice U8))) :
+    invoke_signed instruction account_infos signers_seeds
+    ⦃ r => r = invoke_signed.result instruction account_infos signers_seeds ⦄ := by
+  simp [invoke_signed]
+
+end solana_program.program
+
+namespace solana_program.clock.Clock
+
+/-- The `Clock` that `<Clock as Sysvar>::get` returns. The value is hidden, so
+a proof knows nothing about the slot or the time, except that every call
+returns the same `Clock`. -/
+opaque Insts.Solana_programSysvarSysvar.get.clock : solana_program.clock.Clock :=
+  ⟨0#u64, 0#i64, 0#u64, 0#u64, 0#i64⟩
+
+/-- `<Clock as Sysvar>::get`. -/
+def Insts.Solana_programSysvarSysvar.get :
+    Result (core.result.Result solana_program.clock.Clock
+      solana_program.program_error.ProgramError) :=
+  .ok (.Ok Insts.Solana_programSysvarSysvar.get.clock)
+
+@[step] theorem Insts.Solana_programSysvarSysvar.get_spec :
+    Insts.Solana_programSysvarSysvar.get
+    ⦃ r => r = .Ok Insts.Solana_programSysvarSysvar.get.clock ⦄ := by
+  simp [Insts.Solana_programSysvarSysvar.get]
+
+end solana_program.clock.Clock
