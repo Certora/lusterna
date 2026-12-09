@@ -25,6 +25,7 @@
 //! - `sysvar::Sysvar`, implemented for `Clock`
 //! - `instruction::{AccountMeta, Instruction}`
 //! - `program::{invoke, invoke_signed}`
+//! - `system_instruction::{create_account, assign, transfer, allocate}`
 //! - `system_program::{ID, check_id, id}`
 //! - `declare_id!`, `entrypoint!` and `msg!`
 //!
@@ -55,6 +56,7 @@ pub mod log;
 pub mod program;
 pub mod program_error;
 pub mod pubkey;
+pub mod system_instruction;
 pub mod system_program;
 pub mod sysvar;
 
