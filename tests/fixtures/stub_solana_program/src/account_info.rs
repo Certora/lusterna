@@ -1,4 +1,8 @@
-use solana_program::{account_info::AccountInfo, program_error::ProgramError, pubkey::Pubkey};
+use solana_program::{
+    account_info::{next_account_info, AccountInfo},
+    program_error::ProgramError,
+    pubkey::Pubkey,
+};
 
 pub fn lamports(account: &AccountInfo) -> u64 {
     account.lamports()
@@ -67,6 +71,13 @@ pub fn reassign(account: &AccountInfo, owner: &Pubkey) {
 
 pub fn resize(account: &AccountInfo, new_len: usize) -> Result<(), ProgramError> {
     account.realloc(new_len, true)
+}
+
+pub fn second_key(accounts: &[AccountInfo]) -> Result<Pubkey, ProgramError> {
+    let accounts = &mut accounts.iter();
+    next_account_info(accounts)?;
+    let account = next_account_info(accounts)?;
+    Ok(*account.key)
 }
 
 pub fn key_through_as_ref(account: &AccountInfo) -> Pubkey {

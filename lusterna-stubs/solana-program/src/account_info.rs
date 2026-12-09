@@ -109,6 +109,12 @@ impl<'a> AccountInfo<'a> {
     }
 }
 
+pub fn next_account_info<'a, 'b, I: Iterator<Item = &'a AccountInfo<'b>>>(
+    iter: &mut I,
+) -> Result<I::Item, ProgramError> {
+    iter.next().ok_or(ProgramError::NotEnoughAccountKeys)
+}
+
 impl<'a> AsRef<AccountInfo<'a>> for AccountInfo<'a> {
     fn as_ref(&self) -> &AccountInfo<'a> {
         self

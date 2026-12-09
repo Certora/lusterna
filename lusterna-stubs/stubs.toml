@@ -42,6 +42,7 @@ versions = "=1.17.18"
 lean = "LusternaLib.SolanaProgram"
 include = [
   "solana_program::account_info::AccountInfo",
+  "solana_program::account_info::next_account_info",
   "solana_program::account_info::Lamports",
   "solana_program::account_info::Data",
   "solana_program::account_info::{impl core::ops::deref::Deref for solana_program::account_info::Lamports}",
