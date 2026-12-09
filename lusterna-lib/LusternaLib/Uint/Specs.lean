@@ -7,7 +7,7 @@ public import LusternaLib.Uint.Specs.Convert
 /-!
 # `@[step]` theorems of the numbers of `uint`
 
-For each item of `LusternaLib.Uint.Glue` that can fail, a `spec` theorem whose hypotheses rule
+For each item of `LusternaLib.Uint.Opaque` that can fail, a `spec` theorem whose hypotheses rule
 out the failure, and an `fspec` theorem with those hypotheses in its postcondition, as in
 `LusternaSpec.FSpecScalar`. For each item that cannot fail, a `spec` theorem. The postconditions
 are about the values `LusternaLib.Uint.val` of the numbers.

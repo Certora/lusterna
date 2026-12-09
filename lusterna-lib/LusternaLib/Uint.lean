@@ -1,6 +1,6 @@
 module
 public import LusternaLib.Uint.Model
-public import LusternaLib.Uint.Glue
+public import LusternaLib.Uint.Opaque
 public import LusternaLib.Uint.Specs
 
 /-!
@@ -8,8 +8,8 @@ public import LusternaLib.Uint.Specs
 
 * `LusternaLib.Uint.Model`: the numbers as natural numbers, and their
   operations.
-* `LusternaLib.Uint.Glue`: the items that Aeneas leaves opaque, under their
+* `LusternaLib.Uint.Opaque`: the items that Aeneas leaves opaque, under their
   Aeneas names.
 * `LusternaLib.Uint.Specs`: the `@[step]` theorems of the items of
-  `LusternaLib.Uint.Glue`.
+  `LusternaLib.Uint.Opaque`.
 -/
