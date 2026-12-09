@@ -3,6 +3,7 @@ public import LusternaLib.AnchorLang.AccountLoader
 public import LusternaLib.OverflowSettings
 public import LusternaLib.Core.Cell
 public import LusternaLib.Alloc.Rc
+public import LusternaLib.Alloc.String
 public import LusternaLib.Core.CellLinter
 public import LusternaLib.Core.Option
 public import LusternaLib.Core.Result
@@ -24,7 +25,7 @@ of the item.
 * `LusternaLib.Core`: `core::cell::{RefCell, Ref, RefMut}`, and the methods and trait
   impls of `core::option::Option`, `core::result::Result` and the integer types,
   and other `core` items, that the Aeneas library does not have.
-* `LusternaLib.Alloc`: `alloc::rc::Rc`.
+* `LusternaLib.Alloc`: `alloc::rc::Rc` and the `PartialEq` impl of `alloc::string::String`.
 * `LusternaLib.Fixed`: `fixed::types::U68F60`.
 * `LusternaLib.Uint`: the numbers of `uint::construct_uint!`.
 * `LusternaLib.SolanaProgram`: `solana_program::pubkey::Pubkey`,
