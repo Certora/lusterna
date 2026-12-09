@@ -12,19 +12,14 @@
 //! CPI. `tests/stubbing.rs` checks that such a program translates and that
 //! its Lean code builds with no definition written for a `solana_program`
 //! item.
-//!
-//! The program uses only items that the stub has. So it reads the accounts
-//! by index and builds the System program instruction by hand, without
-//! `next_account_info` or `system_instruction`.
 
 use solana_program::{
-    account_info::AccountInfo,
+    account_info::{next_account_info, AccountInfo},
     entrypoint::ProgramResult,
-    instruction::{AccountMeta, Instruction},
     program::invoke,
     program_error::ProgramError,
     pubkey::Pubkey,
-    system_program,
+    system_instruction,
 };
 
 solana_program::entrypoint!(process_instruction);
@@ -72,44 +67,13 @@ pub fn process_instruction(
 ///
 /// # Errors
 ///
-/// `NotEnoughAccountKeys` if `accounts` does not have 3 accounts, or the
+/// `NotEnoughAccountKeys` if `accounts` has fewer than 2 accounts, or the
 /// error of the CPI.
 pub fn deposit(accounts: &[AccountInfo], amount: u64) -> ProgramResult {
-    if accounts.len() != 3 {
-        return Err(ProgramError::NotEnoughAccountKeys);
-    }
-    let depositor = &accounts[0];
-    let vault = &accounts[1];
-    let mut metas = Vec::new();
-    metas.push(AccountMeta {
-        pubkey: *depositor.key,
-        is_signer: true,
-        is_writable: true,
-    });
-    metas.push(AccountMeta {
-        pubkey: *vault.key,
-        is_signer: false,
-        is_writable: true,
-    });
-    let amount_bytes = amount.to_le_bytes();
-    let mut data = Vec::new();
-    data.push(2);
-    data.push(0);
-    data.push(0);
-    data.push(0);
-    data.push(amount_bytes[0]);
-    data.push(amount_bytes[1]);
-    data.push(amount_bytes[2]);
-    data.push(amount_bytes[3]);
-    data.push(amount_bytes[4]);
-    data.push(amount_bytes[5]);
-    data.push(amount_bytes[6]);
-    data.push(amount_bytes[7]);
-    let instruction = Instruction {
-        program_id: system_program::ID,
-        accounts: metas,
-        data,
-    };
+    let account_iter = &mut accounts.iter();
+    let depositor = next_account_info(account_iter)?;
+    let vault = next_account_info(account_iter)?;
+    let instruction = system_instruction::transfer(depositor.key, vault.key, amount);
     invoke(&instruction, accounts)
 }
 
@@ -123,17 +87,15 @@ pub fn deposit(accounts: &[AccountInfo], amount: u64) -> ProgramResult {
 ///
 /// # Errors
 ///
-/// - `NotEnoughAccountKeys` if `accounts` does not have 3 accounts.
+/// - `NotEnoughAccountKeys` if `accounts` has fewer than 3 accounts.
 /// - `MissingRequiredSignature` if the authority did not sign.
 /// - `IncorrectProgramId` if the program does not own the vault.
 /// - `InsufficientFunds` if the vault has fewer than `amount` lamports.
 pub fn withdraw(program_id: &Pubkey, accounts: &[AccountInfo], amount: u64) -> ProgramResult {
-    if accounts.len() != 3 {
-        return Err(ProgramError::NotEnoughAccountKeys);
-    }
-    let vault = &accounts[0];
-    let recipient = &accounts[1];
-    let authority = &accounts[2];
+    let account_iter = &mut accounts.iter();
+    let vault = next_account_info(account_iter)?;
+    let recipient = next_account_info(account_iter)?;
+    let authority = next_account_info(account_iter)?;
     if !authority.is_signer {
         return Err(ProgramError::MissingRequiredSignature);
     }
@@ -157,18 +119,16 @@ pub fn withdraw(program_id: &Pubkey, accounts: &[AccountInfo], amount: u64) -> P
 ///
 /// # Errors
 ///
-/// - `NotEnoughAccountKeys` if `accounts` does not have 3 accounts.
+/// - `NotEnoughAccountKeys` if `accounts` has fewer than 3 accounts.
 /// - `MissingRequiredSignature` if the authority did not sign.
 /// - `IncorrectProgramId` if the program does not own both vaults.
 /// - `InsufficientFunds` if the source vault has fewer than `amount`
 ///   lamports.
 pub fn transfer(program_id: &Pubkey, accounts: &[AccountInfo], amount: u64) -> ProgramResult {
-    if accounts.len() != 3 {
-        return Err(ProgramError::NotEnoughAccountKeys);
-    }
-    let from = &accounts[0];
-    let to = &accounts[1];
-    let authority = &accounts[2];
+    let account_iter = &mut accounts.iter();
+    let from = next_account_info(account_iter)?;
+    let to = next_account_info(account_iter)?;
+    let authority = next_account_info(account_iter)?;
     if !authority.is_signer {
         return Err(ProgramError::MissingRequiredSignature);
     }
