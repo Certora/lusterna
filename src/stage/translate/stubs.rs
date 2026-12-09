@@ -231,13 +231,11 @@ pub(super) fn lean_module(stubs: &[Stub], manifest: &Path) -> Result<String, Stu
 }
 
 /// Writes the glue of each stub that has one to `lean_root/Glue/<crate>.lean`,
-/// with `open stub_<crate>` replaced by `open <krate>`, and writes
-/// `lean_root/Extraction/FunsExternal.lean` with the imports of `LusternaLib`,
-/// `Extraction.Lusterna` and the glue modules.
+/// with `open stub_<crate>` replaced by `open <krate>`. Returns the names of
+/// the glue modules.
 /// If the stubs' name contains `-` in the stub's it is replaced by `_`.
-pub(super) fn write_glue(stubs: &[Stub], krate: &str, lean_root: &Path) -> Result<(), StubsError> {
-    let mut funs_external =
-        "module\npublic import LusternaLib\npublic import Extraction.Lusterna\n".to_owned();
+pub(super) fn write_glue(stubs: &[Stub], krate: &str, lean_root: &Path) -> Result<Vec<String>, StubsError> {
+    let mut modules = Vec::new();
     let dir = lean_root.join("Glue");
     for stub in stubs {
         // Skip for stubs with no glue
@@ -251,14 +249,9 @@ pub(super) fn write_glue(stubs: &[Stub], krate: &str, lean_root: &Path) -> Resul
         let module = stub.krate.replace('-', "_");
         fs::create_dir_all(&dir).map_err(StubsError::Glue)?;
         fs::write(dir.join(format!("{module}.lean")), glue).map_err(StubsError::Glue)?;
-        funs_external.push_str(&format!("public import Glue.{module}\n"));
+        modules.push(format!("Glue.{module}"));
     }
-    funs_external.push_str("@[expose] public section\n");
-    fs::write(
-        lean_root.join("Extraction/FunsExternal.lean"),
-        funs_external,
-    )
-    .map_err(StubsError::Glue)
+    Ok(modules)
 }
 
 #[cfg(test)]

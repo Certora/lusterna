@@ -213,7 +213,21 @@ pub(super) fn run_setup(
             stubs::lean_module(&input.stubs, &ws_manifest)?,
         )?;
         let krate = cargo::package_name(&crate_manifest)?.replace('-', "_");
-        stubs::write_glue(&input.stubs, &krate, &lean_root)?;
+        let glue = stubs::write_glue(&input.stubs, &krate, &lean_root)?;
+
+        // The first external modules, with the imports of the Lean models
+        let imports = "module\npublic import LusternaLib\npublic import Extraction.Lusterna\n";
+        let section = "@[expose] public section\n";
+        fs::write(
+            extraction.join("TypesExternal.lean"),
+            format!("{imports}{section}"),
+        )?;
+        let mut funs_external = imports.to_owned();
+        for module in glue {
+            funs_external.push_str(&format!("public import {module}\n"));
+        }
+        funs_external.push_str(section);
+        fs::write(extraction.join("FunsExternal.lean"), funs_external)?;
     }
     translate_info!("setup: initialized lake project at {}", lean_root.display());
 

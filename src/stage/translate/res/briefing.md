@@ -22,10 +22,12 @@ The harness checks these conditions after you stop. If one fails, you get the er
 
 1. `lusterna/extract.sh` exits with status 0.
 2. For each `<name>_Template.lean` in `lusterna/lean/Extraction/`, the file `<name>.lean` exists and contains no `sorry` or `admit`.
-3. `lake build` in `lusterna/lean` exits with status 0.
-4. `extract.sh` is unchanged.
-5. `cargo build` without the `lusterna` feature succeeds.
-6. `cargo test lusterna::` without the `lusterna` feature passes within 10 minutes. If the crate uses `feature = "lusterna"`, it must run at least one test.
+3. If `lusterna/lean/Glue/` exists, `FunsExternal.lean` has the line `public import Glue.<module>` for each `<module>.lean` in it.
+4. `lake build` in `lusterna/lean` exits with status 0.
+5. `extract.sh` is unchanged.
+6. No file that the setup commit tracks is deleted.
+7. `cargo build` without the `lusterna` feature succeeds.
+8. `cargo test lusterna::` without the `lusterna` feature passes within 10 minutes. If the crate uses `feature = "lusterna"`, it must run at least one test.
 
 ## How to work
 
@@ -44,7 +46,7 @@ Aeneas declares each item that it cannot translate as an `axiom` in `FunsExterna
 
 Before you write definitions by hand, let Charon translate the items. Add `--include <pattern>` to `EXTRA_CHARON_ARGS` in `extract-args.sh` for each `axiom` in `FunsExternal_Template.lean` that does not match an opaque pattern. The skill `lusterna:aeneas-recipes` explains how to write the pattern. Add all patterns, then run `extract.sh` once. Aeneas then writes these items into `Funs.lean`, and their axioms go away. If Charon or Aeneas fails on an item, remove its `--include` and write the definition by hand.
 
-1. Copy each `<name>_Template.lean` to `<name>.lean` in the same directory. If `<name>.lean` exists from an earlier run, keep its definitions and add the missing declarations from the template.
+1. For each `<name>_Template.lean`: if `<name>.lean` exists in the same directory, add to it the imports, opens and declarations of the template that it lacks. Otherwise, copy the template to `<name>.lean`.
 2. In `<name>.lean`, replace each `axiom` with a `def` (or a type definition) of the same name and type.
 3. Keep an `axiom` only for an item that matches an opaque pattern.
 4. Remove the comments that Aeneas wrote at the top of `<name>.lean`: the lines that say that Aeneas generated the file or that the file is a template, and the comments about the `-max-heartbeats` and `-max-recdepth` options. You write this file, so these comments are false.
