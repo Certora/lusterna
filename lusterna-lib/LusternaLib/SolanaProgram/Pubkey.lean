@@ -45,6 +45,16 @@ structure solana_program.pubkey.Pubkey where
   /-- The key. -/
   key : Solanalib.Runtime.Pubkey
 
+/-- The address that `Pubkey::create_program_address` derives from `seeds` and
+`program_id`: the address derivation of `Solanalib.Runtime` over
+`LusternaLib.SolanaProgram.crypto`. -/
+def LusternaLib.SolanaProgram.createProgramAddress (seeds : Slice (Slice U8))
+    (program_id : solana_program.pubkey.Pubkey) :
+    Except Solanalib.Runtime.PdaError solana_program.pubkey.Pubkey :=
+  (Solanalib.Runtime.createProgramAddressBytes LusternaLib.SolanaProgram.crypto
+      (seeds.val.map fun s => s.val.map fun b => UInt8.ofNat b.val) program_id.key.bytes).map
+    fun key => ⟨Solanalib.Runtime.Pubkey.ofBytes key⟩
+
 
 namespace solana_program.pubkey.Pubkey
 
