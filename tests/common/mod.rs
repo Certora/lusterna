@@ -90,7 +90,7 @@ pub fn setup_fixture(name: &str) -> Fixture {
     }
 }
 
-pub fn extract_and_build(fixture: &Fixture) {
+pub fn extract(fixture: &Fixture) {
     eprintln!("running extract.sh");
     assert!(
         Command::new(&fixture.extraction_script)
@@ -99,13 +99,15 @@ pub fn extract_and_build(fixture: &Fixture) {
             .success()
     );
 
-    // Put the files of `lean/` next to the modules that Aeneas wrote, then
-    // build them
+    // Put the files of `lean/` next to the modules that Aeneas wrote
     let extraction = fixture.lean_root.join("Extraction");
     for entry in fs::read_dir(fixture.crate_root.join("lean")).unwrap() {
         let path = entry.unwrap().path();
         fs::copy(&path, extraction.join(path.file_name().unwrap())).unwrap();
     }
+}
+
+pub fn build(fixture: &Fixture) {
     eprintln!("running lake build");
     assert!(
         Command::new("lake")

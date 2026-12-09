@@ -19,7 +19,7 @@ take `&self`, so Aeneas gives them no back function, and no write reaches the
 @[expose] public section
 
 open Aeneas Aeneas.Std WP
-open {crate}
+open stub_solana_program
 
 namespace solana_program.account_info.AccountInfo
 

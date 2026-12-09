@@ -1,4 +1,4 @@
-use std::{io, path::Path};
+use std::{fs, io, path::Path};
 
 use semver::{Version, VersionReq};
 use serde::{Deserialize, Serialize};
@@ -158,8 +158,11 @@ pub(super) fn copy(stubs: &[Stub], manifest: &Path, dir: &Path) -> Result<Vec<St
         let version = stub
             .locked_version(manifest)?
             .ok_or_else(|| StubsError::NotLocked(stub.krate.clone()))?;
+        let from = Path::new(LUSTERNA_STUBS).join(&stub.krate);
         let copy = dir.join(&stub.krate);
-        utils::copy_dir(&Path::new(LUSTERNA_STUBS).join(&stub.krate), &copy)?;
+        // Only the crate, without the Lean project `lean/`
+        utils::copy_dir(&from.join("src"), &copy.join("src"))?;
+        fs::copy(from.join("Cargo.toml"), copy.join("Cargo.toml"))?;
         cargo::set_version(&copy.join("Cargo.toml"), &version)?;
         args.push("--config".to_owned());
         args.push(format!(

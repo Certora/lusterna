@@ -3,9 +3,9 @@
 
 mod common;
 
-use common::{extract_and_build, setup_fixture};
-
 #[test]
 fn extract() {
-    extract_and_build(&setup_fixture("extract"));
+    let fixture = common::setup_fixture("extract");
+    common::extract(&fixture);
+    common::build(&fixture);
 }

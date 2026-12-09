@@ -1,0 +1,26 @@
+# The Lean project of `Glue.lean`. `just stubbing-test` writes the extraction
+# of `tests/fixtures/stub_solana_program` into `Extraction/`, together with
+# `lean-toolchain` and `lake-manifest.json`, and builds `Glue` against it.
+
+name = "glue"
+defaultTargets = ["Glue"]
+packagesDir = "../../../deps/aeneas/backends/lean/.lake/packages"
+
+[[require]]
+name = "solanalib"
+path = "../../../deps/solanalib"
+
+[[require]]
+name = "aeneas"
+path = "../../../deps/aeneas/backends/lean"
+
+[[require]]
+name = "lusternaLib"
+path = "../../../lusterna-lib"
+
+[[lean_lib]]
+name = "Extraction"
+globs = ["Extraction.Lusterna", "Extraction.TypesExternal", "Extraction.Types"]
+
+[[lean_lib]]
+name = "Glue"
