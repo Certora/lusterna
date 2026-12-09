@@ -15,7 +15,7 @@
 //!
 //! The program uses only items that the stub has. So it reads the accounts
 //! by index and builds the System program instruction by hand, without
-//! `entrypoint!`, `next_account_info` or `system_instruction`.
+//! `next_account_info` or `system_instruction`.
 
 use solana_program::{
     account_info::AccountInfo,
@@ -26,6 +26,8 @@ use solana_program::{
     pubkey::Pubkey,
     system_program,
 };
+
+solana_program::entrypoint!(process_instruction);
 
 /// Runs the instruction that `instruction_data` encodes.
 ///

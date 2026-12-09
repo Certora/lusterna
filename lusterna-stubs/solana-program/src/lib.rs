@@ -26,7 +26,7 @@
 //! - `instruction::{AccountMeta, Instruction}`
 //! - `program::{invoke, invoke_signed}`
 //! - `system_program::{ID, check_id, id}`
-//! - `declare_id!` and `msg!`
+//! - `declare_id!`, `entrypoint!` and `msg!`
 //!
 //! # Changes
 //!
@@ -41,6 +41,7 @@
 //!   and `account_info::RefMut` of this crate, not those of `std::cell`.
 //! - `Sysvar` has no supertraits and no methods other than `get`.
 //! - `msg!` does not evaluate its arguments.
+//! - `entrypoint!` expands to nothing.
 
 // `declare_id!` expands to paths starting with `::solana_program`. This makes
 // them resolve inside this crate.
