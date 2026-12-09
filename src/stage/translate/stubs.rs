@@ -230,30 +230,35 @@ pub(super) fn lean_module(stubs: &[Stub], manifest: &Path) -> Result<String, Stu
         .replace("{instance}", &instance))
 }
 
-/// Writes the glue of each stub that has one for the crate `krate` to
-/// `extraction/Glue/<module>.lean`, where `<module>` is the last component of
-/// the stub's `lean` module, and writes `extraction/FunsExternal.lean` with
-/// the imports of `LusternaLib`, `Extraction.Lusterna` and the glue modules.
-pub(super) fn write_glue(stubs: &[Stub], krate: &str, extraction: &Path) -> Result<(), StubsError> {
+/// Writes the glue of each stub that has one to `lean_root/Glue/<crate>.lean`,
+/// with `open stub_<crate>` replaced by `open <krate>`, and writes
+/// `lean_root/Extraction/FunsExternal.lean` with the imports of `LusternaLib`,
+/// `Extraction.Lusterna` and the glue modules.
+/// If the stubs' name contains `-` in the stub's it is replaced by `_`.
+pub(super) fn write_glue(stubs: &[Stub], krate: &str, lean_root: &Path) -> Result<(), StubsError> {
     let mut funs_external =
         "module\npublic import LusternaLib\npublic import Extraction.Lusterna\n".to_owned();
-    let dir = extraction.join("Glue");
-    fs::create_dir_all(&dir).map_err(StubsError::Glue)?;
+    let dir = lean_root.join("Glue");
     for stub in stubs {
         // Skip for stubs with no glue
         let Some(glue) = stub.glue(krate)? else {
             continue;
         };
-        let lean = stub
-            .lean
-            .as_ref()
-            .expect("every stub with a `Glue.lean` has `lean`");
-        let module = lean.rsplit('.').next().unwrap_or(lean);
+        assert!(
+            stub.lean.is_some(),
+            "every stub with a `Glue.lean` has `lean`"
+        );
+        let module = stub.krate.replace('-', "_");
+        fs::create_dir_all(&dir).map_err(StubsError::Glue)?;
         fs::write(dir.join(format!("{module}.lean")), glue).map_err(StubsError::Glue)?;
-        funs_external.push_str(&format!("public import Extraction.Glue.{module}\n"));
+        funs_external.push_str(&format!("public import Glue.{module}\n"));
     }
     funs_external.push_str("@[expose] public section\n");
-    fs::write(extraction.join("FunsExternal.lean"), funs_external).map_err(StubsError::Glue)
+    fs::write(
+        lean_root.join("Extraction/FunsExternal.lean"),
+        funs_external,
+    )
+    .map_err(StubsError::Glue)
 }
 
 #[cfg(test)]
