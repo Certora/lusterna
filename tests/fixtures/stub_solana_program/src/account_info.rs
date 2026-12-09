@@ -22,13 +22,17 @@ pub fn debit(account: &AccountInfo, amount: u64) -> Result<(), ProgramError> {
 }
 
 pub fn first_byte(account: &AccountInfo) -> Result<Option<u8>, ProgramError> {
-    Ok(account.try_borrow_data()?.first().copied())
+    let data = account.try_borrow_data()?;
+    if data.len() == 0 {
+        return Ok(None);
+    }
+    Ok(Some(data[0]))
 }
 
 pub fn set_first_byte(account: &AccountInfo, byte: u8) -> Result<(), ProgramError> {
     let mut data = account.try_borrow_mut_data()?;
-    if let Some(first) = data.first_mut() {
-        *first = byte;
+    if data.len() > 0 {
+        data[0] = byte;
     }
     Ok(())
 }
