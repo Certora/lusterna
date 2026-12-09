@@ -131,12 +131,20 @@ pub(super) fn opaque_patterns(stubs: &[Stub]) -> impl Iterator<Item = String> {
 }
 
 /// The Charon `--include` arguments for the items that `stubs` keep
-/// transparent.
+/// transparent, and a `--start-from` argument for each of these items that
+/// is not an impl, so that Aeneas translates it even when the entrypoints do
+/// not reach it.
 pub(super) fn include_args(stubs: &[Stub]) -> Vec<String> {
     let mut args = Vec::new();
     for pattern in stubs.iter().flat_map(|s| &s.include) {
         args.push("--include".to_owned());
         args.push(pattern.clone());
+        // `--start-from` rejects an impl pattern that is not the first
+        // element of the path
+        if !pattern.contains("{impl ") {
+            args.push("--start-from".to_owned());
+            args.push(pattern.clone());
+        }
     }
     args
 }
@@ -260,7 +268,7 @@ mod tests {
             overflow_settings: false,
         };
         let stubs = [
-            stub("a", &["a::T", "a::m::U"]),
+            stub("a", &["a::T", "a::m::{impl a::Tr for a::m::U}"]),
             stub("b", &[]),
             stub("c", &["c::V"]),
         ];
@@ -270,9 +278,13 @@ mod tests {
             [
                 "--include",
                 "a::T",
+                "--start-from",
+                "a::T",
                 "--include",
-                "a::m::U",
+                "a::m::{impl a::Tr for a::m::U}",
                 "--include",
+                "c::V",
+                "--start-from",
                 "c::V"
             ]
         );
