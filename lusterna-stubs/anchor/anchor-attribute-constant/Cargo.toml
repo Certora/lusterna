@@ -1,0 +1,8 @@
+[package]
+name = "anchor-attribute-constant"
+version = "0.29.0"
+edition = "2021"
+description = "Stub of anchor-attribute-constant, from lusterna-stubs"
+
+[lib]
+proc-macro = true

@@ -1,5 +1,18 @@
 [workspace]
-members = ["lusterna-stubs/fixed", "lusterna-stubs/fixed-macro-impl", "lusterna-stubs/solana-program", "lusterna-stubs/uint"]
+members = [
+    "lusterna-stubs/anchor/anchor-attribute-access-control",
+    "lusterna-stubs/anchor/anchor-attribute-account",
+    "lusterna-stubs/anchor/anchor-attribute-constant",
+    "lusterna-stubs/anchor/anchor-attribute-error",
+    "lusterna-stubs/anchor/anchor-attribute-event",
+    "lusterna-stubs/anchor/anchor-attribute-program",
+    "lusterna-stubs/anchor/anchor-derive-accounts",
+    "lusterna-stubs/anchor/anchor-derive-serde",
+    "lusterna-stubs/fixed",
+    "lusterna-stubs/fixed-macro-impl",
+    "lusterna-stubs/solana-program",
+    "lusterna-stubs/uint",
+]
 exclude = ["deps"]
 
 [package]
