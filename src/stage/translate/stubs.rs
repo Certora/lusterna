@@ -49,7 +49,7 @@ pub struct Stub {
     lean: Option<String>,
     /// The Charon `--include` patterns of the items of the crate that stay
     /// transparent.
-    include: Vec<String>,
+    transparent: Vec<String>,
     /// Whether the Lean models take a `LusternaLib.OverflowSettings`.
     overflow_settings: bool,
 }
@@ -76,15 +76,15 @@ pub(super) fn all() -> Vec<Stub> {
                 .expect("every `[[stub]]` has a string `versions`")
                 .to_owned(),
             lean: t.get("lean").and_then(|l| l.as_str()).map(str::to_owned),
-            include: t
-                .get("include")
+            transparent: t
+                .get("transparent")
                 .and_then(|i| i.as_array())
                 .map(|patterns| {
                     patterns
                         .iter()
                         .map(|p| {
                             p.as_str()
-                                .expect("every `include` pattern is a string")
+                                .expect("every `transparent` pattern is a string")
                                 .to_owned()
                         })
                         .collect()
@@ -154,7 +154,7 @@ pub(super) fn opaque_patterns(stubs: &[Stub]) -> impl Iterator<Item = String> {
 /// not reach it.
 pub(super) fn include_args(stubs: &[Stub]) -> Vec<String> {
     let mut args = Vec::new();
-    for pattern in stubs.iter().flat_map(|s| &s.include) {
+    for pattern in stubs.iter().flat_map(|s| &s.transparent) {
         args.push("--include".to_owned());
         args.push(pattern.clone());
         // `--start-from` rejects an impl pattern that is not the first
@@ -267,21 +267,21 @@ mod tests {
                 krate: "fixed".to_owned(),
                 versions: "=1.23.1".to_owned(),
                 lean: Some("LusternaLib.Fixed".to_owned()),
-                include: Vec::new(),
+                transparent: Vec::new(),
                 overflow_settings: true,
             },
             Stub {
                 krate: "fixed-macro-impl".to_owned(),
                 versions: "=1.2.0".to_owned(),
                 lean: None,
-                include: Vec::new(),
+                transparent: Vec::new(),
                 overflow_settings: false,
             },
             Stub {
                 krate: "uint".to_owned(),
                 versions: "=0.9.5".to_owned(),
                 lean: Some("LusternaLib.Uint".to_owned()),
-                include: Vec::new(),
+                transparent: Vec::new(),
                 overflow_settings: false,
             },
         ];
@@ -305,11 +305,11 @@ mod tests {
 
     #[test]
     fn include_args_pass_each_pattern_of_each_stub() {
-        let stub = |krate: &str, include: &[&str]| Stub {
+        let stub = |krate: &str, transparent: &[&str]| Stub {
             krate: krate.to_owned(),
             versions: "*".to_owned(),
             lean: Some("M".to_owned()),
-            include: include.iter().map(|p| (*p).to_owned()).collect(),
+            transparent: transparent.iter().map(|p| (*p).to_owned()).collect(),
             overflow_settings: false,
         };
         let stubs = [
@@ -380,7 +380,7 @@ mod tests {
             krate: "fixed".to_owned(),
             versions: ">=1.0".to_owned(),
             lean: Some("LusternaLib.Fixed".to_owned()),
-            include: Vec::new(),
+            transparent: Vec::new(),
             overflow_settings: true,
         }];
         let out = dir.path().join("stubs");

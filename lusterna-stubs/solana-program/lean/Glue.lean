@@ -4,9 +4,9 @@ public import LusternaLib
 public import Extraction.Types
 
 /-!
-# Functions over the `include` types of the `solana-program` stub
+# Functions over the `transparent` types of the `solana-program` stub
 
-Aeneas generates the types that `include` in `lusterna-stubs/stubs.toml` lists
+Aeneas generates the types that `transparent` in `lusterna-stubs/stubs.toml` lists
 into `Extraction/Types.lean`, inside the namespace of the crate, so
 `LusternaLib` cannot define the functions over them.
 

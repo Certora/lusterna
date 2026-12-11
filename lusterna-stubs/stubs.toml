@@ -11,11 +11,11 @@
 # module. A crate without `lean` has no items in the extraction, for example
 # a proc macro.
 #
-# `include`: the Charon `--include` patterns of the items of such a crate that
-# stay transparent: each struct with public fields and each enum, because a
-# program can read or build their values directly.
-# TODO: derive `include` from the source of the stub crate, it's a purely 
-# mechanical check as easy to get wrong manually here.
+# `transparent`: the Charon `--include` patterns of the items of such a crate
+# that stay transparent: each struct with public fields and each enum, because
+# a program can read or build their values directly.
+# TODO: derive `transparent` from the source of the stub crate, it's a purely
+# mechanical check and easy to get wrong manually here.
 #
 # `overflow_settings`: whether the models take a `LusternaLib.OverflowSettings`.
 # lusterna then declares its instance with the overflow settings that the
@@ -40,7 +40,7 @@ lean = "LusternaLib.Uint"
 crate = "solana-program"
 versions = "=1.17.18"
 lean = "LusternaLib.SolanaProgram"
-include = [
+transparent = [
   "solana_program::account_info::AccountInfo",
   "solana_program::account_info::next_account_info",
   "solana_program::account_info::Lamports",
