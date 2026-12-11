@@ -1,4 +1,7 @@
-use std::{fs, io, path::Path};
+use std::{
+    fs, io,
+    path::{Path, PathBuf},
+};
 
 use semver::{Version, VersionReq};
 use serde::{Deserialize, Serialize};
@@ -44,6 +47,9 @@ pub struct Stub {
     /// The versions of the crate that the stub replaces, as a Cargo version
     /// requirement.
     versions: String,
+    /// The folder of the stub crate in `lusterna-stubs`, if it is not the
+    /// crate name.
+    folder: Option<String>,
     /// The `LusternaLib` module with the Lean models of the items of the
     /// crate, if the crate has items in the extraction.
     lean: Option<String>,
@@ -75,6 +81,7 @@ pub(super) fn all() -> Vec<Stub> {
                 .and_then(|v| v.as_str())
                 .expect("every `[[stub]]` has a string `versions`")
                 .to_owned(),
+            folder: t.get("folder").and_then(|f| f.as_str()).map(str::to_owned),
             lean: t.get("lean").and_then(|l| l.as_str()).map(str::to_owned),
             transparent: t
                 .get("transparent")
@@ -110,12 +117,15 @@ impl Stub {
             .find(|v| Version::parse(v).is_ok_and(|v| versions.matches(&v))))
     }
 
+    /// The folder of the stub crate in the `lusterna-stubs` checkout.
+    fn dir(&self) -> PathBuf {
+        Path::new(LUSTERNA_STUBS).join(self.folder.as_deref().unwrap_or(&self.krate))
+    }
+
     /// The `lean/Glue.lean` of the stub, if it has one, with
     /// `open stub_<crate>` replaced by `open <krate>`.
     fn glue(&self, krate: &str) -> Result<Option<String>, StubsError> {
-        let path = Path::new(LUSTERNA_STUBS)
-            .join(&self.krate)
-            .join("lean/Glue.lean");
+        let path = self.dir().join("lean/Glue.lean");
         if !path.exists() {
             return Ok(None);
         }
@@ -176,7 +186,7 @@ pub(super) fn copy(stubs: &[Stub], manifest: &Path, dir: &Path) -> Result<Vec<St
         let version = stub
             .locked_version(manifest)?
             .ok_or_else(|| StubsError::NotLocked(stub.krate.clone()))?;
-        let from = Path::new(LUSTERNA_STUBS).join(&stub.krate);
+        let from = stub.dir();
         let copy = dir.join(&stub.krate);
         // Only the crate, without the Lean project `lean/`
         utils::copy_dir(&from.join("src"), &copy.join("src"))?;
@@ -234,7 +244,11 @@ pub(super) fn lean_module(stubs: &[Stub], manifest: &Path) -> Result<String, Stu
 /// with `open stub_<crate>` replaced by `open <krate>`. Returns the names of
 /// the glue modules.
 /// If the stubs' name contains `-` in the stub's it is replaced by `_`.
-pub(super) fn write_glue(stubs: &[Stub], krate: &str, lean_root: &Path) -> Result<Vec<String>, StubsError> {
+pub(super) fn write_glue(
+    stubs: &[Stub],
+    krate: &str,
+    lean_root: &Path,
+) -> Result<Vec<String>, StubsError> {
     let mut modules = Vec::new();
     let dir = lean_root.join("Glue");
     for stub in stubs {
@@ -266,6 +280,7 @@ mod tests {
             Stub {
                 krate: "fixed".to_owned(),
                 versions: "=1.23.1".to_owned(),
+                folder: None,
                 lean: Some("LusternaLib.Fixed".to_owned()),
                 transparent: Vec::new(),
                 overflow_settings: true,
@@ -273,6 +288,7 @@ mod tests {
             Stub {
                 krate: "fixed-macro-impl".to_owned(),
                 versions: "=1.2.0".to_owned(),
+                folder: None,
                 lean: None,
                 transparent: Vec::new(),
                 overflow_settings: false,
@@ -280,6 +296,7 @@ mod tests {
             Stub {
                 krate: "uint".to_owned(),
                 versions: "=0.9.5".to_owned(),
+                folder: None,
                 lean: Some("LusternaLib.Uint".to_owned()),
                 transparent: Vec::new(),
                 overflow_settings: false,
@@ -308,6 +325,7 @@ mod tests {
         let stub = |krate: &str, transparent: &[&str]| Stub {
             krate: krate.to_owned(),
             versions: "*".to_owned(),
+            folder: None,
             lean: Some("M".to_owned()),
             transparent: transparent.iter().map(|p| (*p).to_owned()).collect(),
             overflow_settings: false,
@@ -379,6 +397,7 @@ mod tests {
         let stubs = [Stub {
             krate: "fixed".to_owned(),
             versions: ">=1.0".to_owned(),
+            folder: None,
             lean: Some("LusternaLib.Fixed".to_owned()),
             transparent: Vec::new(),
             overflow_settings: true,
@@ -406,7 +425,7 @@ mod tests {
     #[test]
     fn every_stub_is_valid() {
         for r in all() {
-            let manifest = Path::new(LUSTERNA_STUBS).join(&r.krate).join("Cargo.toml");
+            let manifest = r.dir().join("Cargo.toml");
             let doc: toml_edit::DocumentMut = fs::read_to_string(&manifest)
                 .unwrap_or_else(|_| panic!("no stub crate for {}", r.krate))
                 .parse()
@@ -425,9 +444,7 @@ mod tests {
                     .with_extension("lean");
                 assert!(module.is_file(), "no module {lean} in LusternaLib");
             }
-            let glue = Path::new(LUSTERNA_STUBS)
-                .join(&r.krate)
-                .join("lean/Glue.lean");
+            let glue = r.dir().join("lean/Glue.lean");
             assert!(
                 r.lean.is_some() || !glue.is_file(),
                 "the stub of {} has a `Glue.lean` but no `lean`",

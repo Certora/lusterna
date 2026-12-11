@@ -1,10 +1,13 @@
 # The crates that lusterna-stubs replaces in the Charon build of a Solana
-# crate. Each one has a stub crate of the same name in a folder of the same
-# name.
+# crate. Each one has a stub crate of the same name in `folder`, by default
+# a folder of the same name.
 #
 # `versions`: the versions of the crate that the stub replaces, as a Cargo
 # version requirement. lusterna uses the stub only if the `Cargo.lock` of the
 # crate has the crate at one of these versions.
+#
+# `folder`: the folder of the stub crate in this directory, when it is not
+# the crate name.
 #
 # `lean`: the module of `LusternaLib` with the Lean models of the items of
 # the crate. lusterna makes the items of such a crate opaque and imports the
