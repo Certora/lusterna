@@ -42,6 +42,15 @@ versions = "=0.9.5"
 lean = "LusternaLib.Uint"
 
 [[stub]]
+crate = "anchor-lang"
+versions = ">=0.29.0, <0.31.0"
+folder = "anchor/anchor-lang"
+lean = "LusternaLib.AnchorLang"
+transparent = [
+  "anchor_lang::context::Context",
+]
+
+[[stub]]
 crate = "anchor-attribute-access-control"
 versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-attribute-access-control"

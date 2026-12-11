@@ -8,6 +8,7 @@ members = [
     "lusterna-stubs/anchor/anchor-attribute-program",
     "lusterna-stubs/anchor/anchor-derive-accounts",
     "lusterna-stubs/anchor/anchor-derive-serde",
+    "lusterna-stubs/anchor/anchor-lang",
     "lusterna-stubs/fixed",
     "lusterna-stubs/fixed-macro-impl",
     "lusterna-stubs/solana-program",

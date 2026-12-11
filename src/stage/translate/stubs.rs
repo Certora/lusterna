@@ -153,8 +153,10 @@ pub(super) fn include_args(stubs: &[Stub]) -> Vec<String> {
     args
 }
 
-/// Copies the stub crate of each of `stubs` into `dir`, with the version of
-/// its crate in the `Cargo.lock` of the workspace of `manifest`. Returns the
+/// Copies the stub crate of each of `stubs` into its folder under `dir`,
+/// with the version of its crate in the `Cargo.lock` of the workspace of
+/// `manifest`. The folder layout of `lusterna-stubs` is kept, so a path
+/// dependency between two stub crates holds in the copies too. Returns the
 /// `cargo` arguments that patch each crate with its copy.
 pub(super) fn copy(stubs: &[Stub], manifest: &Path, dir: &Path) -> Result<Vec<String>, StubsError> {
     let mut args = Vec::new();
@@ -163,7 +165,7 @@ pub(super) fn copy(stubs: &[Stub], manifest: &Path, dir: &Path) -> Result<Vec<St
             .locked_version(manifest)?
             .ok_or_else(|| StubsError::NotLocked(stub.krate.clone()))?;
         let from = stub.dir();
-        let copy = dir.join(&stub.krate);
+        let copy = dir.join(stub.folder.as_deref().unwrap_or(&stub.krate));
         // Only the crate, without the Lean project `lean/`
         utils::copy_dir(&from.join("src"), &copy.join("src"))?;
         fs::copy(from.join("Cargo.toml"), copy.join("Cargo.toml"))?;

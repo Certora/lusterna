@@ -4,13 +4,22 @@
 
 mod common;
 
-use std::{fs, path::Path, process::Command};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+    process::Command,
+};
 
 use common::{build, extract, setup_fixture};
 
 #[test]
 fn stub_solana_program() {
     stub_fixture("stub_solana_program");
+}
+
+#[test]
+fn stub_anchor_lang() {
+    stub_fixture("stub_anchor_lang");
 }
 
 /// Tests the fixture `name`.
@@ -24,8 +33,7 @@ fn stub_fixture(name: &str) {
 fn check_against_stubs(crate_root: &Path) {
     let mut cargo = Command::new("cargo");
     cargo.arg("check").current_dir(crate_root);
-    for entry in fs::read_dir(crate_root.join("lusterna/stubs")).unwrap() {
-        let stub = entry.unwrap().path();
+    for stub in stub_dirs(&crate_root.join("lusterna/stubs")) {
         cargo.arg("--config").arg(format!(
             "patch.crates-io.{}.path=\"{}\"",
             stub.file_name().unwrap().to_str().unwrap(),
@@ -40,4 +48,19 @@ fn check_against_stubs(crate_root: &Path) {
         String::from_utf8_lossy(&output.stdout),
         String::from_utf8_lossy(&output.stderr)
     );
+}
+
+/// The stub crate folders under `dir`: the folders with a `Cargo.toml`, at
+/// any depth. Each is named after its crate.
+fn stub_dirs(dir: &Path) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    for entry in fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        if path.join("Cargo.toml").is_file() {
+            dirs.push(path);
+        } else if path.is_dir() {
+            dirs.extend(stub_dirs(&path));
+        }
+    }
+    dirs
 }

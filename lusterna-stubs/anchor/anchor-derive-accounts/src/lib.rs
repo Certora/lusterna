@@ -18,7 +18,8 @@
 //!
 //! The real derive also generates `try_accounts` and the `ToAccountInfos`,
 //! `ToAccountMetas` and `AccountsExit` impls. The stub drops them: the
-//! constraints parse but no constraint is checked.
+//! constraints parse but no constraint is checked. The bumps struct derives
+//! `Default` and `Clone`, not `Debug`.
 
 use proc_macro::TokenStream;
 use proc_macro2::TokenTree;
@@ -71,7 +72,7 @@ pub fn derive_accounts(item: TokenStream) -> TokenStream {
     }
     let (impl_g, ty_g, wh) = input.generics.split_for_impl();
     quote! {
-        #[derive(Default, Debug, Clone)]
+        #[derive(Default, Clone)]
         pub struct #bumps { #(#fields,)* }
         impl #impl_g anchor_lang::Bumps for #name #ty_g #wh {
             type Bumps = #bumps;
