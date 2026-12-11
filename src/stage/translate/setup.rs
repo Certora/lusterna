@@ -59,9 +59,15 @@ pub(super) struct CharonBuild {
 impl CharonBuild {
     /// The Charon build of the crate at `crate_root` in the workspace of
     /// `ws_manifest`. It builds with `CHARON_LOCK`. On Solana, it also passes
-    /// `--sysroot default` to Charon, and it builds with the `lusterna-stubs`
-    /// crates in place of the crates of the same name.
-    fn new(platform: &Platform, crate_root: &Path, ws_manifest: &Path) -> Result<Self, io::Error> {
+    /// `--sysroot default` to Charon, and it builds with copies of the stub
+    /// crates of `stubs` in `lusterna/stubs` in place of the crates of the
+    /// same name.
+    fn new(
+        platform: &Platform,
+        stubs: &[stubs::Stub],
+        crate_root: &Path,
+        ws_manifest: &Path,
+    ) -> Result<Self, TranslateSetupErr> {
         let mut build = Self {
             charon_args: Vec::new(),
             cargo_args: vec![
@@ -73,7 +79,11 @@ impl CharonBuild {
         };
         if let Platform::Solana = platform {
             build.charon_args = vec!["--sysroot".to_owned(), "default".to_owned()];
-            build.cargo_args.extend(stubs::patch_args());
+            build.charon_args.extend(stubs::include_args(stubs));
+            let dir = crate_root.join("lusterna").join("stubs");
+            build
+                .cargo_args
+                .extend(stubs::copy(stubs, ws_manifest, &dir)?);
         }
         Ok(build)
     }
@@ -180,7 +190,7 @@ pub(super) fn run_setup(
         crate_manifest.display()
     );
 
-    let charon_build = CharonBuild::new(&input.platform, crate_root, &ws_manifest)?;
+    let charon_build = CharonBuild::new(&input.platform, &input.stubs, crate_root, &ws_manifest)?;
     let extraction_script =
         create_extraction_script(crate_root, &input.entrypoints, &input.opaque, &charon_build)?;
 
@@ -200,7 +210,7 @@ pub(super) fn run_setup(
         fs::create_dir_all(&extraction)?;
         fs::write(
             extraction.join("Lusterna.lean"),
-            stubs::lean_module(&stubs::all(), &ws_manifest)?,
+            stubs::lean_module(&input.stubs, &ws_manifest)?,
         )?;
     }
     translate_info!("setup: initialized lake project at {}", lean_root.display());

@@ -15,6 +15,21 @@ pub fn format_elapsed(t: Instant) -> humantime::FormattedDuration {
     humantime::format_duration(Duration::from_secs(t.elapsed().as_secs()))
 }
 
+/// Copies the directory `from` with all its content to `to`.
+pub fn copy_dir(from: &Path, to: &Path) -> Result<(), io::Error> {
+    fs::create_dir_all(to)?;
+    for entry in fs::read_dir(from)? {
+        let entry = entry?;
+        let target = to.join(entry.file_name());
+        if entry.file_type()?.is_dir() {
+            copy_dir(&entry.path(), &target)?;
+        } else {
+            fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(())
+}
+
 /// Returns `path` relative to the directory `dir`. Both must exist.
 pub fn relative_path(dir: &Path, path: &Path) -> Result<PathBuf, io::Error> {
     let dir = fs::canonicalize(dir)?;

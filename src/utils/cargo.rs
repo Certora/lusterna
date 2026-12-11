@@ -59,6 +59,12 @@ pub enum CargoError {
         #[source]
         source: io::Error,
     },
+    #[error("cannot parse `{lock}`: {source}")]
+    ParseLock {
+        lock: PathBuf,
+        #[source]
+        source: TomlError,
+    },
     #[error("`cargo metadata` failed for `{manifest}`:\n{stderr}")]
     Metadata { manifest: PathBuf, stderr: String },
     #[error("cannot parse the output of `cargo metadata` for `{manifest}`: {source}")]
@@ -132,6 +138,32 @@ pub fn lock_has_package(manifest: &Path, name: &str) -> Result<bool, CargoError>
     })?;
     let entry = format!("name = \"{name}\"");
     Ok(content.lines().any(|l| l.trim() == entry))
+}
+
+/// Returns each version of the package `name` in the `Cargo.lock` of the
+/// workspace of `manifest`.
+pub fn locked_versions(manifest: &Path, name: &str) -> Result<Vec<String>, CargoError> {
+    let lock = workspace_manifest(manifest)?.with_file_name("Cargo.lock");
+    let content = fs::read_to_string(&lock).map_err(|source| CargoError::ReadLock {
+        lock: lock.clone(),
+        source,
+    })?;
+    let doc: DocumentMut = content
+        .parse()
+        .map_err(|source| CargoError::ParseLock { lock, source })?;
+    let Some(packages) = doc.get("package").and_then(|p| p.as_array_of_tables()) else {
+        return Ok(Vec::new());
+    };
+    let mut versions = Vec::new();
+    for package in packages {
+        if package.get("name").and_then(|n| n.as_str()) != Some(name) {
+            continue;
+        }
+        if let Some(version) = package.get("version").and_then(|v| v.as_str()) {
+            versions.push(version.to_owned());
+        }
+    }
+    Ok(versions)
 }
 
 /// Builds the package of `manifest`.
@@ -260,6 +292,16 @@ pub fn add_feature(manifest: &Path, name: &str) -> Result<(), CargoError> {
     })
 }
 
+/// Sets `package.version` in `manifest` to `version`.
+pub fn set_version(manifest: &Path, version: &str) -> Result<(), CargoError> {
+    let mut doc = read_manifest(manifest)?;
+    doc["package"]["version"] = toml_edit::value(version);
+    fs::write(manifest, doc.to_string()).map_err(|source| CargoError::WriteManifest {
+        manifest: manifest.to_owned(),
+        source,
+    })
+}
+
 /// The `overflow-checks` and `debug-assertions` settings that the release
 /// profile of the workspace manifest `manifest` gives to the package
 /// `package`. `[profile.release.package.<package>]` overrides
@@ -348,6 +390,23 @@ mod tests {
         members.sort();
         let root = fs::canonicalize(dir.path()).unwrap();
         assert_eq!(members, [root.join("a"), root.join("b")]);
+    }
+
+    #[test]
+    fn locked_versions_lists_each_version_of_the_package() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest = write_crate(dir.path(), "a", "");
+        fs::write(
+            dir.path().join("Cargo.lock"),
+            "version = 4\n\n\
+             [[package]]\nname = \"b\"\nversion = \"1.0.0\"\n\n\
+             [[package]]\nname = \"c\"\nversion = \"2.0.0\"\n\n\
+             [[package]]\nname = \"b\"\nversion = \"2.1.0\"\n",
+        )
+        .unwrap();
+
+        assert_eq!(locked_versions(&manifest, "b").unwrap(), ["1.0.0", "2.1.0"]);
+        assert!(locked_versions(&manifest, "d").unwrap().is_empty());
     }
 
     #[test]
