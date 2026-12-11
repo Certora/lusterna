@@ -16,7 +16,7 @@ public import LusternaLib.Fixed.Specs.FromFixed
 /-!
 # `@[step]` theorems of `fixed::types::U68F60`
 
-For each item of `LusternaLib.Fixed.Glue` that can fail, a `spec` theorem whose hypotheses rule
+For each item of `LusternaLib.Fixed.Opaque` that can fail, a `spec` theorem whose hypotheses rule
 out the failure, and an `fspec` theorem with those hypotheses in its postcondition, as in
 `LusternaSpec.FSpecScalar`. For each item that cannot fail, a `spec` theorem. The postconditions
 are about the bits of the numbers.

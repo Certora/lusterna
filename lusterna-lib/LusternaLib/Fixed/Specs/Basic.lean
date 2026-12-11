@@ -1,6 +1,6 @@
 module
 public import LusternaLib.Fixed.Model
-public import LusternaLib.Fixed.Glue
+public import LusternaLib.Fixed.Opaque
 public import LusternaSpec.FSpecScalar
 
 /-!

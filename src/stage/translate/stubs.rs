@@ -1,4 +1,4 @@
-use std::{io, path::Path};
+use std::{fs, io, path::Path};
 
 use semver::{Version, VersionReq};
 use serde::{Deserialize, Serialize};
@@ -32,6 +32,8 @@ pub enum StubsError {
     NotLocked(String),
     #[error("cannot copy a stub crate: {0}")]
     Copy(#[from] io::Error),
+    #[error("cannot write the glue of a stub: {0}")]
+    Glue(io::Error),
 }
 
 /// A crate that `lusterna-stubs` replaces in the Charon build
@@ -107,6 +109,22 @@ impl Stub {
             .into_iter()
             .find(|v| Version::parse(v).is_ok_and(|v| versions.matches(&v))))
     }
+
+    /// The `lean/Glue.lean` of the stub, if it has one, with
+    /// `open stub_<crate>` replaced by `open <krate>`.
+    fn glue(&self, krate: &str) -> Result<Option<String>, StubsError> {
+        let path = Path::new(LUSTERNA_STUBS)
+            .join(&self.krate)
+            .join("lean/Glue.lean");
+        if !path.exists() {
+            return Ok(None);
+        }
+        let content = fs::read_to_string(path).map_err(StubsError::Glue)?;
+        Ok(Some(content.replace(
+            &format!("open stub_{}\n", self.krate.replace('-', "_")),
+            &format!("open {krate}\n"),
+        )))
+    }
 }
 
 /// The stubs in `lusterna-stubs/stubs.toml` whose `versions` contain a
@@ -131,12 +149,20 @@ pub(super) fn opaque_patterns(stubs: &[Stub]) -> impl Iterator<Item = String> {
 }
 
 /// The Charon `--include` arguments for the items that `stubs` keep
-/// transparent.
+/// transparent, and a `--start-from` argument for each of these items that
+/// is not an impl, so that Aeneas translates it even when the entrypoints do
+/// not reach it.
 pub(super) fn include_args(stubs: &[Stub]) -> Vec<String> {
     let mut args = Vec::new();
     for pattern in stubs.iter().flat_map(|s| &s.include) {
         args.push("--include".to_owned());
         args.push(pattern.clone());
+        // `--start-from` rejects an impl pattern that is not the first
+        // element of the path
+        if !pattern.contains("{impl ") {
+            args.push("--start-from".to_owned());
+            args.push(pattern.clone());
+        }
     }
     args
 }
@@ -150,8 +176,11 @@ pub(super) fn copy(stubs: &[Stub], manifest: &Path, dir: &Path) -> Result<Vec<St
         let version = stub
             .locked_version(manifest)?
             .ok_or_else(|| StubsError::NotLocked(stub.krate.clone()))?;
+        let from = Path::new(LUSTERNA_STUBS).join(&stub.krate);
         let copy = dir.join(&stub.krate);
-        utils::copy_dir(&Path::new(LUSTERNA_STUBS).join(&stub.krate), &copy)?;
+        // Only the crate, without the Lean project `lean/`
+        utils::copy_dir(&from.join("src"), &copy.join("src"))?;
+        fs::copy(from.join("Cargo.toml"), copy.join("Cargo.toml"))?;
         cargo::set_version(&copy.join("Cargo.toml"), &version)?;
         args.push("--config".to_owned());
         args.push(format!(
@@ -199,6 +228,30 @@ pub(super) fn lean_module(stubs: &[Stub], manifest: &Path) -> Result<String, Stu
     Ok(LUSTERNA_LEAN_TEMPLATE
         .replace("{imports}", &imports)
         .replace("{instance}", &instance))
+}
+
+/// Writes the glue of each stub that has one to `lean_root/Glue/<crate>.lean`,
+/// with `open stub_<crate>` replaced by `open <krate>`. Returns the names of
+/// the glue modules.
+/// If the stubs' name contains `-` in the stub's it is replaced by `_`.
+pub(super) fn write_glue(stubs: &[Stub], krate: &str, lean_root: &Path) -> Result<Vec<String>, StubsError> {
+    let mut modules = Vec::new();
+    let dir = lean_root.join("Glue");
+    for stub in stubs {
+        // Skip for stubs with no glue
+        let Some(glue) = stub.glue(krate)? else {
+            continue;
+        };
+        assert!(
+            stub.lean.is_some(),
+            "every stub with a `Glue.lean` has `lean`"
+        );
+        let module = stub.krate.replace('-', "_");
+        fs::create_dir_all(&dir).map_err(StubsError::Glue)?;
+        fs::write(dir.join(format!("{module}.lean")), glue).map_err(StubsError::Glue)?;
+        modules.push(format!("Glue.{module}"));
+    }
+    Ok(modules)
 }
 
 #[cfg(test)]
@@ -260,7 +313,7 @@ mod tests {
             overflow_settings: false,
         };
         let stubs = [
-            stub("a", &["a::T", "a::m::U"]),
+            stub("a", &["a::T", "a::m::{impl a::Tr for a::m::U}"]),
             stub("b", &[]),
             stub("c", &["c::V"]),
         ];
@@ -270,9 +323,13 @@ mod tests {
             [
                 "--include",
                 "a::T",
+                "--start-from",
+                "a::T",
                 "--include",
-                "a::m::U",
+                "a::m::{impl a::Tr for a::m::U}",
                 "--include",
+                "c::V",
+                "--start-from",
                 "c::V"
             ]
         );
@@ -367,6 +424,27 @@ mod tests {
                     .join(lean.replace('.', "/"))
                     .with_extension("lean");
                 assert!(module.is_file(), "no module {lean} in LusternaLib");
+            }
+            let glue = Path::new(LUSTERNA_STUBS)
+                .join(&r.krate)
+                .join("lean/Glue.lean");
+            assert!(
+                r.lean.is_some() || !glue.is_file(),
+                "the stub of {} has a `Glue.lean` but no `lean`",
+                r.krate
+            );
+        }
+    }
+
+    #[test]
+    fn glue_opens_the_crate() {
+        for stub in all() {
+            if let Some(glue) = stub.glue("a").unwrap() {
+                assert!(
+                    glue.contains("\nopen a\n"),
+                    "the glue of {} does not open `a`",
+                    stub.krate
+                );
             }
         }
     }

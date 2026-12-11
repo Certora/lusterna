@@ -69,6 +69,8 @@ pub enum TranslateGateFailure {
         word: String,
         line: usize,
     },
+    #[display("`FunsExternal.lean` does not import Glue.{module}")]
+    MissingGlueImport { module: String },
 }
 
 /// The modules for which Aeneas writes a `<module>_Template.lean` file with
@@ -86,6 +88,7 @@ const HOLE_WORDS: [&str; 2] = ["sorry", "admit"];
 /// - the extraction script runs without error
 /// - for every `<module>_Template.lean` of `EXTERNAL_MODULES` in `Extraction/`,
 ///   the file `<module>.lean` exists and contains no `HOLE_WORDS`
+/// - `Extraction/FunsExternal.lean` imports every module in `Glue/`
 /// - `lake build` succeeds in the lean root
 /// - the crate builds without the `lusterna` feature
 /// - `cargo test lusterna::` passes
@@ -127,6 +130,11 @@ pub(super) fn run_gate(
 
     // The declarations without a body must have definitions
     if let Some(failure) = check_externals(&lean_root.join("Extraction"))? {
+        return Ok(Some(failure));
+    }
+
+    // The definitions of the stubs' glue must not be replaced
+    if let Some(failure) = check_glue_imports(lean_root)? {
         return Ok(Some(failure));
     }
 
@@ -235,6 +243,12 @@ impl TranslateGateFailure {
                  Replace it with a complete definition that models the Rust item exactly.",
                 path.display()
             ),
+            TranslateGateFailure::MissingGlueImport { module } => format!(
+                "`lusterna/lean/Extraction/FunsExternal.lean` does not import `Glue.{module}`, \
+                 which setup wrote.\n\n\
+                 Add `public import Glue.{module}` to it, and delete your definitions of the \
+                 items that `Glue.{module}` defines.",
+            ),
         }
     }
 }
@@ -285,6 +299,31 @@ fn check_externals(dir: &Path) -> Result<Option<TranslateGateFailure>, Translate
                     line: i + 1,
                 }));
             }
+        }
+    }
+    Ok(None)
+}
+
+/// Checks that `Extraction/FunsExternal.lean` in `lean_root` has the line
+/// `public import Glue.<module>` for every `<module>.lean` in `Glue/`.
+fn check_glue_imports(
+    lean_root: &Path,
+) -> Result<Option<TranslateGateFailure>, TranslateGateError> {
+    let glue = lean_root.join("Glue");
+    if !glue.exists() {
+        return Ok(None);
+    }
+    let content = fs::read_to_string(lean_root.join("Extraction/FunsExternal.lean"))?;
+    for entry in fs::read_dir(glue)? {
+        let path = entry?.path();
+        let Some(module) = path.file_stem().and_then(|s| s.to_str()) else {
+            continue;
+        };
+        let import = format!("public import Glue.{module}");
+        if !content.lines().any(|l| l.trim() == import) {
+            return Ok(Some(TranslateGateFailure::MissingGlueImport {
+                module: module.to_owned(),
+            }));
         }
     }
     Ok(None)
@@ -390,5 +429,41 @@ mod tests {
         .unwrap();
 
         assert!(check_externals(dir.path()).unwrap().is_none());
+    }
+
+    #[test]
+    fn check_glue_imports_rejects_missing_import() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join("Glue")).unwrap();
+        fs::create_dir_all(dir.path().join("Extraction")).unwrap();
+        fs::write(dir.path().join("Glue/a.lean"), "").unwrap();
+        fs::write(dir.path().join("Glue/b.lean"), "").unwrap();
+        fs::write(
+            dir.path().join("Extraction/FunsExternal.lean"),
+            "module\npublic import Glue.a\n",
+        )
+        .unwrap();
+
+        match check_glue_imports(dir.path()) {
+            Ok(Some(TranslateGateFailure::MissingGlueImport { module })) => {
+                assert_eq!(module, "b")
+            }
+            other => panic!("expected MissingGlueImport, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn check_glue_imports_accepts_all_imports() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::create_dir_all(dir.path().join("Glue")).unwrap();
+        fs::create_dir_all(dir.path().join("Extraction")).unwrap();
+        fs::write(dir.path().join("Glue/a.lean"), "").unwrap();
+        fs::write(
+            dir.path().join("Extraction/FunsExternal.lean"),
+            "module\npublic import Glue.a\n",
+        )
+        .unwrap();
+
+        assert!(check_glue_imports(dir.path()).unwrap().is_none());
     }
 }

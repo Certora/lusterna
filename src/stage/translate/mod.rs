@@ -84,7 +84,8 @@ pub fn solana_opaque(stubs: &[stubs::Stub]) -> Vec<String> {
         .collect()
 }
 
-/// `setup::run_setup`, for the test that extracts `tests/fixtures/extract`.
+/// `setup::run_setup`, for the tests that extract the fixtures in
+/// `tests/fixtures`
 #[cfg(feature = "test-extraction")]
 pub fn run_setup(input: &TranslateInput) -> Result<TranslateSetupOutcome, TranslateSetupErr> {
     setup::run_setup(input)

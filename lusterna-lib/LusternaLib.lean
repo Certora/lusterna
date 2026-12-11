@@ -2,6 +2,8 @@ module
 public import LusternaLib.AnchorLang.AccountLoader
 public import LusternaLib.OverflowSettings
 public import LusternaLib.Core.Cell
+public import LusternaLib.Alloc.Rc
+public import LusternaLib.Alloc.String
 public import LusternaLib.Core.CellLinter
 public import LusternaLib.Core.Option
 public import LusternaLib.Core.Result
@@ -10,6 +12,9 @@ public import LusternaLib.Core.Misc
 public import LusternaLib.Fixed
 public import LusternaLib.Uint
 public import LusternaLib.SolanaProgram.Pubkey
+public import LusternaLib.SolanaProgram.AccountInfo
+public import LusternaLib.SolanaProgram.SystemInstruction
+public import LusternaLib.SolanaProgram.SystemProgram
 
 /-!
 # LusternaLib
@@ -18,11 +23,15 @@ Lean definitions for the Rust items that Aeneas leaves opaque in Solana
 programs, with the names Aeneas gives them. Folders follow the Rust crate
 of the item.
 
-* `LusternaLib.Core`: `core::cell::{Ref, RefMut}`, and the methods and trait
+* `LusternaLib.Core`: `core::cell::{RefCell, Ref, RefMut}`, and the methods and trait
   impls of `core::option::Option`, `core::result::Result` and the integer types,
   and other `core` items, that the Aeneas library does not have.
+* `LusternaLib.Alloc`: `alloc::rc::Rc` and the `PartialEq` impl of `alloc::string::String`.
 * `LusternaLib.Fixed`: `fixed::types::U68F60`.
 * `LusternaLib.Uint`: the numbers of `uint::construct_uint!`.
-* `LusternaLib.SolanaProgram`: `solana_program::pubkey::Pubkey`.
+* `LusternaLib.SolanaProgram`: `solana_program::pubkey::Pubkey`,
+  `solana_program::account_info::{Ref, RefMut}`, the id of the System
+  program, and the accounts and the data of the instructions of
+  `solana_program::system_instruction`.
 * `LusternaLib.AnchorLang`:`anchor_lang::accounts::account_loader::AccountLoader`.
 -/

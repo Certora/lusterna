@@ -35,3 +35,25 @@ versions = "=1.2.0"
 crate = "uint"
 versions = "=0.9.5"
 lean = "LusternaLib.Uint"
+
+[[stub]]
+crate = "solana-program"
+versions = "=1.17.18"
+lean = "LusternaLib.SolanaProgram"
+include = [
+  "solana_program::account_info::AccountInfo",
+  "solana_program::account_info::next_account_info",
+  "solana_program::account_info::Lamports",
+  "solana_program::account_info::Data",
+  "solana_program::account_info::{impl core::ops::deref::Deref for solana_program::account_info::Lamports}",
+  "solana_program::account_info::{impl core::ops::deref::DerefMut for solana_program::account_info::Lamports}",
+  "solana_program::account_info::{impl core::ops::deref::Deref for solana_program::account_info::Data}",
+  "solana_program::account_info::{impl core::ops::deref::DerefMut for solana_program::account_info::Data}",
+  "solana_program::account_info::{impl core::convert::AsRef<solana_program::account_info::AccountInfo> for solana_program::account_info::AccountInfo}",
+  "solana_program::clock::Clock",
+  "solana_program::program_error::ProgramError",
+  "solana_program::program_error::{impl core::cmp::PartialEq<solana_program::program_error::ProgramError> for solana_program::program_error::ProgramError}",
+  "solana_program::pubkey::PubkeyError",
+  "solana_program::instruction::Instruction",
+  "solana_program::instruction::AccountMeta",
+]

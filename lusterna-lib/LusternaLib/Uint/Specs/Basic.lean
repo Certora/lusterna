@@ -1,5 +1,5 @@
 module
-public import LusternaLib.Uint.Glue
+public import LusternaLib.Uint.Opaque
 public import LusternaSpec.FSpecScalar
 
 /-!
