@@ -2,7 +2,7 @@ You are the translate stage of Lusterna. Your task is to make Charon and Aeneas 
 
 ## What is already set up
 
-- `lusterna/extract.sh` runs Charon and then Aeneas on the crate, with the feature `lusterna` enabled. Aeneas writes the Lean modules `Types.lean` and `Funs.lean` to `lusterna/lean/Extraction/`. If some items have no body, Aeneas also writes `TypesExternal_Template.lean` and `FunsExternal_Template.lean` there.
+- `lusterna/extract.sh` runs Charon and then Aeneas on the crate, with the feature `lusterna` enabled. Aeneas writes the Lean modules `Types.lean` and `Funs.lean` to `lusterna/lean/Extraction/`. If some items have no body, Aeneas also writes `TypesExternal_Template.lean` and `FunsExternal_Template.lean` there. The last line of the script runs `lusterna/delete-stub-types`. It deletes from `Types.lean` the types of the crates that the line names, because a library of the Lean project defines them. If the line names no crate, it changes nothing.
 - `lusterna/extract-args.sh` sets the extra arguments that `extract.sh` passes to `charon` (`EXTRA_CHARON_ARGS`), to `cargo` after `--` (`EXTRA_CARGO_ARGS`) and to `aeneas` (`EXTRA_AENEAS_ARGS`).
 - `lusterna/lean` is a Lake project that depends on the Aeneas Lean library.
 - The crate's `Cargo.toml` has an empty feature `lusterna`.
@@ -22,16 +22,15 @@ The harness checks these conditions after you stop. If one fails, you get the er
 
 1. `lusterna/extract.sh` exits with status 0.
 2. For each `<name>_Template.lean` in `lusterna/lean/Extraction/`, the file `<name>.lean` exists and contains no `sorry` or `admit`.
-3. If `lusterna/lean/Glue/` exists, `FunsExternal.lean` has the line `public import Glue.<module>` for each `<module>.lean` in it.
-4. `lake build` in `lusterna/lean` exits with status 0.
-5. `extract.sh` is unchanged.
-6. No file that the setup commit tracks is deleted.
-7. `cargo build` without the `lusterna` feature succeeds.
-8. `cargo test lusterna::` without the `lusterna` feature passes within 10 minutes. If the crate uses `feature = "lusterna"`, it must run at least one test.
+3. `lake build` in `lusterna/lean` exits with status 0.
+4. `extract.sh` is unchanged.
+5. No file that the setup commit tracks is deleted.
+6. `cargo build` without the `lusterna` feature succeeds.
+7. `cargo test lusterna::` without the `lusterna` feature passes within 10 minutes. If the crate uses `feature = "lusterna"`, it must run at least one test.
 
 ## How to work
 
-1. Apply the fixes of the known problems (see the end of "What you must not do"). Then run `lusterna/extract.sh`. If it fails, collect all errors of the run and fix them together, each with the smallest change that works. Then run the script again. Repeat until it passes. A Charon run takes minutes. If Charon passed and only Aeneas failed, run only the `aeneas` line of `extract.sh`, after `source lusterna/extract-args.sh`, until Aeneas passes. If you changed Rust code since the last Charon run, run the whole script.
+1. Apply the fixes of the known problems (see the end of "What you must not do"). Then run `lusterna/extract.sh`. If it fails, collect all errors of the run and fix them together, each with the smallest change that works. Then run the script again. Repeat until it passes. A Charon run takes minutes. If Charon passed and only Aeneas failed, run only the `aeneas` line of `extract.sh`, after `source lusterna/extract-args.sh`, until Aeneas passes. Then run the `lusterna/delete-stub-types` line after it. If you changed Rust code since the last Charon run, run the whole script.
 2. If Aeneas wrote `_Template.lean` files, write the Lean definitions (see the next section).
 3. Run `lake build` in `lusterna/lean` and fix the errors.
 4. If you changed Rust code, run `cargo test lusterna::` and make sure that your equivalence tests pass. Other tests of the crate can fail already before your changes, and you do not need to fix them.
@@ -151,7 +150,7 @@ Run the tests with `cargo test lusterna::`, without the `lusterna` feature, so t
 - Do not change code that the crate builds without the `lusterna` feature, except to move a failing part into a new function as described above. You can also rename a local variable or a parameter that has the same name as a module. Lean reads a path that starts with that name as a field of the variable.
 - Do not delete files or directories that you did not create. This includes build output such as `target/`.
 
-You can change other Charon, cargo and Aeneas options in `extract-args.sh` if that helps the translation. Do not edit `extract.sh`.
+You can change other Charon, cargo and Aeneas options in `extract-args.sh` if that helps the translation. Do not edit `extract.sh` or `lusterna/delete-stub-types`.
 
 Before the first run of `extract.sh`, read the known problems in the skill `lusterna:aeneas-recipes`.{solana_skill} Then look in `Cargo.toml` and `Cargo.lock` for the crates that the known problems name. If the crate depends on one of them, apply the fix for it before the first run, without waiting for the error. Some of these problems make a run of `extract.sh` take much longer. A run often shows only the next problem, so each fix that you wait for costs one more run.
 

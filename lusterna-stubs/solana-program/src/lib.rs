@@ -3,10 +3,9 @@
 //!
 //! Charon builds the target crate with this crate in place of
 //! `solana-program`. The types are written out. The functions have no body,
-//! and the Lean model gives them their meaning. The exceptions are
+//! and the Lean model gives them their meaning. The exception is
 //! `Pubkey::new_from_array`, which rustc runs in the constant that
-//! `declare_id!` defines, and the impls of `Deref`, `DerefMut` and `AsRef`
-//! that return a field or `self`.
+//! `declare_id!` defines.
 //!
 //! # Items
 //!

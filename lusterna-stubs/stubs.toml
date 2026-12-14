@@ -11,12 +11,14 @@
 #
 # `lean`: the module of `LusternaLib` with the Lean models of the items of
 # the crate. lusterna makes the items of such a crate opaque and imports the
-# module. A crate without `lean` has no items in the extraction, for example
-# a proc macro.
+# module. The module also defines the types and traits of the crate that
+# Aeneas generates, and lusterna deletes the generated ones from `Types.lean`.
+# A crate without `lean` has no items in the extraction, for example a proc
+# macro.
 #
 # `transparent`: the Charon `--include` patterns of the items of such a crate
-# that stay transparent: each struct with public fields and each enum, because
-# a program can read or build their values directly.
+# that stay transparent: each struct with public fields, each enum and each
+# type alias, because a program can read or build their values directly.
 # TODO: derive `transparent` from the source of the stub crate, it's a purely
 # mechanical check and easy to get wrong manually here.
 #
@@ -45,17 +47,10 @@ versions = "=1.17.18"
 lean = "LusternaLib.SolanaProgram"
 transparent = [
   "solana_program::account_info::AccountInfo",
-  "solana_program::account_info::next_account_info",
   "solana_program::account_info::Lamports",
   "solana_program::account_info::Data",
-  "solana_program::account_info::{impl core::ops::deref::Deref for solana_program::account_info::Lamports}",
-  "solana_program::account_info::{impl core::ops::deref::DerefMut for solana_program::account_info::Lamports}",
-  "solana_program::account_info::{impl core::ops::deref::Deref for solana_program::account_info::Data}",
-  "solana_program::account_info::{impl core::ops::deref::DerefMut for solana_program::account_info::Data}",
-  "solana_program::account_info::{impl core::convert::AsRef<solana_program::account_info::AccountInfo> for solana_program::account_info::AccountInfo}",
   "solana_program::clock::Clock",
   "solana_program::program_error::ProgramError",
-  "solana_program::program_error::{impl core::cmp::PartialEq<solana_program::program_error::ProgramError> for solana_program::program_error::ProgramError}",
   "solana_program::pubkey::PubkeyError",
   "solana_program::instruction::Instruction",
   "solana_program::instruction::AccountMeta",

@@ -1,5 +1,6 @@
 module
 public import LusternaLib.Fixed.Model
+public import LusternaLib.Fixed.Traits
 public import LusternaLib.Fixed.Opaque
 public import LusternaLib.Fixed.FixedPoint
 public import LusternaLib.Fixed.ToFixedPoint
@@ -10,6 +11,7 @@ public import LusternaLib.Fixed.Specs
 
 * `LusternaLib.Fixed.Model`: the type and its operations, for the
   overflow settings of the package `fixed`.
+* `LusternaLib.Fixed.Traits`: `fixed::traits::{ToFixed, FromFixed}`.
 * `LusternaLib.Fixed.Opaque`: the items that Aeneas leaves opaque, under
   their Aeneas names.
 * `LusternaLib.Fixed.FixedPoint`: binary fixed-point numbers over `Int`.

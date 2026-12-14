@@ -19,10 +19,18 @@ use crate::{
 
 /// The extraction script `lusterna/extract.sh`, with `{entrypoints}`,
 /// `{opaque}`, `{charon_args}` and `{cargo_args}` standing for the
-/// bash-quoted patterns and the extra `charon` and `cargo` arguments, and
+/// bash-quoted patterns and the extra `charon` and `cargo` arguments,
 /// `{charon_lock}` standing for the line that creates the `Cargo.lock` of the
-/// Charon build.
+/// Charon build, and `{lean_crates}` standing for the bash-quoted crates
+/// that `lusterna/delete-stub-types` gets.
 const EXTRACT_SH_TEMPLATE: &str = include_str!("res/extract.sh.template");
+
+/// `lusterna/delete-stub-types`, which `extract.sh` runs after Aeneas. It
+/// takes a Lean file and crate names, and deletes from the file each
+/// definition that Aeneas marks with `rust_type` or `rust_trait` as an item
+/// of one of the crates. It fails if such a definition is in a `mutual`
+/// group.
+const DELETE_STUB_TYPES_SH: &str = include_str!("res/delete-stub-types.sh");
 
 /// `lusterna/rustc`, the `RUSTC` of the Charon build. It runs the `rustc` in
 /// `PATH` and removes `-nightly` from the version that it prints, so that the
@@ -44,13 +52,22 @@ const EXTRACT_ARGS_SH: &str = include_str!("res/extract-args.sh");
 const CHARON_LOCK: &str = "lusterna/charon/Cargo.lock";
 
 /// The extra arguments and the `Cargo.lock` of the Charon build in
-/// `extract.sh`.
+/// `extract.sh`, and the crates whose types `extract.sh` deletes.
 #[derive(Default)]
 pub(super) struct CharonBuild {
     /// Extra `charon` arguments.
     charon_args: Vec<String>,
     /// Extra `cargo` arguments.
     cargo_args: Vec<String>,
+    /// The stub crates that `LusternaLib` models, i.e., the stub crates for
+    /// which Lusterna ships pre-existing Lean models.
+    /// Aeneas also writes the types and traits of these crates into
+    /// `Types.lean`, inside the namespace of the target crate, where they
+    /// hide the `LusternaLib` definitions of the same name.
+    /// `extract.sh` delete the auto-generated items (with the
+    /// `lusterna/delete-stub-types` script), so Lusterna's Lean models are
+    /// used instead.
+    lean_crates: Vec<String>,
     /// The `Cargo.lock`, relative to the crate root, that `extract.sh` copies
     /// to `CHARON_LOCK` before the build.
     lock: PathBuf,
@@ -61,7 +78,7 @@ impl CharonBuild {
     /// `ws_manifest`. It builds with `CHARON_LOCK`. On Solana, it also passes
     /// `--sysroot default` to Charon, and it builds with copies of the stub
     /// crates of `stubs` in `lusterna/stubs` in place of the crates of the
-    /// same name.
+    /// same name, and sets `lean_crates`.
     fn new(
         platform: &Platform,
         stubs: &[stubs::Stub],
@@ -75,11 +92,13 @@ impl CharonBuild {
                 "--config".to_owned(),
                 format!("resolver.lockfile-path=\"{CHARON_LOCK}\""),
             ],
+            lean_crates: Vec::new(),
             lock: relative_path(crate_root, &ws_manifest.with_file_name("Cargo.lock"))?,
         };
         if let Platform::Solana = platform {
             build.charon_args = vec!["--sysroot".to_owned(), "default".to_owned()];
             build.charon_args.extend(stubs::include_args(stubs));
+            build.lean_crates = stubs::lean_crates(stubs).collect();
             let dir = crate_root.join("lusterna").join("stubs");
             build
                 .cargo_args
@@ -212,22 +231,12 @@ pub(super) fn run_setup(
             extraction.join("Lusterna.lean"),
             stubs::lean_module(&input.stubs, &ws_manifest)?,
         )?;
-        let krate = cargo::package_name(&crate_manifest)?.replace('-', "_");
-        let glue = stubs::write_glue(&input.stubs, &krate, &lean_root)?;
 
         // The first external modules, with the imports of the Lean models
-        let imports = "module\npublic import LusternaLib\npublic import Extraction.Lusterna\n";
-        let section = "@[expose] public section\n";
-        fs::write(
-            extraction.join("TypesExternal.lean"),
-            format!("{imports}{section}"),
-        )?;
-        let mut funs_external = imports.to_owned();
-        for module in glue {
-            funs_external.push_str(&format!("public import {module}\n"));
-        }
-        funs_external.push_str(section);
-        fs::write(extraction.join("FunsExternal.lean"), funs_external)?;
+        let external = "module\npublic import LusternaLib\npublic import Extraction.Lusterna\n\
+                        @[expose] public section\n";
+        fs::write(extraction.join("TypesExternal.lean"), external)?;
+        fs::write(extraction.join("FunsExternal.lean"), external)?;
     }
     translate_info!("setup: initialized lake project at {}", lean_root.display());
 
@@ -276,6 +285,7 @@ pub fn make_extraction_script(
         .replace("{charon_args}", &quote(&build.charon_args))
         .replace("{cargo_args}", &quote(&build.cargo_args))
         .replace("{charon_lock}", &charon_lock)
+        .replace("{lean_crates}", &quote(&build.lean_crates))
 }
 
 /// Returns the content of the Lean project's `lakefile.toml`, which requires
@@ -321,8 +331,9 @@ fn init_lake_project(
     Ok(lean_root)
 }
 
-/// Creates the initial extraction script and `lusterna/rustc`, and
-/// `lusterna/extract-args.sh` if it does not exist.
+/// Creates the initial extraction script, `lusterna/rustc` and
+/// `lusterna/delete-stub-types`, and `lusterna/extract-args.sh` if it does
+/// not exist.
 /// Returns the path to the script.
 /// Returns an error if creation failed
 fn create_extraction_script(
@@ -339,6 +350,9 @@ fn create_extraction_script(
     let rustc = crate_root.join("lusterna").join("rustc");
     fs::write(&rustc, RUSTC_SH)?;
     fs::set_permissions(&rustc, fs::Permissions::from_mode(0o755))?;
+    let delete_stub_types = crate_root.join("lusterna").join("delete-stub-types");
+    fs::write(&delete_stub_types, DELETE_STUB_TYPES_SH)?;
+    fs::set_permissions(&delete_stub_types, fs::Permissions::from_mode(0o755))?;
     let extract_args = crate_root.join("lusterna").join("extract-args.sh");
     if !extract_args.exists() {
         fs::write(&extract_args, EXTRACT_ARGS_SH)?;
@@ -459,5 +473,123 @@ mod tests {
         assert!(script.contains(
             "mkdir -p 'lusterna/charon' && cp '../../Cargo.lock' 'lusterna/charon/Cargo.lock'"
         ));
+    }
+
+    #[test]
+    fn extract_sh_passes_the_crates_to_delete_stub_types() {
+        let build = CharonBuild {
+            lean_crates: vec!["a".to_owned(), "b_c".to_owned()],
+            ..CharonBuild::default()
+        };
+        let script = make_extraction_script(&[], &[], &build);
+
+        assert!(script.ends_with(
+            "\nlusterna/delete-stub-types lusterna/lean/Extraction/Types.lean 'a' 'b_c'"
+        ));
+    }
+
+    /// A `Types.lean` with a struct and a trait of the crate `a`, a struct of
+    /// the crate `ab` and an enum of the translated crate.
+    const TYPES_LEAN: &str = "\
+module
+public import Aeneas
+
+namespace t
+
+/-- [a::S] -/
+@[rust_type \"a::S\"]
+structure a.S where
+  x : Std.U64
+
+/-- [ab::S] -/
+@[rust_type \"ab::S\" (mutRegions := #[1])]
+structure ab.S where
+  x : Std.U64
+
+/-- [a::Tr] -/
+@[rust_trait \"a::Tr\"]
+structure a.Tr (Self : Type _) where
+  f : Self → Result Unit
+
+/-- [t::E] -/
+@[discriminant isize]
+inductive E where
+| A : E
+
+end t
+";
+
+    /// Runs `DELETE_STUB_TYPES_SH` on a file with `content` and `crates`.
+    /// Returns whether it succeeded and the content of the file after the
+    /// run.
+    fn delete_stub_types(content: &str, crates: &[&str]) -> (bool, String) {
+        let dir = tempfile::tempdir().unwrap();
+        let file = dir.path().join("Types.lean");
+        fs::write(&file, content).unwrap();
+        let status = Command::new("bash")
+            .args(["-c", DELETE_STUB_TYPES_SH, "delete-stub-types"])
+            .arg(&file)
+            .args(crates)
+            .status()
+            .unwrap();
+        (status.success(), fs::read_to_string(&file).unwrap())
+    }
+
+    #[test]
+    fn delete_stub_types_deletes_the_types_and_traits_of_the_crates() {
+        let (ok, content) = delete_stub_types(TYPES_LEAN, &["a"]);
+
+        assert!(ok);
+        assert_eq!(
+            content,
+            "\
+module
+public import Aeneas
+
+namespace t
+
+/-- [ab::S] -/
+@[rust_type \"ab::S\" (mutRegions := #[1])]
+structure ab.S where
+  x : Std.U64
+
+/-- [t::E] -/
+@[discriminant isize]
+inductive E where
+| A : E
+
+end t
+"
+        );
+    }
+
+    #[test]
+    fn delete_stub_types_keeps_the_file_without_crates() {
+        let (ok, content) = delete_stub_types(TYPES_LEAN, &[]);
+
+        assert!(ok);
+        assert_eq!(content, TYPES_LEAN);
+    }
+
+    #[test]
+    fn delete_stub_types_fails_on_a_mutual_group() {
+        let types = "\
+mutual
+
+/-- [a::S] -/
+@[rust_type \"a::S\"]
+inductive a.S where
+| mk : E → a.S
+
+/-- [t::E] -/
+inductive E where
+| mk : a.S → E
+
+end
+";
+        let (ok, content) = delete_stub_types(types, &["a"]);
+
+        assert!(!ok);
+        assert_eq!(content, types);
     }
 }

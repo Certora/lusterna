@@ -1,5 +1,6 @@
 module
 public import LusternaLib.Fixed.Model
+public import LusternaLib.Fixed.Traits
 
 /-!
 # The opaque items of `fixed::types::U68F60`
@@ -13,12 +14,6 @@ on the overflow settings take them from the instance of
 This module does not define these items. The crate's `FunsExternal.lean`
 defines them or keeps them as axioms:
 
-* `from_num`, `checked_from_num`, `to_num`, `checked_to_num` and
-  `saturating_to_num`. Their types name `fixed.traits.ToFixed` and
-  `fixed.traits.FromFixed`, which Aeneas writes into the crate's own
-  `Types.lean`. Each one calls the `to_fixed`, `checked_to_fixed`,
-  `from_fixed`, `checked_from_fixed` or `saturating_from_fixed` of the trait
-  instance that it gets.
 * `Display` and `Debug`.
 * `from_str` and `Sum`.
 -/
@@ -236,6 +231,21 @@ def fixed.types.U68F60.Insts.CoreConvertFromU32.from (n : Std.U32) : Result fixe
 
 def fixed.types.U68F60.Insts.CoreConvertFromU64.from (n : Std.U64) : Result fixed.types.U68F60 :=
   ok (LusternaLib.Fixed.wrap (n.val * LusternaLib.Fixed.scale))
+
+def fixed.types.U68F60.from_num {Src : Type _} (inst : fixed.traits.ToFixed Src) (src : Src) : Result fixed.types.U68F60 :=
+  inst.to_fixed src
+
+def fixed.types.U68F60.checked_from_num {Src : Type _} (inst : fixed.traits.ToFixed Src) (src : Src) : Result (Option fixed.types.U68F60) :=
+  inst.checked_to_fixed src
+
+def fixed.types.U68F60.to_num {Dst : Type _} (inst : fixed.traits.FromFixed Dst) (a : fixed.types.U68F60) : Result Dst :=
+  inst.from_fixed a
+
+def fixed.types.U68F60.checked_to_num {Dst : Type _} (inst : fixed.traits.FromFixed Dst) (a : fixed.types.U68F60) : Result (Option Dst) :=
+  inst.checked_from_fixed a
+
+def fixed.types.U68F60.saturating_to_num {Dst : Type _} (inst : fixed.traits.FromFixed Dst) (a : fixed.types.U68F60) : Result Dst :=
+  inst.saturating_from_fixed a
 
 def fixed.types.U68F60.Insts.FixedTraitsToFixed.to_fixed (a : fixed.types.U68F60) : Result fixed.types.U68F60 :=
   ok a
