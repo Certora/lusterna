@@ -59,8 +59,14 @@ pub(super) struct CharonBuild {
     charon_args: Vec<String>,
     /// Extra `cargo` arguments.
     cargo_args: Vec<String>,
-    /// The crates whose types `extract.sh` deletes from `Types.lean` with
-    /// `lusterna/delete-stub-types`.
+    /// The stub crates that `LusternaLib` models, i.e., the stub crates for
+    /// which Lusterna ships pre-existing Lean models.
+    /// Aeneas also writes the types and traits of these crates into
+    /// `Types.lean`, inside the namespace of the target crate, where they
+    /// hide the `LusternaLib` definitions of the same name.
+    /// `extract.sh` delete the auto-generated items (with the
+    /// `lusterna/delete-stub-types` script), so Lusterna's Lean models are
+    /// used instead.
     lean_crates: Vec<String>,
     /// The `Cargo.lock`, relative to the crate root, that `extract.sh` copies
     /// to `CHARON_LOCK` before the build.
@@ -72,7 +78,7 @@ impl CharonBuild {
     /// `ws_manifest`. It builds with `CHARON_LOCK`. On Solana, it also passes
     /// `--sysroot default` to Charon, and it builds with copies of the stub
     /// crates of `stubs` in `lusterna/stubs` in place of the crates of the
-    /// same name.
+    /// same name, and sets `lean_crates`.
     fn new(
         platform: &Platform,
         stubs: &[stubs::Stub],
@@ -92,6 +98,7 @@ impl CharonBuild {
         if let Platform::Solana = platform {
             build.charon_args = vec!["--sysroot".to_owned(), "default".to_owned()];
             build.charon_args.extend(stubs::include_args(stubs));
+            build.lean_crates = stubs::lean_crates(stubs).collect();
             let dir = crate_root.join("lusterna").join("stubs");
             build
                 .cargo_args

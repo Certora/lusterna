@@ -6,9 +6,8 @@ public import Extraction.Types
 /-!
 # Functions over the `transparent` types of the `solana-program` stub
 
-Aeneas generates the types that `transparent` in `lusterna-stubs/stubs.toml` lists
-into `Extraction/Types.lean`, inside the namespace of the crate, so
-`LusternaLib` cannot define the functions over them.
+`LusternaLib.SolanaProgram` defines the types that `transparent` in
+`lusterna-stubs/stubs.toml` lists.
 
 `AccountInfo` holds its lamports and data in an `Rc<RefCell<_>>`. The model
 does not track borrows, so the `try_borrow_*` methods never fail. The methods

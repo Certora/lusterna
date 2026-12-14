@@ -4,10 +4,11 @@ public import Solanalib.Runtime.Basic
 public import Solanalib.Runtime.Prims
 
 /-!
-# `solana_program::pubkey::Pubkey`
+# `solana_program::pubkey::{Pubkey, PubkeyError}`
 
 `solana_program::pubkey::Pubkey` with the name Aeneas gives it, as a
-`Solanalib.Runtime.Pubkey`. `find_program_address` is the address search of
+`Solanalib.Runtime.Pubkey`. `PubkeyError` has the name and the constructors
+Aeneas gives it. `find_program_address` is the address search of
 `Solanalib.Runtime` over `LusternaLib.SolanaProgram.crypto`.
 -/
 
@@ -44,6 +45,13 @@ theorem LusternaLib.SolanaProgram.findProgramAddressBytes_go_bump_le
 structure solana_program.pubkey.Pubkey where
   /-- The key. -/
   key : Solanalib.Runtime.Pubkey
+
+/-- `solana_program::pubkey::PubkeyError`. -/
+@[discriminant isize]
+inductive solana_program.pubkey.PubkeyError where
+| MaxSeedLengthExceeded : solana_program.pubkey.PubkeyError
+| InvalidSeeds : solana_program.pubkey.PubkeyError
+| IllegalOwner : solana_program.pubkey.PubkeyError
 
 /-- The address that `Pubkey::create_program_address` derives from `seeds` and
 `program_id`: the address derivation of `Solanalib.Runtime` over

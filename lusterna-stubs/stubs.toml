@@ -11,12 +11,15 @@
 #
 # `lean`: the module of `LusternaLib` with the Lean models of the items of
 # the crate. lusterna makes the items of such a crate opaque and imports the
-# module. A crate without `lean` has no items in the extraction, for example
-# a proc macro.
+# module. The module also defines the types and traits of the crate that
+# Aeneas generates, and lusterna deletes the generated ones from `Types.lean`.
+# A crate without `lean` has no items in the extraction, for example a proc
+# macro.
 #
 # `transparent`: the Charon `--include` patterns of the items of such a crate
-# that stay transparent: each struct with public fields and each enum, because
-# a program can read or build their values directly.
+# that stay transparent: each struct with public fields, each enum and each
+# type alias, because a program can read or build their values directly, and
+# each function and impl that has a body in the stub crate.
 # TODO: derive `transparent` from the source of the stub crate, it's a purely
 # mechanical check and easy to get wrong manually here.
 #
