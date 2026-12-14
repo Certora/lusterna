@@ -2,18 +2,33 @@ module
 public import LusternaLib.Alloc.Rc
 public import LusternaLib.Core.Cell
 public import LusternaLib.SolanaProgram.Pubkey
+public import LusternaLib.SolanaProgram.ProgramError
 
 /-!
 # `solana_program::account_info::{AccountInfo, Lamports, Data, Ref, RefMut}`
 
 `AccountInfo`, `Lamports` and `Data` of the `solana-program` stub of
-`lusterna-stubs`, with the names and the fields Aeneas gives them.
+`lusterna-stubs`, with the names and the fields Aeneas gives them, and the
+methods of `AccountInfo`. `AccountInfo` holds its lamports and data in an
+`Rc<RefCell<_>>`. The model does not track borrows, so the `try_borrow_*`
+methods never fail.
 
 `Ref` and `RefMut` are the guards that the `try_borrow_*` methods of
-`AccountInfo` return in the stub, with the names Aeneas gives them. A guard holds the borrowed value, and a write through `deref_mut` changes the
-value in the guard. `try_borrow_mut_lamports` and `try_borrow_mut_data` take
-`&self`, so Aeneas gives them no back function, and no write reaches the
-`AccountInfo`.
+`AccountInfo` return in the stub, with the names Aeneas gives them. A guard
+holds the borrowed value, and a write through `deref_mut` changes the value in
+the guard.
+
+The methods of `AccountInfo` take `&self`, so Aeneas gives them no back
+function, and they return no new `AccountInfo`. The model therefore drops
+these writes:
+
+* a write through the guard of `try_borrow_mut_lamports` or
+  `try_borrow_mut_data` does not reach the `AccountInfo`;
+* `assign` does not change `owner`;
+* `realloc` does not change the length of `data`.
+
+Each of these four methods uses `LusternaLib.refMutWriteDropped`, so
+`#print axioms` lists it for every declaration that depends on one of them.
 -/
 
 @[expose] public section
@@ -79,3 +94,100 @@ def solana_program.account_info.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut {T :
     solana_program.account_info.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut r
     ⦃ p => p.1 = r.val ∧ ∀ v, (p.2 v).val = v ⦄ := by
   simp [solana_program.account_info.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut]
+
+namespace solana_program.account_info.AccountInfo
+
+/-- `AccountInfo::lamports`. -/
+def impl.lamports (a : solana_program.account_info.AccountInfo) : Result U64 :=
+  .ok a.lamports.val.val
+
+/-- `AccountInfo::data_len`. -/
+def data_len (a : solana_program.account_info.AccountInfo) : Result Usize :=
+  .ok (alloc.vec.Vec.len a.data.val.val)
+
+/-- `AccountInfo::data_is_empty`. -/
+def data_is_empty (a : solana_program.account_info.AccountInfo) : Result Bool :=
+  alloc.vec.Vec.is_empty a.data.val.val
+
+/-- `AccountInfo::try_borrow_lamports`. -/
+def try_borrow_lamports (a : solana_program.account_info.AccountInfo) :
+    Result (core.result.Result
+      (solana_program.account_info.Ref solana_program.account_info.Lamports)
+      solana_program.program_error.ProgramError) :=
+  .ok (.Ok ⟨a.lamports.val.val⟩)
+
+/-- `AccountInfo::try_borrow_mut_lamports`. -/
+def try_borrow_mut_lamports (a : solana_program.account_info.AccountInfo) :
+    Result (core.result.Result
+      (solana_program.account_info.RefMut solana_program.account_info.Lamports)
+      solana_program.program_error.ProgramError) :=
+  have _ := LusternaLib.refMutWriteDropped
+  .ok (.Ok ⟨a.lamports.val.val⟩)
+
+/-- `AccountInfo::try_borrow_data`. -/
+def try_borrow_data (a : solana_program.account_info.AccountInfo) :
+    Result (core.result.Result
+      (solana_program.account_info.Ref solana_program.account_info.Data)
+      solana_program.program_error.ProgramError) :=
+  .ok (.Ok ⟨a.data.val.val⟩)
+
+/-- `AccountInfo::try_borrow_mut_data`. -/
+def try_borrow_mut_data (a : solana_program.account_info.AccountInfo) :
+    Result (core.result.Result
+      (solana_program.account_info.RefMut solana_program.account_info.Data)
+      solana_program.program_error.ProgramError) :=
+  have _ := LusternaLib.refMutWriteDropped
+  .ok (.Ok ⟨a.data.val.val⟩)
+
+/-- `AccountInfo::assign`. The new owner is dropped. -/
+def assign (_a : solana_program.account_info.AccountInfo)
+    (_new_owner : solana_program.pubkey.Pubkey) : Result Unit :=
+  have _ := LusternaLib.refMutWriteDropped
+  .ok ()
+
+/-- `AccountInfo::realloc`. It never fails, and the new length is dropped. -/
+def realloc (_a : solana_program.account_info.AccountInfo) (_new_len : Usize)
+    (_zero_init : Bool) :
+    Result (core.result.Result Unit solana_program.program_error.ProgramError) :=
+  have _ := LusternaLib.refMutWriteDropped
+  .ok (.Ok ())
+
+@[step] theorem impl.lamports_spec (a : solana_program.account_info.AccountInfo) :
+    impl.lamports a ⦃ v => v = a.lamports.val.val ⦄ := by
+  simp [impl.lamports]
+
+@[step] theorem data_len_spec (a : solana_program.account_info.AccountInfo) :
+    data_len a ⦃ n => n.val = a.data.val.val.length ⦄ := by
+  simp [data_len]
+
+@[step] theorem data_is_empty_spec (a : solana_program.account_info.AccountInfo) :
+    data_is_empty a ⦃ b => b = (a.data.val.val.length = 0) ⦄ := by
+  simp [data_is_empty, alloc.vec.Vec.is_empty]
+
+@[step] theorem try_borrow_lamports_spec (a : solana_program.account_info.AccountInfo) :
+    try_borrow_lamports a ⦃ r => r = .Ok ⟨a.lamports.val.val⟩ ⦄ := by
+  simp [try_borrow_lamports]
+
+@[step] theorem try_borrow_mut_lamports_spec (a : solana_program.account_info.AccountInfo) :
+    try_borrow_mut_lamports a ⦃ r => r = .Ok ⟨a.lamports.val.val⟩ ⦄ := by
+  simp [try_borrow_mut_lamports]
+
+@[step] theorem try_borrow_data_spec (a : solana_program.account_info.AccountInfo) :
+    try_borrow_data a ⦃ r => r = .Ok ⟨a.data.val.val⟩ ⦄ := by
+  simp [try_borrow_data]
+
+@[step] theorem try_borrow_mut_data_spec (a : solana_program.account_info.AccountInfo) :
+    try_borrow_mut_data a ⦃ r => r = .Ok ⟨a.data.val.val⟩ ⦄ := by
+  simp [try_borrow_mut_data]
+
+@[step] theorem assign_spec (a : solana_program.account_info.AccountInfo)
+    (new_owner : solana_program.pubkey.Pubkey) :
+    assign a new_owner ⦃ _ => True ⦄ := by
+  simp [assign]
+
+@[step] theorem realloc_spec (a : solana_program.account_info.AccountInfo) (new_len : Usize)
+    (zero_init : Bool) :
+    realloc a new_len zero_init ⦃ r => r = .Ok () ⦄ := by
+  simp [realloc]
+
+end solana_program.account_info.AccountInfo
