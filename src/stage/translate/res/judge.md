@@ -48,7 +48,7 @@ Also compare the definitions with the template. Each `axiom` in the template mus
 
 - a definition with the same name and type
 - an `axiom` that matches an opaque pattern
-- a definition in the imported library `LusternaLib`, or in `lusterna/lean/Extraction/Lusterna.lean` or a module in `lusterna/lean/Glue/`, which setup wrote. Do not look for these definitions and do not review them. The gate ran `lake build`, so every `axiom` of the template that `FunsExternal.lean` and `TypesExternal.lean` do not declare has a definition there.
+- a definition in the imported library `LusternaLib`, or in `lusterna/lean/Extraction/Lusterna.lean`, which setup wrote. Do not look for these definitions and do not review them. The gate ran `lake build`, so every `axiom` of the template that `FunsExternal.lean` and `TypesExternal.lean` do not declare has a definition there.
 
 Read every comment in `FunsExternal.lean` and `TypesExternal.lean`. A comment must be true for the file as the agent wrote it. For example, a comment that says that Aeneas generated the file or that the file is a template is false. A doc comment that names a Rust item must name the item that the definition below it models.
 

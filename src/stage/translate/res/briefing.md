@@ -22,12 +22,11 @@ The harness checks these conditions after you stop. If one fails, you get the er
 
 1. `lusterna/extract.sh` exits with status 0.
 2. For each `<name>_Template.lean` in `lusterna/lean/Extraction/`, the file `<name>.lean` exists and contains no `sorry` or `admit`.
-3. If `lusterna/lean/Glue/` exists, `FunsExternal.lean` has the line `public import Glue.<module>` for each `<module>.lean` in it.
-4. `lake build` in `lusterna/lean` exits with status 0.
-5. `extract.sh` is unchanged.
-6. No file that the setup commit tracks is deleted.
-7. `cargo build` without the `lusterna` feature succeeds.
-8. `cargo test lusterna::` without the `lusterna` feature passes within 10 minutes. If the crate uses `feature = "lusterna"`, it must run at least one test.
+3. `lake build` in `lusterna/lean` exits with status 0.
+4. `extract.sh` is unchanged.
+5. No file that the setup commit tracks is deleted.
+6. `cargo build` without the `lusterna` feature succeeds.
+7. `cargo test lusterna::` without the `lusterna` feature passes within 10 minutes. If the crate uses `feature = "lusterna"`, it must run at least one test.
 
 ## How to work
 
