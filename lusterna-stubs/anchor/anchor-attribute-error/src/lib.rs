@@ -10,15 +10,16 @@
 //!
 //! - `#[error_code]` emits the enum, with `#[msg]` stripped, and its
 //!   conversion into `anchor_lang::error::Error`. The conversion is kept as
-//!   implementation with the real variant names, `#[msg]` texts and codes
+//!   implementation with the real codes
 //!   (`anchor_lang::error::ERROR_CODE_OFFSET + <index>`, or `offset = <expr>`
-//!   in its place), because `err!` and `require!` call it: the values reach
+//!   in its place), because `err!` and `require!` call it: the codes reach
 //!   the extraction, and a theorem about an error result sees them.
 //!
 //! # Changes
 //!
-//! The real macro also emits a `Display` impl, a `name` method and a
-//! conversion into `u32`. The stub drops them.
+//! The conversion leaves the error name and message empty. The real macro
+//! also emits a `Display` impl, a `name` method and a conversion into `u32`.
+//! The stub drops them. The enum derives `Clone` and `Copy`, not `Debug`.
 
 use proc_macro::TokenStream;
 use quote::quote;
@@ -37,29 +38,21 @@ pub fn error_code(attr: TokenStream, item: TokenStream) -> TokenStream {
     let name = e.ident.clone();
     let mut arms = Vec::new();
     for (i, variant) in e.variants.iter_mut().enumerate() {
-        let msg = variant
-            .attrs
-            .iter()
-            .find(|a| a.path().is_ident("msg"))
-            .and_then(|a| a.parse_args::<syn::LitStr>().ok())
-            .map(|l| l.value())
-            .unwrap_or_default();
         variant.attrs.retain(|a| !a.path().is_ident("msg"));
         let ident = &variant.ident;
-        let variant_name = ident.to_string();
         let i = i as u32;
-        arms.push(quote!(#name::#ident => (#variant_name, #offset + #i, #msg)));
+        arms.push(quote!(#name::#ident => #offset + #i));
     }
     quote! {
-        #[derive(Debug, Clone, Copy)]
+        #[derive(Clone, Copy)]
         #e
         impl From<#name> for anchor_lang::error::Error {
             fn from(e: #name) -> Self {
-                let (error_name, error_code_number, error_msg) = match e { #(#arms,)* };
+                let error_code_number = match e { #(#arms,)* };
                 anchor_lang::error::Error::AnchorError(Box::new(anchor_lang::error::AnchorError {
-                    error_name: error_name.to_string(),
+                    error_name: "",
                     error_code_number,
-                    error_msg: error_msg.to_string(),
+                    error_msg: "",
                     error_origin: None,
                     compared_values: None,
                 }))

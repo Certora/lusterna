@@ -12,7 +12,10 @@
 //!
 //! - `Result`, and the traits `Accounts`, `AccountsExit` and `Bumps`
 //! - `context::Context`
-//! - `error::Error`
+//! - the error types of `error`, with `ErrorCode` and `ERROR_CODE_OFFSET`
+//! - the macros `require!`, `require_eq!`, `require_neq!`, `require_gt!`,
+//!   `require_gte!`, `require_keys_eq!`, `require_keys_neq!`, `err!`, `error!`
+//!   and `source!`
 //! - the macros of the `anchor-attribute-*` and `anchor-derive-*` stubs
 //! - the re-export `solana_program`, of the `solana-program` stub
 //! - `prelude`, with the items above
@@ -26,7 +29,13 @@
 //! - `Bumps` does not bound the bumps type by `Debug`.
 //! - `AnchorSerialize` and `AnchorDeserialize` are the derives of the
 //!   `anchor-derive-serde` stub, not the borsh traits.
-//! - `error::Error` has only a `ProgramError` variant, without an origin.
+//! - The error types hold no text: their text fields are `&'static str` in
+//!   place of `String`, `From<ErrorCode>` leaves the error name and message
+//!   empty, and `with_account_name` and `with_values` take any argument and
+//!   store empty strings. `error!` adds no source location. A program that
+//!   puts a `String` into one of these fields, for example in an
+//!   `AnchorError` it builds itself, does not compile against the stub.
+//! - `ErrorCode` and the error types have no `Display` and no `name`.
 //! - `prelude` has only the items that the stubs have.
 
 extern crate self as anchor_lang;
@@ -56,11 +65,157 @@ pub trait Bumps {
     type Bumps: Sized;
 }
 
+/// Returns with the error if the invariant does not hold.
+#[macro_export]
+macro_rules! require {
+    ($invariant:expr, $error:tt $(,)?) => {
+        if !($invariant) {
+            return Err($crate::error!($crate::error::ErrorCode::$error));
+        }
+    };
+    ($invariant:expr, $error:expr $(,)?) => {
+        if !($invariant) {
+            return Err($crate::error!($error));
+        }
+    };
+}
+
+/// Returns with the error if the values are not equal.
+#[macro_export]
+macro_rules! require_eq {
+    ($value1:expr, $value2:expr, $error_code:expr $(,)?) => {
+        if $value1 != $value2 {
+            return Err($crate::error!($error_code).with_values(($value1, $value2)));
+        }
+    };
+    ($value1:expr, $value2:expr $(,)?) => {
+        if $value1 != $value2 {
+            return Err($crate::error!($crate::error::ErrorCode::RequireEqViolated)
+                .with_values(($value1, $value2)));
+        }
+    };
+}
+
+/// Returns with the error if the values are equal.
+#[macro_export]
+macro_rules! require_neq {
+    ($value1:expr, $value2:expr, $error_code:expr $(,)?) => {
+        if $value1 == $value2 {
+            return Err($crate::error!($error_code).with_values(($value1, $value2)));
+        }
+    };
+    ($value1:expr, $value2:expr $(,)?) => {
+        if $value1 == $value2 {
+            return Err($crate::error!($crate::error::ErrorCode::RequireNeqViolated)
+                .with_values(($value1, $value2)));
+        }
+    };
+}
+
+/// Returns with the error if the pubkeys are not equal.
+#[macro_export]
+macro_rules! require_keys_eq {
+    ($value1:expr, $value2:expr, $error_code:expr $(,)?) => {
+        if $value1 != $value2 {
+            return Err($crate::error!($error_code).with_pubkeys(($value1, $value2)));
+        }
+    };
+    ($value1:expr, $value2:expr $(,)?) => {
+        if $value1 != $value2 {
+            return Err(
+                $crate::error!($crate::error::ErrorCode::RequireKeysEqViolated)
+                    .with_pubkeys(($value1, $value2)),
+            );
+        }
+    };
+}
+
+/// Returns with the error if the pubkeys are equal.
+#[macro_export]
+macro_rules! require_keys_neq {
+    ($value1:expr, $value2:expr, $error_code:expr $(,)?) => {
+        if $value1 == $value2 {
+            return Err($crate::error!($error_code).with_pubkeys(($value1, $value2)));
+        }
+    };
+    ($value1:expr, $value2:expr $(,)?) => {
+        if $value1 == $value2 {
+            return Err(
+                $crate::error!($crate::error::ErrorCode::RequireKeysNeqViolated)
+                    .with_pubkeys(($value1, $value2)),
+            );
+        }
+    };
+}
+
+/// Returns with the error if the first value is not greater than the second.
+#[macro_export]
+macro_rules! require_gt {
+    ($value1:expr, $value2:expr, $error_code:expr $(,)?) => {
+        if $value1 <= $value2 {
+            return Err($crate::error!($error_code).with_values(($value1, $value2)));
+        }
+    };
+    ($value1:expr, $value2:expr $(,)?) => {
+        if $value1 <= $value2 {
+            return Err($crate::error!($crate::error::ErrorCode::RequireGtViolated)
+                .with_values(($value1, $value2)));
+        }
+    };
+}
+
+/// Returns with the error if the first value is less than the second.
+#[macro_export]
+macro_rules! require_gte {
+    ($value1:expr, $value2:expr, $error_code:expr $(,)?) => {
+        if $value1 < $value2 {
+            return Err($crate::error!($error_code).with_values(($value1, $value2)));
+        }
+    };
+    ($value1:expr, $value2:expr $(,)?) => {
+        if $value1 < $value2 {
+            return Err($crate::error!($crate::error::ErrorCode::RequireGteViolated)
+                .with_values(($value1, $value2)));
+        }
+    };
+}
+
+/// `Err` of the error, as `error!` builds it.
+#[macro_export]
+macro_rules! err {
+    ($error:tt $(,)?) => {
+        Err($crate::error!($crate::error::ErrorCode::$error))
+    };
+    ($error:expr $(,)?) => {
+        Err($crate::error!($error))
+    };
+}
+
+/// An `error::Error` from an error enum variant.
+#[macro_export]
+macro_rules! error {
+    ($error:expr $(,)?) => {
+        $crate::error::Error::from($error)
+    };
+}
+
+/// The `error::Source` of the call site.
+#[macro_export]
+macro_rules! source {
+    () => {
+        $crate::error::Source {
+            filename: file!(),
+            line: line!(),
+        }
+    };
+}
+
 pub mod prelude {
     pub use super::{
-        access_control, account, constant, context::Context, declare_id, emit, emit_cpi,
-        error_code, event, event_cpi, program, zero_copy, Accounts, AnchorDeserialize,
-        AnchorSerialize, Bumps, Result,
+        access_control, account, constant, context::Context, declare_id, emit, emit_cpi, err,
+        error, error::*, error_code, event, event_cpi, program, require, require_eq, require_gt,
+        require_gte, require_keys_eq, require_keys_neq, require_neq, source, zero_copy, Accounts,
+        AnchorDeserialize, AnchorSerialize, Bumps, Result,
     };
     pub use solana_program::{
         account_info::{next_account_info, AccountInfo},
