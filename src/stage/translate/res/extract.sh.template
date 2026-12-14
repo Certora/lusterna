@@ -24,4 +24,4 @@ charon cargo --preset=aeneas "${CHARON_ARGS[@]}" "${EXTRA_CHARON_ARGS[@]}" "${ar
 aeneas -backend lean -split-files -subdir Extraction "${EXTRA_AENEAS_ARGS[@]}" -dest lusterna/lean lusterna/extraction.llbc
 
 # Delete extraction for Lean types that Lusterna provides models for
-lusterna/delete-stub-types lusterna/lean/Extraction/Types.lean {stub_type_crates}
+lusterna/delete-stub-types lusterna/lean/Extraction/Types.lean {lean_crates}

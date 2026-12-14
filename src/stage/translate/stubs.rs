@@ -149,9 +149,9 @@ pub fn locked(manifest: &Path) -> Result<Vec<Stub>, CargoError> {
     Ok(stubs)
 }
 
-/// The Charon `--opaque` patterns for the items of the crates that `stubs`
-/// replace and that have items in the extraction.
-pub(super) fn opaque_patterns(stubs: &[Stub]) -> impl Iterator<Item = String> {
+/// The crates being stubbed (in `stubs`) whose items `LusternaLib` models.
+/// `_` is replaced by `-`.
+pub(super) fn lean_crates(stubs: &[Stub]) -> impl Iterator<Item = String> {
     stubs
         .iter()
         .filter(|r| r.lean.is_some())

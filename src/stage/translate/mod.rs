@@ -80,7 +80,7 @@ pub fn solana_opaque(stubs: &[stubs::Stub]) -> Vec<String> {
     SOLANA_OPAQUE
         .lines()
         .map(str::to_owned)
-        .chain(stubs::opaque_patterns(stubs))
+        .chain(stubs::lean_crates(stubs))
         .collect()
 }
 

@@ -21,7 +21,7 @@ use crate::{
 /// `{opaque}`, `{charon_args}` and `{cargo_args}` standing for the
 /// bash-quoted patterns and the extra `charon` and `cargo` arguments,
 /// `{charon_lock}` standing for the line that creates the `Cargo.lock` of the
-/// Charon build, and `{stub_type_crates}` standing for the bash-quoted crates
+/// Charon build, and `{lean_crates}` standing for the bash-quoted crates
 /// that `lusterna/delete-stub-types` gets.
 const EXTRACT_SH_TEMPLATE: &str = include_str!("res/extract.sh.template");
 
@@ -61,7 +61,7 @@ pub(super) struct CharonBuild {
     cargo_args: Vec<String>,
     /// The crates whose types `extract.sh` deletes from `Types.lean` with
     /// `lusterna/delete-stub-types`.
-    stub_type_crates: Vec<String>,
+    lean_crates: Vec<String>,
     /// The `Cargo.lock`, relative to the crate root, that `extract.sh` copies
     /// to `CHARON_LOCK` before the build.
     lock: PathBuf,
@@ -86,7 +86,7 @@ impl CharonBuild {
                 "--config".to_owned(),
                 format!("resolver.lockfile-path=\"{CHARON_LOCK}\""),
             ],
-            stub_type_crates: Vec::new(),
+            lean_crates: Vec::new(),
             lock: relative_path(crate_root, &ws_manifest.with_file_name("Cargo.lock"))?,
         };
         if let Platform::Solana = platform {
@@ -288,7 +288,7 @@ pub fn make_extraction_script(
         .replace("{charon_args}", &quote(&build.charon_args))
         .replace("{cargo_args}", &quote(&build.cargo_args))
         .replace("{charon_lock}", &charon_lock)
-        .replace("{stub_type_crates}", &quote(&build.stub_type_crates))
+        .replace("{lean_crates}", &quote(&build.lean_crates))
 }
 
 /// Returns the content of the Lean project's `lakefile.toml`, which requires
@@ -481,7 +481,7 @@ mod tests {
     #[test]
     fn extract_sh_passes_the_crates_to_delete_stub_types() {
         let build = CharonBuild {
-            stub_type_crates: vec!["a".to_owned(), "b_c".to_owned()],
+            lean_crates: vec!["a".to_owned(), "b_c".to_owned()],
             ..CharonBuild::default()
         };
         let script = make_extraction_script(&[], &[], &build);
