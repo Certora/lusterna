@@ -8,8 +8,9 @@ public import Solanalib.Runtime.Prims
 
 `solana_program::pubkey::Pubkey` with the name Aeneas gives it, as a
 `Solanalib.Runtime.Pubkey`. `PubkeyError` has the name and the constructors
-Aeneas gives it. `find_program_address` is the address search of
-`Solanalib.Runtime` over `LusternaLib.SolanaProgram.crypto`.
+Aeneas gives it. `find_program_address` and `create_program_address` are the
+address search and the address derivation of `Solanalib.Runtime` over
+`LusternaLib.SolanaProgram.crypto`.
 -/
 
 @[expose] public section
@@ -158,5 +159,26 @@ def find_program_address (seeds : Slice (Slice U8)) (program_id : solana_program
   refine ⟨key, ?_, rfl⟩
   have : bump % 256 = bump := Nat.mod_eq_of_lt (by omega)
   simp [UScalar.val, this]
+
+/-- `Pubkey::create_program_address`. -/
+def create_program_address (seeds : Slice (Slice U8))
+    (program_id : solana_program.pubkey.Pubkey) :
+    Result (core.result.Result solana_program.pubkey.Pubkey
+      solana_program.pubkey.PubkeyError) :=
+  match LusternaLib.SolanaProgram.createProgramAddress seeds program_id with
+  | .ok key => .ok (.Ok key)
+  | .error .maxSeedLengthExceeded => .ok (.Err .MaxSeedLengthExceeded)
+  | .error .invalidSeeds => .ok (.Err .InvalidSeeds)
+
+@[step] theorem create_program_address_spec (seeds : Slice (Slice U8))
+    (program_id : solana_program.pubkey.Pubkey) :
+    create_program_address seeds program_id
+    ⦃ r => match LusternaLib.SolanaProgram.createProgramAddress seeds program_id with
+      | .ok key => r = .Ok key
+      | .error .maxSeedLengthExceeded => r = .Err .MaxSeedLengthExceeded
+      | .error .invalidSeeds => r = .Err .InvalidSeeds ⦄ := by
+  cases h : LusternaLib.SolanaProgram.createProgramAddress seeds program_id with
+  | ok key => simp [create_program_address, h]
+  | error e => cases e <;> simp [create_program_address, h]
 
 end solana_program.pubkey.Pubkey

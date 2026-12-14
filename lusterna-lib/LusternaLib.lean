@@ -17,6 +17,8 @@ public import LusternaLib.SolanaProgram.ProgramError
 public import LusternaLib.SolanaProgram.Clock
 public import LusternaLib.SolanaProgram.Instruction
 public import LusternaLib.SolanaProgram.Sysvar
+public import LusternaLib.SolanaProgram.Sysvar.Clock
+public import LusternaLib.SolanaProgram.Program
 public import LusternaLib.SolanaProgram.SystemInstruction
 public import LusternaLib.SolanaProgram.SystemProgram
 
@@ -38,7 +40,8 @@ of the item.
   `solana_program::account_info::{AccountInfo, Lamports, Data, Ref, RefMut}`,
   `solana_program::program_error::ProgramError`, `solana_program::clock::Clock`,
   `solana_program::instruction::{AccountMeta, Instruction}`,
-  `solana_program::sysvar::Sysvar`, the id of the System
+  `solana_program::sysvar::Sysvar` and its impl for `Clock`,
+  `solana_program::program::{invoke, invoke_signed}`, the id of the System
   program, and the accounts and the data of the instructions of
   `solana_program::system_instruction`.
 * `LusternaLib.AnchorLang`:`anchor_lang::accounts::account_loader::AccountLoader`.
