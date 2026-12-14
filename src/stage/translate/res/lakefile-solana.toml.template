@@ -23,9 +23,6 @@ name = "Extraction"
 globs = ["Extraction.Lusterna", "Extraction.TypesExternal", "Extraction.Types", "Extraction.FunsExternal", "Extraction.Funs"]
 
 [[lean_lib]]
-name = "Glue"
-
-[[lean_lib]]
 name = "Spec"
 globs = ["Spec.+"]
 moreLeanArgs = ["--memory=8192"]
