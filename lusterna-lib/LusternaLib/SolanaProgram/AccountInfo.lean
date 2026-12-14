@@ -190,4 +190,85 @@ def realloc (_a : solana_program.account_info.AccountInfo) (_new_len : Usize)
     realloc a new_len zero_init ⦃ r => r = .Ok () ⦄ := by
   simp [realloc]
 
+/-- `<AccountInfo as AsRef<AccountInfo>>::as_ref`. -/
+def Insts.CoreConvertAsRefAccountInfo.as_ref (a : solana_program.account_info.AccountInfo) :
+    Result solana_program.account_info.AccountInfo :=
+  .ok a
+
+@[step] theorem Insts.CoreConvertAsRefAccountInfo.as_ref_spec
+    (a : solana_program.account_info.AccountInfo) :
+    Insts.CoreConvertAsRefAccountInfo.as_ref a ⦃ r => r = a ⦄ := by
+  simp [Insts.CoreConvertAsRefAccountInfo.as_ref]
+
 end solana_program.account_info.AccountInfo
+
+/-- `<Lamports as Deref>::deref`. -/
+def solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefU64.deref
+    (l : solana_program.account_info.Lamports) : Result U64 :=
+  .ok l
+
+/-- `<Lamports as DerefMut>::deref_mut`. The back function returns the new
+value. -/
+def solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefMutU64.deref_mut
+    (l : solana_program.account_info.Lamports) :
+    Result (U64 × (U64 → solana_program.account_info.Lamports)) :=
+  .ok (l, fun v => v)
+
+/-- `<Data as Deref>::deref`. -/
+def solana_program.account_info.Data.Insts.CoreOpsDerefDerefSliceU8.deref
+    (d : solana_program.account_info.Data) : Result (Slice U8) :=
+  .ok (alloc.vec.Vec.deref d)
+
+/-- `<Data as DerefMut>::deref_mut`. -/
+def solana_program.account_info.Data.Insts.CoreOpsDerefDerefMutSliceU8.deref_mut
+    (d : solana_program.account_info.Data) :
+    Result (Slice U8 × (Slice U8 → solana_program.account_info.Data)) :=
+  .ok (alloc.vec.Vec.deref_mut d)
+
+/-- `solana_program::account_info::next_account_info`. -/
+def solana_program.account_info.next_account_info {I : Type _}
+    (inst : core.iter.traits.iterator.Iterator I solana_program.account_info.AccountInfo)
+    (iter : I) :
+    Result ((core.result.Result solana_program.account_info.AccountInfo
+      solana_program.program_error.ProgramError) × I) := do
+  let (o, iter1) ← inst.next iter
+  let r ← core.option.Option.ok_or o solana_program.program_error.ProgramError.NotEnoughAccountKeys
+  .ok (r, iter1)
+
+@[step] theorem solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefU64.deref_spec
+    (l : solana_program.account_info.Lamports) :
+    solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefU64.deref l ⦃ v => v = l ⦄ := by
+  simp [solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefU64.deref]
+
+@[step] theorem solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefMutU64.deref_mut_spec
+    (l : solana_program.account_info.Lamports) :
+    solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefMutU64.deref_mut l
+    ⦃ p => p.1 = l ∧ ∀ v, p.2 v = v ⦄ := by
+  simp [solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefMutU64.deref_mut]
+
+@[step] theorem solana_program.account_info.Data.Insts.CoreOpsDerefDerefSliceU8.deref_spec
+    (d : solana_program.account_info.Data) :
+    solana_program.account_info.Data.Insts.CoreOpsDerefDerefSliceU8.deref d
+    ⦃ s => s.val = d.val ⦄ := by
+  simp [solana_program.account_info.Data.Insts.CoreOpsDerefDerefSliceU8.deref,
+    alloc.vec.Vec.deref]
+
+@[step] theorem solana_program.account_info.Data.Insts.CoreOpsDerefDerefMutSliceU8.deref_mut_spec
+    (d : solana_program.account_info.Data) :
+    solana_program.account_info.Data.Insts.CoreOpsDerefDerefMutSliceU8.deref_mut d
+    ⦃ p => p.1.val = d.val ∧ ∀ s, (p.2 s).val = s.val ⦄ := by
+  simp only [solana_program.account_info.Data.Insts.CoreOpsDerefDerefMutSliceU8.deref_mut,
+    alloc.vec.Vec.deref_mut, WP.spec_ok]
+  exact ⟨rfl, fun _ => rfl⟩
+
+/-- `next_account_info` on the iterator of a slice. -/
+@[step] theorem solana_program.account_info.next_account_info_spec
+    (it : core.slice.iter.Iter solana_program.account_info.AccountInfo) :
+    solana_program.account_info.next_account_info
+      (core.iter.traits.iterator.IteratorSliceIter solana_program.account_info.AccountInfo) it
+    ⦃ p => if h : it.i < it.slice.len then
+        p = (.Ok it.slice[it.i], { it with i := it.i + 1 })
+      else p = (.Err .NotEnoughAccountKeys, it) ⦄ := by
+  simp only [solana_program.account_info.next_account_info,
+    core.slice.iter.IteratorSliceIter.next]
+  split <;> simp [core.option.Option.ok_or, *]

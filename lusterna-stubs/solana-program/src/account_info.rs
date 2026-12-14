@@ -40,13 +40,13 @@ pub struct Lamports(pub u64);
 impl Deref for Lamports {
     type Target = u64;
     fn deref(&self) -> &u64 {
-        &self.0
+        unimplemented!()
     }
 }
 
 impl DerefMut for Lamports {
     fn deref_mut(&mut self) -> &mut u64 {
-        &mut self.0
+        unimplemented!()
     }
 }
 
@@ -57,13 +57,13 @@ pub struct Data(pub Vec<u8>);
 impl Deref for Data {
     type Target = [u8];
     fn deref(&self) -> &[u8] {
-        &self.0
+        unimplemented!()
     }
 }
 
 impl DerefMut for Data {
     fn deref_mut(&mut self) -> &mut [u8] {
-        &mut self.0
+        unimplemented!()
     }
 }
 
@@ -110,13 +110,13 @@ impl<'a> AccountInfo<'a> {
 }
 
 pub fn next_account_info<'a, 'b, I: Iterator<Item = &'a AccountInfo<'b>>>(
-    iter: &mut I,
+    _iter: &mut I,
 ) -> Result<I::Item, ProgramError> {
-    iter.next().ok_or(ProgramError::NotEnoughAccountKeys)
+    unimplemented!()
 }
 
 impl<'a> AsRef<AccountInfo<'a>> for AccountInfo<'a> {
     fn as_ref(&self) -> &AccountInfo<'a> {
-        self
+        unimplemented!()
     }
 }

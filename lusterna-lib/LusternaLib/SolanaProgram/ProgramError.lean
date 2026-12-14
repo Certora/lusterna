@@ -10,7 +10,7 @@ and the constructors Aeneas gives it.
 
 @[expose] public section
 
-open Aeneas Aeneas.Std
+open Aeneas Aeneas.Std WP
 
 /-- `solana_program::program_error::ProgramError`. -/
 @[discriminant isize]
@@ -39,3 +39,15 @@ inductive solana_program.program_error.ProgramError where
 | BuiltinProgramsMustConsumeComputeUnits : solana_program.program_error.ProgramError
 | InvalidAccountOwner : solana_program.program_error.ProgramError
 | ArithmeticOverflow : solana_program.program_error.ProgramError
+deriving DecidableEq
+
+/-- `<ProgramError as PartialEq>::eq`. -/
+def solana_program.program_error.ProgramError.Insts.CoreCmpPartialEqProgramError.eq
+    (a b : solana_program.program_error.ProgramError) : Result Bool :=
+  .ok (decide (a = b))
+
+@[step] theorem solana_program.program_error.ProgramError.Insts.CoreCmpPartialEqProgramError.eq_spec
+    (a b : solana_program.program_error.ProgramError) :
+    solana_program.program_error.ProgramError.Insts.CoreCmpPartialEqProgramError.eq a b
+    ⦃ r => r = true ↔ a = b ⦄ := by
+  simp [solana_program.program_error.ProgramError.Insts.CoreCmpPartialEqProgramError.eq]
