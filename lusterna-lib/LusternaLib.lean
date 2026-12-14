@@ -42,7 +42,6 @@ of the item.
   `solana_program::instruction::{AccountMeta, Instruction}`,
   `solana_program::sysvar::Sysvar` and its impl for `Clock`,
   `solana_program::program::{invoke, invoke_signed}`, the id of the System
-  program, and the accounts and the data of the instructions of
-  `solana_program::system_instruction`.
+  program, and the functions of `solana_program::system_instruction`.
 * `LusternaLib.AnchorLang`:`anchor_lang::accounts::account_loader::AccountLoader`.
 -/
