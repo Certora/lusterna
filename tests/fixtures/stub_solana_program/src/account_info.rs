@@ -1,8 +1,51 @@
+#[cfg(feature = "lusterna")]
+use std::{cell::RefCell, rc::Rc};
+
+#[cfg(feature = "lusterna")]
+use solana_program::account_info::{Data, Lamports};
 use solana_program::{
     account_info::{next_account_info, AccountInfo},
     program_error::ProgramError,
     pubkey::Pubkey,
 };
+
+/// Builds a `Lamports`, which only the stub has.
+#[cfg(feature = "lusterna")]
+pub fn lamports_of(amount: u64) -> Lamports {
+    Lamports(amount)
+}
+
+/// Builds a `Data`, which only the stub has.
+#[cfg(feature = "lusterna")]
+pub fn data_of(bytes: Vec<u8>) -> Data {
+    Data(bytes)
+}
+
+/// Builds an `AccountInfo` from a value for each field. The fields `lamports`
+/// and `data` have these types only in the stub.
+#[cfg(feature = "lusterna")]
+#[allow(clippy::too_many_arguments)]
+pub fn account<'a>(
+    key: &'a Pubkey,
+    lamports: Rc<RefCell<Lamports>>,
+    data: Rc<RefCell<Data>>,
+    owner: &'a Pubkey,
+    rent_epoch: u64,
+    is_signer: bool,
+    is_writable: bool,
+    executable: bool,
+) -> AccountInfo<'a> {
+    AccountInfo {
+        key,
+        lamports,
+        data,
+        owner,
+        rent_epoch,
+        is_signer,
+        is_writable,
+        executable,
+    }
+}
 
 pub fn lamports(account: &AccountInfo) -> u64 {
     account.lamports()

@@ -8,6 +8,15 @@ pub fn key_bytes(key: &Pubkey) -> [u8; 32] {
     key.to_bytes()
 }
 
+/// Matches every variant of `PubkeyError`.
+pub fn variant_index(error: &PubkeyError) -> u32 {
+    match error {
+        PubkeyError::MaxSeedLengthExceeded => 0,
+        PubkeyError::InvalidSeeds => 1,
+        PubkeyError::IllegalOwner => 2,
+    }
+}
+
 pub fn is_owner(owner: &Pubkey, signer: &Pubkey) -> bool {
     owner == signer
 }
