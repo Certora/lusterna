@@ -1,6 +1,5 @@
 module
 public import LusternaLib.AnchorLang.Lib
-public import LusternaLib.AnchorLang.AccountLoader
 public import LusternaLib.AnchorLang.Context
 public import LusternaLib.AnchorLang.Error
 public import LusternaLib.AnchorLang.SystemProgram

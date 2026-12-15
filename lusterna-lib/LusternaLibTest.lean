@@ -17,13 +17,6 @@ example (r : core.cell.RefMut Nat) :
     core.cell.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut r =
       .ok (r.val, fun _ => r, fun _ => r) := rfl
 
-/-- `load_mut` on a loader that is not writable returns `AccountNotMutable`. -/
-example (l : anchor_lang.accounts.account_loader.AccountLoader Nat)
-    (h : l.isWritable = false) :
-    LusternaLib.AnchorLang.AccountLoader.loadMut id l =
-      .ok (.Err .accountNotMutable, fun _ => ()) := by
-  simp [LusternaLib.AnchorLang.AccountLoader.loadMut, h]
-
 /-- `MAX + 1` on `U256` panics. -/
 example :
     uint.add (LusternaLib.Uint.ofNat 4#usize (2 ^ 256 - 1)) (LusternaLib.Uint.ofNat 4#usize 1) =
