@@ -58,6 +58,40 @@ pub mod stub_anchor_lang {
         let payer_info = payer.to_account_info();
         Ok(payer_info.lamports() + payer.lamports())
     }
+
+    /// Returns the key of the token program. Fails unless the System
+    /// program account has the id of the System program and the token
+    /// program is executable.
+    pub fn token_program(ctx: Context<Programs>) -> Result<Pubkey> {
+        let system_program = &ctx.accounts.system_program;
+        let system_info = system_program.to_account_info();
+        require_keys_eq!(*system_info.key, System::id());
+        require!(system_program.executable, GuardError::Unauthorized);
+        let token_program = &ctx.accounts.token_program;
+        require!(token_program.executable, GuardError::Unauthorized);
+        let token_info = token_program.to_account_info();
+        Ok(*token_info.key)
+    }
+}
+
+/// The programs that `Programs::token_program` accepts.
+pub struct TokenPrograms;
+
+impl anchor_lang::Ids for TokenPrograms {
+    fn ids() -> &'static [Pubkey] {
+        &[]
+    }
+}
+
+/// Returns the id of the program `T` and the number of ids of `U`.
+pub fn program_ids<T: Id, U: anchor_lang::Ids>() -> (Pubkey, usize) {
+    (T::id(), U::ids().len())
+}
+
+#[derive(Accounts)]
+pub struct Programs<'info> {
+    pub system_program: Program<'info, System>,
+    pub token_program: Interface<'info, TokenPrograms>,
 }
 
 /// Calls the method of each account trait.

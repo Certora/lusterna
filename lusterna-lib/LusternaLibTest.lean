@@ -162,6 +162,12 @@ example (s : anchor_lang.accounts.signer.Signer) :
       ⦃ r => r = (s.info.is_signer, s.info.key) ⦄ := by
   step*
 
+/-- `step*` proves that `System::id` is the key of 32 zero bytes. -/
+example :
+    anchor_lang.system_program.System.Insts.Anchor_langId.id
+      ⦃ p => p.key = Solanalib.Runtime.Pubkey.zero ⦄ := by
+  step*
+
 /-- `step*` rewrites the conversion of an `ErrorCode` and `with_values`. -/
 example :
     (do

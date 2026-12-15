@@ -2,6 +2,9 @@ module
 public import LusternaLib.AnchorLang.AccountLoader
 public import LusternaLib.AnchorLang.Context
 public import LusternaLib.AnchorLang.Error
+public import LusternaLib.AnchorLang.SystemProgram
+public import LusternaLib.AnchorLang.Accounts.Interface
+public import LusternaLib.AnchorLang.Accounts.Program
 public import LusternaLib.AnchorLang.Accounts.Signer
 public import LusternaLib.AnchorLang.Accounts.SystemAccount
 public import LusternaLib.AnchorLang.Accounts.UncheckedAccount
@@ -27,6 +30,14 @@ structure anchor_lang.ToAccountInfos (Self : Type _) where
 /-- `anchor_lang::ToAccountInfo`. -/
 structure anchor_lang.ToAccountInfo (Self : Type _) where
   to_account_info : Self → Result solana_program.account_info.AccountInfo
+
+/-- `anchor_lang::Id`. -/
+structure anchor_lang.Id (Self : Type _) where
+  id : Result solana_program.pubkey.Pubkey
+
+/-- `anchor_lang::Ids`. -/
+structure anchor_lang.Ids (Self : Type _) where
+  ids : Result (Slice solana_program.pubkey.Pubkey)
 
 /-- `anchor_lang::Key`. -/
 structure anchor_lang.Key (Self : Type _) where

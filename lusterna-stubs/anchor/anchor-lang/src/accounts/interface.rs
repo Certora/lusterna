@@ -1,0 +1,24 @@
+use std::{marker::PhantomData, ops::Deref};
+
+use solana_program::account_info::AccountInfo;
+
+/// The account of one of the programs `T`.
+pub struct Interface<'info, T> {
+    #[allow(dead_code)]
+    info: AccountInfo<'info>,
+    _phantom: PhantomData<T>,
+}
+
+impl<'info, T> AsRef<AccountInfo<'info>> for Interface<'info, T> {
+    fn as_ref(&self) -> &AccountInfo<'info> {
+        unimplemented!()
+    }
+}
+
+impl<'info, T> Deref for Interface<'info, T> {
+    type Target = AccountInfo<'info>;
+
+    fn deref(&self) -> &Self::Target {
+        unimplemented!()
+    }
+}
