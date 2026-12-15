@@ -65,39 +65,27 @@ structure solana_program.account_info.RefMut (T : Type) where
   val : T
 
 /-- `<Ref<'_, T> as Deref>::deref`. -/
+@[simp, step_simps]
 def solana_program.account_info.Ref.Insts.CoreOpsDerefDeref.deref {T : Type}
     (r : solana_program.account_info.Ref T) : Result T := .ok r.val
 
 /-- `<RefMut<'_, T> as Deref>::deref`. -/
+@[simp, step_simps]
 def solana_program.account_info.RefMut.Insts.CoreOpsDerefDeref.deref {T : Type}
     (r : solana_program.account_info.RefMut T) : Result T := .ok r.val
 
 /-- `<RefMut<'_, T> as DerefMut>::deref_mut`. The back function puts the new
 value into the guard. -/
+@[simp, step_simps]
 def solana_program.account_info.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut {T : Type}
     (r : solana_program.account_info.RefMut T) :
     Result (T × (T → solana_program.account_info.RefMut T)) :=
   .ok (r.val, fun v => ⟨v⟩)
 
-@[step] theorem solana_program.account_info.Ref.Insts.CoreOpsDerefDeref.deref_spec {T : Type}
-    (r : solana_program.account_info.Ref T) :
-    solana_program.account_info.Ref.Insts.CoreOpsDerefDeref.deref r ⦃ v => v = r.val ⦄ := by
-  simp [solana_program.account_info.Ref.Insts.CoreOpsDerefDeref.deref]
-
-@[step] theorem solana_program.account_info.RefMut.Insts.CoreOpsDerefDeref.deref_spec {T : Type}
-    (r : solana_program.account_info.RefMut T) :
-    solana_program.account_info.RefMut.Insts.CoreOpsDerefDeref.deref r ⦃ v => v = r.val ⦄ := by
-  simp [solana_program.account_info.RefMut.Insts.CoreOpsDerefDeref.deref]
-
-@[step] theorem solana_program.account_info.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut_spec
-    {T : Type} (r : solana_program.account_info.RefMut T) :
-    solana_program.account_info.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut r
-    ⦃ p => p.1 = r.val ∧ ∀ v, (p.2 v).val = v ⦄ := by
-  simp [solana_program.account_info.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut]
-
 namespace solana_program.account_info.AccountInfo
 
 /-- `AccountInfo::lamports`. -/
+@[simp, step_simps]
 def impl.lamports (a : solana_program.account_info.AccountInfo) : Result U64 :=
   .ok a.lamports.val.val
 
@@ -110,6 +98,7 @@ def data_is_empty (a : solana_program.account_info.AccountInfo) : Result Bool :=
   alloc.vec.Vec.is_empty a.data.val.val
 
 /-- `AccountInfo::try_borrow_lamports`. -/
+@[simp, step_simps]
 def try_borrow_lamports (a : solana_program.account_info.AccountInfo) :
     Result (core.result.Result
       (solana_program.account_info.Ref solana_program.account_info.Lamports)
@@ -125,6 +114,7 @@ def try_borrow_mut_lamports (a : solana_program.account_info.AccountInfo) :
   .ok (.Ok ⟨a.lamports.val.val⟩)
 
 /-- `AccountInfo::try_borrow_data`. -/
+@[simp, step_simps]
 def try_borrow_data (a : solana_program.account_info.AccountInfo) :
     Result (core.result.Result
       (solana_program.account_info.Ref solana_program.account_info.Data)
@@ -152,10 +142,6 @@ def realloc (_a : solana_program.account_info.AccountInfo) (_new_len : Usize)
   have _ := LusternaLib.refMutWriteDropped
   .ok (.Ok ())
 
-@[step] theorem impl.lamports_spec (a : solana_program.account_info.AccountInfo) :
-    impl.lamports a ⦃ v => v = a.lamports.val.val ⦄ := by
-  simp [impl.lamports]
-
 @[step] theorem data_len_spec (a : solana_program.account_info.AccountInfo) :
     data_len a ⦃ n => n.val = a.data.val.val.length ⦄ := by
   simp [data_len]
@@ -164,17 +150,9 @@ def realloc (_a : solana_program.account_info.AccountInfo) (_new_len : Usize)
     data_is_empty a ⦃ b => b = (a.data.val.val.length = 0) ⦄ := by
   simp [data_is_empty, alloc.vec.Vec.is_empty]
 
-@[step] theorem try_borrow_lamports_spec (a : solana_program.account_info.AccountInfo) :
-    try_borrow_lamports a ⦃ r => r = .Ok ⟨a.lamports.val.val⟩ ⦄ := by
-  simp [try_borrow_lamports]
-
 @[step] theorem try_borrow_mut_lamports_spec (a : solana_program.account_info.AccountInfo) :
     try_borrow_mut_lamports a ⦃ r => r = .Ok ⟨a.lamports.val.val⟩ ⦄ := by
   simp [try_borrow_mut_lamports]
-
-@[step] theorem try_borrow_data_spec (a : solana_program.account_info.AccountInfo) :
-    try_borrow_data a ⦃ r => r = .Ok ⟨a.data.val.val⟩ ⦄ := by
-  simp [try_borrow_data]
 
 @[step] theorem try_borrow_mut_data_spec (a : solana_program.account_info.AccountInfo) :
     try_borrow_mut_data a ⦃ r => r = .Ok ⟨a.data.val.val⟩ ⦄ := by
@@ -191,24 +169,22 @@ def realloc (_a : solana_program.account_info.AccountInfo) (_new_len : Usize)
   simp [realloc]
 
 /-- `<AccountInfo as AsRef<AccountInfo>>::as_ref`. -/
+@[simp, step_simps]
 def Insts.CoreConvertAsRefAccountInfo.as_ref (a : solana_program.account_info.AccountInfo) :
     Result solana_program.account_info.AccountInfo :=
   .ok a
 
-@[step] theorem Insts.CoreConvertAsRefAccountInfo.as_ref_spec
-    (a : solana_program.account_info.AccountInfo) :
-    Insts.CoreConvertAsRefAccountInfo.as_ref a ⦃ r => r = a ⦄ := by
-  simp [Insts.CoreConvertAsRefAccountInfo.as_ref]
-
 end solana_program.account_info.AccountInfo
 
 /-- `<Lamports as Deref>::deref`. -/
+@[simp, step_simps]
 def solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefU64.deref
     (l : solana_program.account_info.Lamports) : Result U64 :=
   .ok l
 
 /-- `<Lamports as DerefMut>::deref_mut`. The back function returns the new
 value. -/
+@[simp, step_simps]
 def solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefMutU64.deref_mut
     (l : solana_program.account_info.Lamports) :
     Result (U64 × (U64 → solana_program.account_info.Lamports)) :=
@@ -234,17 +210,6 @@ def solana_program.account_info.next_account_info {I : Type _}
   let (o, iter1) ← inst.next iter
   let r ← core.option.Option.ok_or o solana_program.program_error.ProgramError.NotEnoughAccountKeys
   .ok (r, iter1)
-
-@[step] theorem solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefU64.deref_spec
-    (l : solana_program.account_info.Lamports) :
-    solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefU64.deref l ⦃ v => v = l ⦄ := by
-  simp [solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefU64.deref]
-
-@[step] theorem solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefMutU64.deref_mut_spec
-    (l : solana_program.account_info.Lamports) :
-    solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefMutU64.deref_mut l
-    ⦃ p => p.1 = l ∧ ∀ v, p.2 v = v ⦄ := by
-  simp [solana_program.account_info.Lamports.Insts.CoreOpsDerefDerefMutU64.deref_mut]
 
 @[step] theorem solana_program.account_info.Data.Insts.CoreOpsDerefDerefSliceU8.deref_spec
     (d : solana_program.account_info.Data) :

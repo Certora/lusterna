@@ -22,14 +22,10 @@ opaque Insts.Solana_programSysvarSysvar.get.clock : solana_program.clock.Clock :
   ⟨0#u64, 0#i64, 0#u64, 0#u64, 0#i64⟩
 
 /-- `<Clock as Sysvar>::get`. -/
+@[simp, step_simps]
 def Insts.Solana_programSysvarSysvar.get :
     Result (core.result.Result solana_program.clock.Clock
       solana_program.program_error.ProgramError) :=
   .ok (.Ok Insts.Solana_programSysvarSysvar.get.clock)
-
-@[step] theorem Insts.Solana_programSysvarSysvar.get_spec :
-    Insts.Solana_programSysvarSysvar.get
-    ⦃ r => r = .Ok Insts.Solana_programSysvarSysvar.get.clock ⦄ := by
-  simp [Insts.Solana_programSysvarSysvar.get]
 
 end solana_program.clock.Clock

@@ -124,6 +124,25 @@ example (e : Bool) :
 
 end ResultMap
 
+section SolanaProgram
+open Aeneas
+
+/-- `step*` rewrites `lamports`, `Clock::get` and `invoke` inside a `do` block. -/
+example (a : solana_program.account_info.AccountInfo)
+    (i : solana_program.instruction.Instruction)
+    (accounts : Slice solana_program.account_info.AccountInfo) :
+    (do
+      let lamports ← solana_program.account_info.AccountInfo.impl.lamports a
+      let clock ← solana_program.clock.Clock.Insts.Solana_programSysvarSysvar.get
+      let result ← solana_program.program.invoke i accounts
+      Result.ok (lamports, clock, result))
+      ⦃ r => r = (a.lamports.val.val,
+        .Ok solana_program.clock.Clock.Insts.Solana_programSysvarSysvar.get.clock,
+        solana_program.program.invoke.result i accounts) ⦄ := by
+  step*
+
+end SolanaProgram
+
 section AnchorLang
 open Aeneas
 
@@ -142,6 +161,15 @@ example (s : anchor_lang.accounts.signer.Signer) :
       Result.ok (info.is_signer, key))
       ⦃ r => r = (s.info.is_signer, s.info.key) ⦄ := by
   step*
+
+/-- `step*` rewrites the conversion of an `ErrorCode` and `with_values`. -/
+example :
+    (do
+      let e ← anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .RequireEqViolated
+      anchor_lang.error.Error.with_values e (1#u64, 2#u64))
+      ⦃ r => ∃ ae, r = .AnchorError ae ∧ ae.compared_values.isSome ⦄ := by
+  step*
+  simp [anchor_lang.error.Error.withCompared]
 
 end AnchorLang
 

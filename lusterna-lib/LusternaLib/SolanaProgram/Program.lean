@@ -25,6 +25,7 @@ opaque invoke.result : solana_program.instruction.Instruction →
   fun _ _ => .Ok ()
 
 /-- `solana_program::program::invoke`. -/
+@[simp, step_simps]
 def invoke (instruction : solana_program.instruction.Instruction)
     (account_infos : Slice solana_program.account_info.AccountInfo) :
     Result (core.result.Result Unit solana_program.program_error.ProgramError) :=
@@ -39,22 +40,11 @@ opaque invoke_signed.result : solana_program.instruction.Instruction →
   fun _ _ _ => .Ok ()
 
 /-- `solana_program::program::invoke_signed`. -/
+@[simp, step_simps]
 def invoke_signed (instruction : solana_program.instruction.Instruction)
     (account_infos : Slice solana_program.account_info.AccountInfo)
     (signers_seeds : Slice (Slice (Slice U8))) :
     Result (core.result.Result Unit solana_program.program_error.ProgramError) :=
   .ok (invoke_signed.result instruction account_infos signers_seeds)
-
-@[step] theorem invoke_spec (instruction : solana_program.instruction.Instruction)
-    (account_infos : Slice solana_program.account_info.AccountInfo) :
-    invoke instruction account_infos ⦃ r => r = invoke.result instruction account_infos ⦄ := by
-  simp [invoke]
-
-@[step] theorem invoke_signed_spec (instruction : solana_program.instruction.Instruction)
-    (account_infos : Slice solana_program.account_info.AccountInfo)
-    (signers_seeds : Slice (Slice (Slice U8))) :
-    invoke_signed instruction account_infos signers_seeds
-    ⦃ r => r = invoke_signed.result instruction account_infos signers_seeds ⦄ := by
-  simp [invoke_signed]
 
 end solana_program.program
