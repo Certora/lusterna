@@ -18,6 +18,8 @@
 //!   `Deref` and `AsRef<AccountInfo>`
 //! - `accounts::program::Program` and `accounts::interface::Interface`,
 //!   each with `Deref` and `AsRef<AccountInfo>`
+//! - `accounts::sysvar::Sysvar` with `Key`, `AsRef<AccountInfo>`, and
+//!   `Deref` and `DerefMut` to the sysvar
 //! - `system_program::{System, ID}`, with `Id` for `System`
 //! - the error types of `error`, with `ErrorCode` and `ERROR_CODE_OFFSET`
 //! - the macros `require!`, `require_eq!`, `require_neq!`, `require_gt!`,
@@ -256,7 +258,7 @@ pub mod prelude {
     pub use super::{
         access_control, account, accounts::interface::Interface, accounts::program::Program,
         accounts::signer::Signer, accounts::system_account::SystemAccount,
-        accounts::unchecked_account::UncheckedAccount, constant, context::Context, declare_id,
+        accounts::sysvar::Sysvar, accounts::unchecked_account::UncheckedAccount, constant, context::Context, declare_id,
         emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,
         require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq, require_neq,
         source, system_program::System, zero_copy, Accounts, AnchorDeserialize, AnchorSerialize,

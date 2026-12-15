@@ -7,6 +7,7 @@ public import LusternaLib.AnchorLang.Accounts.Interface
 public import LusternaLib.AnchorLang.Accounts.Program
 public import LusternaLib.AnchorLang.Accounts.Signer
 public import LusternaLib.AnchorLang.Accounts.SystemAccount
+public import LusternaLib.AnchorLang.Accounts.Sysvar
 public import LusternaLib.AnchorLang.Accounts.UncheckedAccount
 public import LusternaLib.SolanaProgram.Instruction
 

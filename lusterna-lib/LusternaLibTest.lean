@@ -162,6 +162,17 @@ example (s : anchor_lang.accounts.signer.Signer) :
       ⦃ r => r = (s.info.is_signer, s.info.key) ⦄ := by
   step*
 
+/-- `step*` proves that a write through `deref_mut` of a `Sysvar<Clock>` changes
+the sysvar and keeps the account. -/
+example (s : anchor_lang.accounts.sysvar.Sysvar solana_program.clock.Clock) (slot : U64) :
+    (do
+      let (c, back) ←
+        anchor_lang.accounts.sysvar.Sysvar.Insts.CoreOpsDerefDerefMut.deref_mut
+          ⟨solana_program.clock.Clock.Insts.Solana_programSysvarSysvar.get⟩ s
+      Result.ok (back { c with slot }))
+      ⦃ r => r.account.slot = slot ∧ r.info = s.info ⦄ := by
+  step*
+
 /-- `step*` proves that `System::id` is the key of 32 zero bytes. -/
 example :
     anchor_lang.system_program.System.Insts.Anchor_langId.id

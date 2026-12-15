@@ -1,0 +1,39 @@
+use std::ops::{Deref, DerefMut};
+
+use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
+
+use crate::Key;
+
+/// A sysvar account, with the sysvar `T` that its data holds.
+pub struct Sysvar<'info, T: solana_program::sysvar::Sysvar> {
+    #[allow(dead_code)]
+    info: AccountInfo<'info>,
+    #[allow(dead_code)]
+    account: T,
+}
+
+impl<'info, T: solana_program::sysvar::Sysvar> AsRef<AccountInfo<'info>> for Sysvar<'info, T> {
+    fn as_ref(&self) -> &AccountInfo<'info> {
+        unimplemented!()
+    }
+}
+
+impl<'a, T: solana_program::sysvar::Sysvar> Deref for Sysvar<'a, T> {
+    type Target = T;
+
+    fn deref(&self) -> &Self::Target {
+        unimplemented!()
+    }
+}
+
+impl<'a, T: solana_program::sysvar::Sysvar> DerefMut for Sysvar<'a, T> {
+    fn deref_mut(&mut self) -> &mut Self::Target {
+        unimplemented!()
+    }
+}
+
+impl<'info, T: solana_program::sysvar::Sysvar> Key for Sysvar<'info, T> {
+    fn key(&self) -> Pubkey {
+        unimplemented!()
+    }
+}
