@@ -67,6 +67,18 @@ pub mod stub_anchor_lang {
         stub_accounts::account_loader::pool_key_handler(ctx)
     }
 
+    pub fn pool_total(ctx: Context<ReadPool>) -> Result<u64> {
+        stub_accounts::account_loader::pool_total_handler(ctx)
+    }
+
+    pub fn add_to_pool(ctx: Context<WritePool>, amount: u64) -> Result<()> {
+        stub_accounts::account_loader::add_to_pool_handler(ctx, amount)
+    }
+
+    pub fn init_pool(ctx: Context<WritePool>, authority: Pubkey) -> Result<()> {
+        stub_accounts::account_loader::init_pool_handler(ctx, authority)
+    }
+
     pub fn authority(ctx: Context<Authorized>) -> Result<Pubkey> {
         stub_accounts::signer::authority_handler(ctx)
     }

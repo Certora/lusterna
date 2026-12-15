@@ -21,6 +21,41 @@ pub fn pool_key_handler(ctx: Context<ReadPool>) -> Result<Pubkey> {
     Ok(pool.key())
 }
 
+/// Returns the total of the pool.
+pub fn pool_total_handler(ctx: Context<ReadPool>) -> Result<u64> {
+    let pool = match ctx.accounts.pool.load() {
+        Ok(pool) => pool,
+        Err(e) => return Err(e),
+    };
+    Ok(pool.total)
+}
+
+#[derive(Accounts)]
+pub struct WritePool<'info> {
+    #[account(mut)]
+    pub pool: AccountLoader<'info, Pool>,
+}
+
+/// Adds the amount to the total of the pool.
+pub fn add_to_pool_handler(ctx: Context<WritePool>, amount: u64) -> Result<()> {
+    let mut pool = match ctx.accounts.pool.load_mut() {
+        Ok(pool) => pool,
+        Err(e) => return Err(e),
+    };
+    pool.total += amount;
+    Ok(())
+}
+
+/// Sets the authority of a new pool.
+pub fn init_pool_handler(ctx: Context<WritePool>, authority: Pubkey) -> Result<()> {
+    let mut pool = match ctx.accounts.pool.load_init() {
+        Ok(pool) => pool,
+        Err(e) => return Err(e),
+    };
+    pool.authority = authority;
+    Ok(())
+}
+
 /// Returns the discriminator of `T`.
 pub fn zero_copy_discriminator<T: anchor_lang::ZeroCopy>() -> [u8; 8] {
     T::DISCRIMINATOR

@@ -228,6 +228,45 @@ example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
       ⦃ r => r = l.info.key ⦄ := by
   step*
 
+/-- `load_mut` on a loader whose account is not writable returns
+`AccountNotMutable`. -/
+example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
+    (zeroCopy : anchor_lang.ZeroCopy T) (owner : anchor_lang.Owner T)
+    (h : l.info.is_writable = false) :
+    anchor_lang.accounts.account_loader.AccountLoader.load_mut zeroCopy owner l
+      ⦃ r => ∃ ae, r.1 = .Err (.AnchorError ae) ∧ ae.error_code_number = 3006#u32 ⦄ := by
+  simp [h, read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
+  scalar_tac
+
+/-- `load_mut` on a writable account with the discriminator of `T` returns the
+value of the loader. -/
+example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
+    (zeroCopy : anchor_lang.ZeroCopy T) (owner : anchor_lang.Owner T)
+    (h : l.info.is_writable = true)
+    (hd : zeroCopy.DiscriminatorInst.discriminator = .ok l.discriminator) :
+    anchor_lang.accounts.account_loader.AccountLoader.load_mut zeroCopy owner l
+      ⦃ r => r.1 = .Ok ⟨l.account⟩ ⦄ := by
+  simp [h, hd]
+
+/-- `load` on a loader whose `discriminator` is not the discriminator of `T`
+returns `AccountDiscriminatorMismatch`. -/
+example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
+    (zeroCopy : anchor_lang.ZeroCopy T) (owner : anchor_lang.Owner T) (d : Array U8 8#usize)
+    (hd : zeroCopy.DiscriminatorInst.discriminator = .ok d) (hne : l.discriminator ≠ d) :
+    anchor_lang.accounts.account_loader.AccountLoader.load zeroCopy owner l
+      ⦃ r => ∃ ae, r = .Err (.AnchorError ae) ∧ ae.error_code_number = 3002#u32 ⦄ := by
+  simp [hd, hne, read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
+  scalar_tac
+
+/-- `load_init` on a writable account succeeds only if `discriminator` is 8
+zero bytes. -/
+example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
+    (zeroCopy : anchor_lang.ZeroCopy T) (owner : anchor_lang.Owner T)
+    (h : l.info.is_writable = true) :
+    anchor_lang.accounts.account_loader.AccountLoader.load_init zeroCopy owner l
+      ⦃ r => (∃ v, r.1 = .Ok v) ↔ l.discriminator = Array.repeat 8#usize 0#u8 ⦄ := by
+  by_cases hz : l.discriminator = Array.repeat 8#usize 0#u8 <;> simp [h, hz]
+
 end AnchorLang
 
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the

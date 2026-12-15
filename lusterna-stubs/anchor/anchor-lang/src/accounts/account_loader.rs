@@ -1,8 +1,11 @@
-use std::fmt;
+use std::{
+    cell::{Ref, RefMut},
+    fmt,
+};
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::{Key, Owner, ZeroCopy};
+use crate::{Key, Owner, Result, ZeroCopy};
 
 /// An account, with the value `T` that its data holds without a copy.
 #[derive(Clone)]
@@ -15,6 +18,20 @@ pub struct AccountLoader<'info, T: ZeroCopy + Owner> {
 
 impl<'info, T: ZeroCopy + Owner + fmt::Debug> fmt::Debug for AccountLoader<'info, T> {
     fn fmt(&self, _f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        unimplemented!()
+    }
+}
+
+impl<'info, T: ZeroCopy + Owner> AccountLoader<'info, T> {
+    pub fn load(&self) -> Result<Ref<'_, T>> {
+        unimplemented!()
+    }
+
+    pub fn load_mut(&self) -> Result<RefMut<'_, T>> {
+        unimplemented!()
+    }
+
+    pub fn load_init(&self) -> Result<RefMut<'_, T>> {
         unimplemented!()
     }
 }

@@ -14,8 +14,8 @@
 //! - the traits `AccountSerialize`, `AccountDeserialize`, `AnchorSerialize`,
 //!   `AnchorDeserialize`, `Owner`, `Owners`, `Discriminator` and `ZeroCopy`
 //! - `__private::bytemuck`, the `bytemuck` crate
-//! - `accounts::account_loader::AccountLoader` with `Key` and
-//!   `AsRef<AccountInfo>`
+//! - `accounts::account_loader::AccountLoader` with `load`, `load_mut`,
+//!   `load_init`, `Key` and `AsRef<AccountInfo>`
 //! - `context::Context`
 //! - `accounts::signer::Signer`,
 //!   `accounts::system_account::SystemAccount` and

@@ -153,7 +153,10 @@ def anchor_lang.error.Error.Insts.CoreConvertFromProgramErrorWithOrigin.from
 def U32.Insts.CoreConvertFromErrorCode.from (e : anchor_lang.error.ErrorCode) : Result Std.U32 :=
   .ok (IScalar.hcast .U32 (Discriminant.read_discriminant e))
 
-/-- `<Error as From<ErrorCode>>::from`. The error name and message are empty. -/
+/-- `<Error as From<ErrorCode>>::from`. The error name and message are empty.
+To prove the value of `error_code_number`, unfold `Discriminant.read_discriminant`
+and `anchor_lang.error.ErrorCode.read_discriminant` with `simp`, then close the
+cast with `scalar_tac`. -/
 @[simp, step_simps]
 def anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from
     (e : anchor_lang.error.ErrorCode) : Result anchor_lang.error.Error :=
