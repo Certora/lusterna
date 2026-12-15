@@ -68,7 +68,7 @@ install: build
 
 # Installs and runs `lusterna` on a copy of `tests/fixtures/demo` and checks its output
 # To bill the subscription instead of an approved API key: `env -u ANTHROPIC_API_KEY just integration-test`
-integration-test-run: setup install
+integration-test-run: install
     #!/usr/bin/env bash
     set -euo pipefail
     run_dir="$(mktemp -d)"
@@ -83,7 +83,7 @@ integration-test-run: setup install
 
 # Like `integration-test-run`, but stops the run after each stage and continues it
 # To bill the subscription instead of an approved API key: `env -u ANTHROPIC_API_KEY just integration-test`
-integration-test-continue: setup install
+integration-test-continue: install
     #!/usr/bin/env bash
     set -euo pipefail
     run_dir="$(mktemp -d)"
@@ -100,11 +100,11 @@ integration-test-continue: setup install
     rm -rf "$run_dir"
 
 # Runs translate setup and `extract.sh` on `tests/fixtures/extract`, without agents, and builds the extraction
-extraction-test: setup
+extraction-test:
     PATH="{{ justfile_directory() }}/deps/aeneas/bin:{{ justfile_directory() }}/deps/aeneas/charon/bin:$PATH" cargo test --features test-extraction --test extraction -- --nocapture
 
 # Runs translate setup on each `stub_*` fixture in `tests/fixtures`, without agents, checks it with `cargo check` against the stubs, runs `extract.sh` and builds the extraction
-stubbing-test: setup
+stubbing-test:
     PATH="{{ justfile_directory() }}/deps/aeneas/bin:{{ justfile_directory() }}/deps/aeneas/charon/bin:$PATH" cargo test --features test-extraction --test stubbing -- --nocapture
 
 # Runs `integration-test-run` and `integration-test-continue`

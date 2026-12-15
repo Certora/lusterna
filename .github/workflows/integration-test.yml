@@ -68,4 +68,5 @@ jobs:
           # The `bwrap-userns-restrict` AppArmor profile of Ubuntu 26.04 denies the capabilities that the `claude` sandbox needs inside `bwrap`
           sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict
           npm install -g @anthropic-ai/claude-code
+      - run: just setup
       - run: just integration-test
