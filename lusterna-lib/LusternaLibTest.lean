@@ -1,5 +1,6 @@
 module
 import LusternaLib
+import LusternaLib.AnchorLang
 meta import Aeneas.Extract.Extract
 
 /-!
@@ -122,6 +123,18 @@ example (e : Bool) :
   step*
 
 end ResultMap
+
+section AnchorLang
+open Aeneas
+
+/-- `step*` proves `to_account_info` of a `Signer` through its `AsRef` impl. -/
+example (s : anchor_lang.accounts.signer.Signer) :
+    anchor_lang.ToAccountInfo.Blanket.to_account_info
+      ⟨anchor_lang.accounts.signer.Signer.Insts.CoreConvertAsRefAccountInfo.as_ref⟩ s
+      ⦃ r => r = s.info ⦄ := by
+  step*
+
+end AnchorLang
 
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the
 -- packages it imports. A pattern is the string of a `rust_type`, `rust_const`, `rust_fun`,

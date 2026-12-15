@@ -9,8 +9,11 @@
 //!
 //! The stub has these items of `anchor_lang`:
 //!
-//! - `Result`, and the traits `Accounts`, `AccountsExit` and `Bumps`
+//! - `Result`, and the traits `Accounts`, `AccountsExit`, `Bumps`, `Key`,
+//!   `ToAccountInfo`, `ToAccountInfos` and `ToAccountMetas`
 //! - `context::Context`
+//! - `accounts::signer::Signer` with `Key`, `Deref` and
+//!   `AsRef<AccountInfo>`
 //! - the error types of `error`, with `ErrorCode` and `ERROR_CODE_OFFSET`
 //! - the macros `require!`, `require_eq!`, `require_neq!`, `require_gt!`,
 //!   `require_gte!`, `require_keys_eq!`, `require_keys_neq!`, `err!`, `error!`
@@ -54,6 +57,8 @@ pub use anchor_derive_accounts::Accounts;
 pub use anchor_derive_serde::{AnchorDeserialize, AnchorSerialize};
 pub use solana_program;
 
+use solana_program::{account_info::AccountInfo, instruction::AccountMeta, pubkey::Pubkey};
+
 pub type Result<T> = std::result::Result<T, error::Error>;
 
 pub trait Accounts<'info, B>: Sized {}
@@ -62,6 +67,31 @@ pub trait AccountsExit<'info> {}
 
 pub trait Bumps {
     type Bumps: Sized;
+}
+
+pub trait ToAccountMetas {
+    fn to_account_metas(&self, is_signer: Option<bool>) -> Vec<AccountMeta>;
+}
+
+pub trait ToAccountInfos<'info> {
+    fn to_account_infos(&self) -> Vec<AccountInfo<'info>>;
+}
+
+pub trait ToAccountInfo<'info> {
+    fn to_account_info(&self) -> AccountInfo<'info>;
+}
+
+impl<'info, T> ToAccountInfo<'info> for T
+where
+    T: AsRef<AccountInfo<'info>>,
+{
+    fn to_account_info(&self) -> AccountInfo<'info> {
+        unimplemented!()
+    }
+}
+
+pub trait Key {
+    fn key(&self) -> Pubkey;
 }
 
 /// Returns with the error if the invariant does not hold.
@@ -211,10 +241,11 @@ macro_rules! source {
 
 pub mod prelude {
     pub use super::{
-        access_control, account, constant, context::Context, declare_id, emit, emit_cpi, err,
-        error, error::*, error_code, event, event_cpi, program, require, require_eq, require_gt,
-        require_gte, require_keys_eq, require_keys_neq, require_neq, source, zero_copy, Accounts,
-        AnchorDeserialize, AnchorSerialize, Bumps, Result,
+        access_control, account, accounts::signer::Signer, constant, context::Context, declare_id,
+        emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,
+        require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq, require_neq,
+        source, zero_copy, Accounts, AnchorDeserialize, AnchorSerialize, Bumps, Key, Result,
+        ToAccountInfo, ToAccountInfos, ToAccountMetas,
     };
     pub use solana_program::{
         account_info::{next_account_info, AccountInfo},

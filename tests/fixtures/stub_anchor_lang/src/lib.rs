@@ -36,6 +36,35 @@ pub mod stub_anchor_lang {
         let lamports = first.try_borrow_lamports()?;
         Ok(**lamports)
     }
+
+    /// Returns the key of the authority. Fails unless the authority signed.
+    pub fn authority(ctx: Context<Authorized>) -> Result<Pubkey> {
+        let authority = &ctx.accounts.authority;
+        require!(authority.is_signer, GuardError::Unauthorized);
+        let info = authority.to_account_info();
+        require_keys_eq!(authority.key(), *info.key);
+        Ok(authority.key())
+    }
+}
+
+/// Calls the method of each account trait.
+pub fn account_traits<'info, T>(
+    account: &T,
+) -> (Pubkey, AccountInfo<'info>, Vec<AccountInfo<'info>>, Vec<AccountMeta>)
+where
+    T: Key + ToAccountInfo<'info> + ToAccountInfos<'info> + ToAccountMetas,
+{
+    (
+        account.key(),
+        account.to_account_info(),
+        account.to_account_infos(),
+        account.to_account_metas(None),
+    )
+}
+
+#[derive(Accounts)]
+pub struct Authorized<'info> {
+    pub authority: Signer<'info>,
 }
 
 /// Converts both errors into `Error`, the first with an account name and
