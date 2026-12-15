@@ -56,6 +56,63 @@ def anchor_lang.system_program.cpi (ix : solana_program.instruction.Instruction)
     let e ← anchor_lang.error.Error.Insts.CoreConvertFromProgramError.from e
     .ok (.Err e)
 
+/-- `anchor_lang::system_program::Allocate`. -/
+structure anchor_lang.system_program.Allocate where
+  account_to_allocate : solana_program.account_info.AccountInfo
+
+/-- `<Allocate as ToAccountMetas>::to_account_metas`. -/
+@[simp, step_simps]
+def anchor_lang.system_program.Allocate.Insts.Anchor_langToAccountMetas.to_account_metas
+    (self : anchor_lang.system_program.Allocate) (_is_signer : Option Bool) :
+    Result (alloc.vec.Vec solana_program.instruction.AccountMeta) :=
+  .ok (alloc.vec.Vec.from
+    [anchor_lang.system_program.accountMeta self.account_to_allocate] (by scalar_tac))
+
+/-- `<Allocate as ToAccountInfos>::to_account_infos`. -/
+@[simp, step_simps]
+def anchor_lang.system_program.Allocate.Insts.Anchor_langToAccountInfos.to_account_infos
+    (self : anchor_lang.system_program.Allocate) :
+    Result (alloc.vec.Vec solana_program.account_info.AccountInfo) :=
+  .ok (alloc.vec.Vec.from [self.account_to_allocate] (by scalar_tac))
+
+/-- `anchor_lang::system_program::allocate`. -/
+@[simp, step_simps]
+def anchor_lang.system_program.allocate
+    (ctx : anchor_lang.context.CpiContext anchor_lang.system_program.Allocate)
+    (space : Std.U64) : Result (core.result.Result Unit anchor_lang.error.Error) := do
+  let ix ← solana_program.system_instruction.allocate ctx.accounts.account_to_allocate.key space
+  anchor_lang.system_program.cpi ix
+    (Array.make 1#usize [ctx.accounts.account_to_allocate]).to_slice ctx.signer_seeds
+
+/-- `anchor_lang::system_program::Assign`. -/
+structure anchor_lang.system_program.Assign where
+  account_to_assign : solana_program.account_info.AccountInfo
+
+/-- `<Assign as ToAccountMetas>::to_account_metas`. -/
+@[simp, step_simps]
+def anchor_lang.system_program.Assign.Insts.Anchor_langToAccountMetas.to_account_metas
+    (self : anchor_lang.system_program.Assign) (_is_signer : Option Bool) :
+    Result (alloc.vec.Vec solana_program.instruction.AccountMeta) :=
+  .ok (alloc.vec.Vec.from
+    [anchor_lang.system_program.accountMeta self.account_to_assign] (by scalar_tac))
+
+/-- `<Assign as ToAccountInfos>::to_account_infos`. -/
+@[simp, step_simps]
+def anchor_lang.system_program.Assign.Insts.Anchor_langToAccountInfos.to_account_infos
+    (self : anchor_lang.system_program.Assign) :
+    Result (alloc.vec.Vec solana_program.account_info.AccountInfo) :=
+  .ok (alloc.vec.Vec.from [self.account_to_assign] (by scalar_tac))
+
+/-- `anchor_lang::system_program::assign`. -/
+@[simp, step_simps]
+def anchor_lang.system_program.assign
+    (ctx : anchor_lang.context.CpiContext anchor_lang.system_program.Assign)
+    (owner : solana_program.pubkey.Pubkey) :
+    Result (core.result.Result Unit anchor_lang.error.Error) := do
+  let ix ← solana_program.system_instruction.assign ctx.accounts.account_to_assign.key owner
+  anchor_lang.system_program.cpi ix
+    (Array.make 1#usize [ctx.accounts.account_to_assign]).to_slice ctx.signer_seeds
+
 /-- `anchor_lang::system_program::CreateAccount`. -/
 structure anchor_lang.system_program.CreateAccount where
   «from» : solana_program.account_info.AccountInfo

@@ -16,6 +16,58 @@ impl Id for System {
     }
 }
 
+/// The CPI of the `Allocate` instruction of the System program.
+pub fn allocate<'info>(
+    _ctx: CpiContext<'_, '_, '_, 'info, Allocate<'info>>,
+    _space: u64,
+) -> Result<()> {
+    unimplemented!()
+}
+
+/// The accounts of `allocate`.
+#[derive(Accounts)]
+pub struct Allocate<'info> {
+    pub account_to_allocate: AccountInfo<'info>,
+}
+
+impl<'info> ToAccountMetas for Allocate<'info> {
+    fn to_account_metas(&self, _is_signer: Option<bool>) -> Vec<AccountMeta> {
+        unimplemented!()
+    }
+}
+
+impl<'info> ToAccountInfos<'info> for Allocate<'info> {
+    fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
+        unimplemented!()
+    }
+}
+
+/// The CPI of the `Assign` instruction of the System program.
+pub fn assign<'info>(
+    _ctx: CpiContext<'_, '_, '_, 'info, Assign<'info>>,
+    _owner: &Pubkey,
+) -> Result<()> {
+    unimplemented!()
+}
+
+/// The accounts of `assign`.
+#[derive(Accounts)]
+pub struct Assign<'info> {
+    pub account_to_assign: AccountInfo<'info>,
+}
+
+impl<'info> ToAccountMetas for Assign<'info> {
+    fn to_account_metas(&self, _is_signer: Option<bool>) -> Vec<AccountMeta> {
+        unimplemented!()
+    }
+}
+
+impl<'info> ToAccountInfos<'info> for Assign<'info> {
+    fn to_account_infos(&self) -> Vec<AccountInfo<'info>> {
+        unimplemented!()
+    }
+}
+
 /// The CPI of the `CreateAccount` instruction of the System program.
 pub fn create_account<'info>(
     _ctx: CpiContext<'_, '_, '_, 'info, CreateAccount<'info>>,

@@ -30,7 +30,8 @@
 //!   `AsRef<AccountInfo>`, `AsRef<T>`, `Deref` and `DerefMut` to the account
 //!   data, `into_inner` and `set_inner`
 //! - `system_program::{System, ID}`, with `Id` for `System`
-//! - the CPIs `system_program::{create_account, transfer}`, with their
+//! - the CPIs `system_program::{allocate, assign, create_account, transfer}`,
+//!   with their
 //!   accounts structs and the `ToAccountMetas` and `ToAccountInfos` impls of
 //!   these structs
 //! - `Clone` and `Debug` for these account types and for `System`, as far as
