@@ -210,6 +210,21 @@ example {T : Type} (a : anchor_lang.accounts.account.Account T) (v : T)
       ⦃ r => r = (a.info, v) ⦄ := by
   step*
 
+/-- `step*` proves that a write through `deref_mut` of an `InterfaceAccount`
+changes the value and keeps the account and the owner. -/
+example {T : Type} (a : anchor_lang.accounts.interface_account.InterfaceAccount T) (v : T)
+    (clone : core.clone.Clone T) :
+    (do
+      let (_, back) ←
+        anchor_lang.accounts.interface_account.InterfaceAccount.Insts.CoreOpsDerefDerefMut.deref_mut
+          ⟨⟩ ⟨⟩ clone a
+      let a1 := back v
+      let inner ←
+        anchor_lang.accounts.interface_account.InterfaceAccount.into_inner ⟨⟩ ⟨⟩ clone a1
+      Result.ok (a1.account.info, a1.owner, inner))
+      ⦃ r => r = (a.account.info, a.owner, v) ⦄ := by
+  step*
+
 end AnchorLang
 
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the

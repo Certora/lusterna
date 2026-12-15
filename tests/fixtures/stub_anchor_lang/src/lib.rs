@@ -34,7 +34,7 @@ pub mod stub_accounts;
 pub use context::*;
 pub use error::*;
 pub use stub_accounts::{
-    account::*, interface::*, program::*, signer::*, system_account::*, sysvar::*, unchecked_account::*,
+    account::*, interface::*, interface_account::*, program::*, signer::*, system_account::*, sysvar::*, unchecked_account::*,
 };
 
 declare_id!("US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx");
@@ -57,6 +57,10 @@ pub mod stub_anchor_lang {
 
     pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
         stub_accounts::account::deposit_handler(ctx, amount)
+    }
+
+    pub fn burn(ctx: Context<Burn>, amount: u64) -> Result<()> {
+        stub_accounts::interface_account::burn_handler(ctx, amount)
     }
 
     pub fn authority(ctx: Context<Authorized>) -> Result<Pubkey> {

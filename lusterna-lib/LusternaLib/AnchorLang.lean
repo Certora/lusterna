@@ -7,6 +7,7 @@ public import LusternaLib.AnchorLang.SystemProgram
 public import LusternaLib.AnchorLang.Accounts.Account
 public import LusternaLib.AnchorLang.Accounts.AccountInfo
 public import LusternaLib.AnchorLang.Accounts.Interface
+public import LusternaLib.AnchorLang.Accounts.InterfaceAccount
 public import LusternaLib.AnchorLang.Accounts.Program
 public import LusternaLib.AnchorLang.Accounts.Signer
 public import LusternaLib.AnchorLang.Accounts.SystemAccount
