@@ -12,7 +12,7 @@ gives it, as the `AccountInfo` of the account, and its `AsRef<AccountInfo>`,
 
 @[expose] public section
 
-open Aeneas Aeneas.Std WP
+open Aeneas Aeneas.Std
 
 /-- `anchor_lang::accounts::signer::Signer`. -/
 structure anchor_lang.accounts.signer.Signer where
@@ -20,34 +20,19 @@ structure anchor_lang.accounts.signer.Signer where
   info : solana_program.account_info.AccountInfo
 
 /-- `<Signer as AsRef<AccountInfo>>::as_ref`. -/
+@[simp, step_simps]
 def anchor_lang.accounts.signer.Signer.Insts.CoreConvertAsRefAccountInfo.as_ref
     (self : anchor_lang.accounts.signer.Signer) : Result solana_program.account_info.AccountInfo :=
   .ok self.info
 
-@[step] theorem anchor_lang.accounts.signer.Signer.Insts.CoreConvertAsRefAccountInfo.as_ref_spec
-    (self : anchor_lang.accounts.signer.Signer) :
-    anchor_lang.accounts.signer.Signer.Insts.CoreConvertAsRefAccountInfo.as_ref self
-    ⦃ r => r = self.info ⦄ := by
-  simp [anchor_lang.accounts.signer.Signer.Insts.CoreConvertAsRefAccountInfo.as_ref]
-
 /-- `<Signer as Deref>::deref`. -/
+@[simp, step_simps]
 def anchor_lang.accounts.signer.Signer.Insts.CoreOpsDerefDerefAccountInfo.deref
     (self : anchor_lang.accounts.signer.Signer) : Result solana_program.account_info.AccountInfo :=
   .ok self.info
 
-@[step] theorem anchor_lang.accounts.signer.Signer.Insts.CoreOpsDerefDerefAccountInfo.deref_spec
-    (self : anchor_lang.accounts.signer.Signer) :
-    anchor_lang.accounts.signer.Signer.Insts.CoreOpsDerefDerefAccountInfo.deref self
-    ⦃ r => r = self.info ⦄ := by
-  simp [anchor_lang.accounts.signer.Signer.Insts.CoreOpsDerefDerefAccountInfo.deref]
-
 /-- `<Signer as Key>::key`. -/
+@[simp, step_simps]
 def anchor_lang.accounts.signer.Signer.Insts.Anchor_langKey.key
     (self : anchor_lang.accounts.signer.Signer) : Result solana_program.pubkey.Pubkey :=
   .ok self.info.key
-
-@[step] theorem anchor_lang.accounts.signer.Signer.Insts.Anchor_langKey.key_spec
-    (self : anchor_lang.accounts.signer.Signer) :
-    anchor_lang.accounts.signer.Signer.Insts.Anchor_langKey.key self
-    ⦃ r => r = self.info.key ⦄ := by
-  simp [anchor_lang.accounts.signer.Signer.Insts.Anchor_langKey.key]

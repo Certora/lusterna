@@ -3,6 +3,8 @@ public import LusternaLib.AnchorLang.AccountLoader
 public import LusternaLib.AnchorLang.Context
 public import LusternaLib.AnchorLang.Error
 public import LusternaLib.AnchorLang.Accounts.Signer
+public import LusternaLib.AnchorLang.Accounts.SystemAccount
+public import LusternaLib.AnchorLang.Accounts.UncheckedAccount
 public import LusternaLib.SolanaProgram.Instruction
 
 @[expose] public section

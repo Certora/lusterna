@@ -1,0 +1,31 @@
+use std::ops::Deref;
+
+use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
+
+use crate::Key;
+
+/// An account that the System program owns.
+pub struct SystemAccount<'info> {
+    #[allow(dead_code)]
+    info: AccountInfo<'info>,
+}
+
+impl<'info> AsRef<AccountInfo<'info>> for SystemAccount<'info> {
+    fn as_ref(&self) -> &AccountInfo<'info> {
+        unimplemented!()
+    }
+}
+
+impl<'info> Deref for SystemAccount<'info> {
+    type Target = AccountInfo<'info>;
+
+    fn deref(&self) -> &Self::Target {
+        unimplemented!()
+    }
+}
+
+impl<'info> Key for SystemAccount<'info> {
+    fn key(&self) -> Pubkey {
+        unimplemented!()
+    }
+}

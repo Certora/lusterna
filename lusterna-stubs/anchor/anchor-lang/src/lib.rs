@@ -12,8 +12,10 @@
 //! - `Result`, and the traits `Accounts`, `AccountsExit`, `Bumps`, `Key`,
 //!   `ToAccountInfo`, `ToAccountInfos` and `ToAccountMetas`
 //! - `context::Context`
-//! - `accounts::signer::Signer` with `Key`, `Deref` and
-//!   `AsRef<AccountInfo>`
+//! - `accounts::signer::Signer`,
+//!   `accounts::system_account::SystemAccount` and
+//!   `accounts::unchecked_account::UncheckedAccount`, each with `Key`,
+//!   `Deref` and `AsRef<AccountInfo>`
 //! - the error types of `error`, with `ErrorCode` and `ERROR_CODE_OFFSET`
 //! - the macros `require!`, `require_eq!`, `require_neq!`, `require_gt!`,
 //!   `require_gte!`, `require_keys_eq!`, `require_keys_neq!`, `err!`, `error!`
@@ -241,7 +243,9 @@ macro_rules! source {
 
 pub mod prelude {
     pub use super::{
-        access_control, account, accounts::signer::Signer, constant, context::Context, declare_id,
+        access_control, account, accounts::signer::Signer,
+        accounts::system_account::SystemAccount,
+        accounts::unchecked_account::UncheckedAccount, constant, context::Context, declare_id,
         emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,
         require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq, require_neq,
         source, zero_copy, Accounts, AnchorDeserialize, AnchorSerialize, Bumps, Key, Result,

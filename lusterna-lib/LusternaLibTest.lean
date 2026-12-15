@@ -134,6 +134,15 @@ example (s : anchor_lang.accounts.signer.Signer) :
       ⦃ r => r = s.info ⦄ := by
   step*
 
+/-- `step*` rewrites `deref` and `key` of a `Signer` inside a `do` block. -/
+example (s : anchor_lang.accounts.signer.Signer) :
+    (do
+      let info ← anchor_lang.accounts.signer.Signer.Insts.CoreOpsDerefDerefAccountInfo.deref s
+      let key ← anchor_lang.accounts.signer.Signer.Insts.Anchor_langKey.key s
+      Result.ok (info.is_signer, key))
+      ⦃ r => r = (s.info.is_signer, s.info.key) ⦄ := by
+  step*
+
 end AnchorLang
 
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the

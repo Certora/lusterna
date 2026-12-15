@@ -45,6 +45,19 @@ pub mod stub_anchor_lang {
         require_keys_eq!(authority.key(), *info.key);
         Ok(authority.key())
     }
+
+    /// Returns the lamports of the payer. Fails if the payer is the
+    /// recipient, or if the recipient is not writable.
+    pub fn payer_lamports(ctx: Context<Payment>) -> Result<u64> {
+        let payer = &ctx.accounts.payer;
+        let recipient = &ctx.accounts.recipient;
+        require_keys_neq!(payer.key(), recipient.key());
+        require!(recipient.is_writable, GuardError::Unauthorized);
+        let recipient_info = recipient.to_account_info();
+        require_keys_eq!(*recipient_info.key, recipient.key());
+        let payer_info = payer.to_account_info();
+        Ok(payer_info.lamports() + payer.lamports())
+    }
 }
 
 /// Calls the method of each account trait.
@@ -73,6 +86,13 @@ pub fn with_origins(ae: AnchorError, pe: ProgramErrorWithOrigin) -> (Error, Erro
     let a = Error::from(ae).with_account_name("vault");
     let b = Error::from(pe).with_source(source!());
     (a, b)
+}
+
+#[derive(Accounts)]
+pub struct Payment<'info> {
+    pub payer: SystemAccount<'info>,
+    /// CHECK: the handler checks it.
+    pub recipient: UncheckedAccount<'info>,
 }
 
 #[derive(Accounts)]
