@@ -21,6 +21,9 @@
 //!   with `Key`, `Deref` and `AsRef<AccountInfo>`
 //! - `accounts::sysvar::Sysvar` with `Key`, `AsRef<AccountInfo>`, and
 //!   `Deref` and `DerefMut` to the sysvar
+//! - `accounts::account::Account` with `Key`, `AsRef<AccountInfo>`,
+//!   `AsRef<T>`, `Deref` and `DerefMut` to the account data, `into_inner`
+//!   and `set_inner`
 //! - `system_program::{System, ID}`, with `Id` for `System`
 //! - `Clone` and `Debug` for these account types and for `System`, as far as
 //!   the real crate has them
@@ -291,7 +294,8 @@ macro_rules! source {
 
 pub mod prelude {
     pub use super::{
-        access_control, account, accounts::interface::Interface, accounts::program::Program,
+        access_control, account, accounts::account::Account, accounts::interface::Interface,
+        accounts::program::Program,
         accounts::signer::Signer, accounts::system_account::SystemAccount,
         accounts::sysvar::Sysvar, accounts::unchecked_account::UncheckedAccount, constant, context::Context, declare_id,
         emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,

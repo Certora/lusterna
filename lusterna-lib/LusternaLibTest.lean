@@ -197,6 +197,19 @@ example {T : Type} (p : anchor_lang.accounts.program.Program T) (d : Array U8 8#
       ⦃ r => r = (p.info.key, d) ⦄ := by
   step*
 
+/-- `step*` proves that a write through `deref_mut` of an `Account` changes the
+value and keeps the account, and that `into_inner` returns the value. -/
+example {T : Type} (a : anchor_lang.accounts.account.Account T) (v : T)
+    (clone : core.clone.Clone T) :
+    (do
+      let (_, back) ←
+        anchor_lang.accounts.account.Account.Insts.CoreOpsDerefDerefMut.deref_mut ⟨⟩ ⟨⟩ clone a
+      let a1 := back v
+      let inner ← anchor_lang.accounts.account.Account.into_inner ⟨⟩ ⟨⟩ clone a1
+      Result.ok (a1.info, inner))
+      ⦃ r => r = (a.info, v) ⦄ := by
+  step*
+
 end AnchorLang
 
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the

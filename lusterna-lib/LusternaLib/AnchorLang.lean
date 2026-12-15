@@ -4,6 +4,7 @@ public import LusternaLib.AnchorLang.AccountLoader
 public import LusternaLib.AnchorLang.Context
 public import LusternaLib.AnchorLang.Error
 public import LusternaLib.AnchorLang.SystemProgram
+public import LusternaLib.AnchorLang.Accounts.Account
 public import LusternaLib.AnchorLang.Accounts.AccountInfo
 public import LusternaLib.AnchorLang.Accounts.Interface
 public import LusternaLib.AnchorLang.Accounts.Program
