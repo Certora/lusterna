@@ -67,6 +67,12 @@ def LusternaLib.SolanaProgram.createProgramAddress (seeds : Slice (Slice U8))
 
 namespace solana_program.pubkey.Pubkey
 
+/-- `<Pubkey as Clone>::clone`. -/
+@[simp, step_simps]
+def Insts.CoreCloneClone.clone
+    (self : solana_program.pubkey.Pubkey) : Result solana_program.pubkey.Pubkey :=
+  .ok self
+
 /-- `<Pubkey as PartialEq>::eq`. -/
 def Insts.CoreCmpPartialEqPubkey.eq
     (a b : solana_program.pubkey.Pubkey) : Result Bool :=

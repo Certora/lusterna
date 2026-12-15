@@ -11,13 +11,14 @@
 //!
 //! - `Result`, and the traits `Accounts`, `AccountsExit`, `Bumps`, `Id`,
 //!   `Ids`, `Key`, `ToAccountInfo`, `ToAccountInfos` and `ToAccountMetas`
+//! - the traits `AccountSerialize`, `AccountDeserialize`, `AnchorSerialize`,
+//!   `AnchorDeserialize`, `Owner`, `Owners` and `Discriminator`
 //! - `context::Context`
 //! - `accounts::signer::Signer`,
 //!   `accounts::system_account::SystemAccount` and
-//!   `accounts::unchecked_account::UncheckedAccount`, each with `Key`,
-//!   `Deref` and `AsRef<AccountInfo>`
-//! - `accounts::program::Program` and `accounts::interface::Interface`,
-//!   each with `Deref` and `AsRef<AccountInfo>`
+//!   `accounts::unchecked_account::UncheckedAccount`,
+//!   `accounts::program::Program` and `accounts::interface::Interface`, each
+//!   with `Key`, `Deref` and `AsRef<AccountInfo>`
 //! - `accounts::sysvar::Sysvar` with `Key`, `AsRef<AccountInfo>`, and
 //!   `Deref` and `DerefMut` to the sysvar
 //! - `system_program::{System, ID}`, with `Id` for `System`
@@ -39,8 +40,10 @@
 //! - `Accounts` and `AccountsExit` have no supertraits and no methods: the stub
 //!   `#[derive(Accounts)]` does not implement them.
 //! - `Bumps` does not bound the bumps type by `Debug`.
-//! - `AnchorSerialize` and `AnchorDeserialize` are the derives of the
-//!   `anchor-derive-serde` stub, not the borsh traits.
+//! - `AnchorSerialize` and `AnchorDeserialize` are traits of this crate
+//!   without methods, not the borsh traits, and their derives are those of
+//!   the `anchor-derive-serde` stub.
+//! - `AccountSerialize` and `AccountDeserialize` have no methods.
 //! - The error types hold no text: their text fields are `&'static str` in
 //!   place of `String`, `From<ErrorCode>` leaves the error name and message
 //!   empty, and `with_account_name` and `with_values` take any argument and
@@ -114,6 +117,29 @@ pub trait Key {
 
 impl Key for Pubkey {
     fn key(&self) -> Pubkey {
+        unimplemented!()
+    }
+}
+
+pub trait AccountSerialize {}
+
+pub trait AccountDeserialize: Sized {}
+
+pub trait AnchorSerialize {}
+
+pub trait AnchorDeserialize {}
+
+pub trait Owner {
+    fn owner() -> Pubkey;
+}
+
+pub trait Owners {
+    fn owners() -> &'static [Pubkey];
+}
+
+pub trait Discriminator {
+    const DISCRIMINATOR: [u8; 8];
+    fn discriminator() -> [u8; 8] {
         unimplemented!()
     }
 }
@@ -270,8 +296,9 @@ pub mod prelude {
         accounts::sysvar::Sysvar, accounts::unchecked_account::UncheckedAccount, constant, context::Context, declare_id,
         emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,
         require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq, require_neq,
-        source, system_program::System, zero_copy, Accounts, AnchorDeserialize, AnchorSerialize,
-        Bumps, Id, Key, Result, ToAccountInfo, ToAccountInfos, ToAccountMetas,
+        source, system_program::System, zero_copy, AccountDeserialize, AccountSerialize,
+        Accounts, AnchorDeserialize, AnchorSerialize, Bumps, Id, Key, Owner, Result,
+        ToAccountInfo, ToAccountInfos, ToAccountMetas,
     };
     pub use solana_program::{
         account_info::{next_account_info, AccountInfo},

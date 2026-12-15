@@ -108,3 +108,40 @@ pub fn program_ids<T: Id, U: anchor_lang::Ids>() -> (Pubkey, usize) {
 pub fn key_of_pubkey(key: &Pubkey) -> Pubkey {
     key.key()
 }
+
+/// An account of this program.
+#[account]
+pub struct Vault {
+    pub authority: Pubkey,
+    pub amount: u64,
+}
+
+/// Returns the owner of `T` and its discriminator, once from `DISCRIMINATOR`
+/// and once from `discriminator`.
+pub fn owner_and_discriminator<T: Owner + anchor_lang::Discriminator>() -> (Pubkey, [u8; 8], [u8; 8])
+{
+    (T::owner(), T::DISCRIMINATOR, T::discriminator())
+}
+
+/// Returns the owner and the discriminator of `Vault`.
+pub fn vault_owner_and_discriminator() -> (Pubkey, [u8; 8], [u8; 8]) {
+    owner_and_discriminator::<Vault>()
+}
+
+/// Returns the number of owners of `T`.
+pub fn owners_len<T: anchor_lang::Owners>() -> usize {
+    T::owners().len()
+}
+
+/// Returns the value. `T` has every serialization trait.
+pub fn serializable<T>(value: T) -> T
+where
+    T: AccountSerialize + AccountDeserialize + AnchorSerialize + AnchorDeserialize,
+{
+    value
+}
+
+/// Returns the vault, through `serializable`.
+pub fn serializable_vault(vault: Vault) -> Vault {
+    serializable(vault)
+}

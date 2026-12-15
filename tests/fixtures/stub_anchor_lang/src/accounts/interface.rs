@@ -25,6 +25,11 @@ pub fn token_program_key_handler(ctx: Context<WithTokenProgram>) -> Result<Pubke
     Ok(*info.key)
 }
 
+/// Returns the key of the program account, through `Key`.
+pub fn interface_key<T: AccountDeserialize>(interface: &Interface<T>) -> Pubkey {
+    interface.key()
+}
+
 /// Clones the account.
 pub fn clone_interface<'info>(
     interface: &Interface<'info, TokenPrograms>,

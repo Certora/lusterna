@@ -17,6 +17,11 @@ pub fn system_program_key_handler(ctx: Context<WithSystemProgram>) -> Result<Pub
     Ok(*info.key)
 }
 
+/// Returns the key of the program account, through `Key`.
+pub fn program_key<T: AccountDeserialize>(program: &Program<T>) -> Pubkey {
+    program.key()
+}
+
 /// Clones the account.
 pub fn clone_program<'info>(program: &Program<'info, System>) -> Program<'info, System> {
     program.clone()

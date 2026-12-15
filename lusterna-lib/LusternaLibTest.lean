@@ -188,6 +188,15 @@ example :
   step*
   simp [anchor_lang.error.Error.withCompared]
 
+/-- `step*` rewrites `key` of a `Program` and the default `discriminator`. -/
+example {T : Type} (p : anchor_lang.accounts.program.Program T) (d : Array U8 8#usize) :
+    (do
+      let key ← anchor_lang.accounts.program.Program.Insts.Anchor_langKey.key ⟨⟩ p
+      let a ← anchor_lang.Discriminator.discriminator.default (Self := T) ⟨.ok d, .ok d⟩
+      Result.ok (key, a))
+      ⦃ r => r = (p.info.key, d) ⦄ := by
+  step*
+
 end AnchorLang
 
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the
