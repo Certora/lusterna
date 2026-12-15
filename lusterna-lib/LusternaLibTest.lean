@@ -181,6 +181,20 @@ example :
   step*
   simp [anchor_lang.error.Error.withCompared]
 
+/-- `step*` proves that `CpiContext::new` sets no signer seeds and that
+`with_signer` and `with_remaining_accounts` set their field only. -/
+example {T : Type} (metas : anchor_lang.ToAccountMetas T) (infos : anchor_lang.ToAccountInfos T)
+    (program : solana_program.account_info.AccountInfo) (accounts : T)
+    (seeds : Slice (Slice (Slice U8)))
+    (ra : alloc.vec.Vec solana_program.account_info.AccountInfo) :
+    (do
+      let c ← anchor_lang.context.CpiContext.new metas infos program accounts
+      let c1 ← anchor_lang.context.CpiContext.with_signer metas infos c seeds
+      let c2 ← anchor_lang.context.CpiContext.with_remaining_accounts metas infos c1 ra
+      Result.ok (c.signer_seeds.length, c2))
+      ⦃ r => r = (0, { accounts, remaining_accounts := ra, program, signer_seeds := seeds }) ⦄ := by
+  step*
+
 /-- `step*` rewrites `key` of a `Program` and the default `discriminator`. -/
 example {T : Type} (p : anchor_lang.accounts.program.Program T) (d : Array U8 8#usize) :
     (do

@@ -16,7 +16,8 @@
 //! - `__private::bytemuck`, the `bytemuck` crate
 //! - `accounts::account_loader::AccountLoader` with `load`, `load_mut`,
 //!   `load_init`, `Key` and `AsRef<AccountInfo>`
-//! - `context::Context`
+//! - `context::Context`, and `context::CpiContext` with `new`,
+//!   `new_with_signer`, `with_signer` and `with_remaining_accounts`
 //! - `accounts::signer::Signer`,
 //!   `accounts::system_account::SystemAccount` and
 //!   `accounts::unchecked_account::UncheckedAccount`,
@@ -314,7 +315,7 @@ pub mod prelude {
         accounts::account_loader::AccountLoader, accounts::interface::Interface,
         accounts::interface_account::InterfaceAccount, accounts::program::Program,
         accounts::signer::Signer, accounts::system_account::SystemAccount,
-        accounts::sysvar::Sysvar, accounts::unchecked_account::UncheckedAccount, constant, context::Context, declare_id,
+        accounts::sysvar::Sysvar, accounts::unchecked_account::UncheckedAccount, constant, context::Context, context::CpiContext, declare_id,
         emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,
         require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq, require_neq,
         source, system_program::System, zero_copy, AccountDeserialize, AccountSerialize,
