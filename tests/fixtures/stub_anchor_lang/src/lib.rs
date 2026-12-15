@@ -38,6 +38,14 @@ pub mod stub_anchor_lang {
     }
 }
 
+/// Converts both errors into `Error`, the first with an account name and
+/// the second with a source location.
+pub fn with_origins(ae: AnchorError, pe: ProgramErrorWithOrigin) -> (Error, Error) {
+    let a = Error::from(ae).with_account_name("vault");
+    let b = Error::from(pe).with_source(source!());
+    (a, b)
+}
+
 #[derive(Accounts)]
 pub struct Initialize {}
 

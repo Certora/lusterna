@@ -3,8 +3,7 @@
 //!
 //! Charon builds the target crate with this crate in place of `anchor-lang`.
 //! The types are written out. The functions have no body, and the Lean model
-//! gives them their meaning, except the items in `transparent` of
-//! `stubs.toml`, whose bodies Aeneas translates.
+//! gives them their meaning.
 //!
 //! # Items
 //!

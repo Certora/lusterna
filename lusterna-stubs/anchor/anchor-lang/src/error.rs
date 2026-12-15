@@ -112,85 +112,55 @@ pub enum ComparedValues {
 }
 
 impl From<AnchorError> for Error {
-    fn from(ae: AnchorError) -> Self {
-        Error::AnchorError(Box::new(ae))
+    fn from(_ae: AnchorError) -> Self {
+        unimplemented!()
     }
 }
 
 impl From<ProgramError> for Error {
-    fn from(e: ProgramError) -> Self {
-        Error::ProgramError(Box::new(e.into()))
+    fn from(_e: ProgramError) -> Self {
+        unimplemented!()
     }
 }
 
 impl From<ProgramErrorWithOrigin> for Error {
-    fn from(pe: ProgramErrorWithOrigin) -> Self {
-        Error::ProgramError(Box::new(pe))
+    fn from(_pe: ProgramErrorWithOrigin) -> Self {
+        unimplemented!()
     }
 }
 
 impl From<ErrorCode> for Error {
-    fn from(e: ErrorCode) -> Self {
-        Error::AnchorError(Box::new(AnchorError {
-            error_name: "",
-            error_code_number: e.into(),
-            error_msg: "",
-            error_origin: None,
-            compared_values: None,
-        }))
+    fn from(_e: ErrorCode) -> Self {
+        unimplemented!()
     }
 }
 
 impl From<ErrorCode> for u32 {
-    fn from(e: ErrorCode) -> u32 {
-        e as u32
+    fn from(_e: ErrorCode) -> u32 {
+        unimplemented!()
     }
 }
 
 impl From<ProgramError> for ProgramErrorWithOrigin {
-    fn from(program_error: ProgramError) -> Self {
-        ProgramErrorWithOrigin {
-            program_error,
-            error_origin: None,
-            compared_values: None,
-        }
+    fn from(_program_error: ProgramError) -> Self {
+        unimplemented!()
     }
 }
 
 impl Error {
-    pub fn with_account_name(mut self, _account_name: impl Sized) -> Self {
-        let origin = Some(ErrorOrigin::AccountName(""));
-        match &mut self {
-            Error::AnchorError(ae) => ae.error_origin = origin,
-            Error::ProgramError(pe) => pe.error_origin = origin,
-        }
-        self
+    pub fn with_account_name(self, _account_name: impl Sized) -> Self {
+        unimplemented!()
     }
 
-    pub fn with_source(mut self, source: Source) -> Self {
-        let origin = Some(ErrorOrigin::Source(source));
-        match &mut self {
-            Error::AnchorError(ae) => ae.error_origin = origin,
-            Error::ProgramError(pe) => pe.error_origin = origin,
-        }
-        self
+    pub fn with_source(self, _source: Source) -> Self {
+        unimplemented!()
     }
 
-    pub fn with_pubkeys(mut self, pubkeys: (Pubkey, Pubkey)) -> Self {
-        let values = Some(ComparedValues::Pubkeys([pubkeys.0, pubkeys.1]));
-        match &mut self {
-            Error::AnchorError(ae) => ae.compared_values = values,
-            Error::ProgramError(pe) => pe.compared_values = values,
-        }
-        self
+    pub fn with_pubkeys(self, _pubkeys: (Pubkey, Pubkey)) -> Self {
+        unimplemented!()
     }
 
-    pub fn with_values(mut self, _values: (impl Sized, impl Sized)) -> Self {
-        let values = Some(ComparedValues::Values(["", ""]));
-        match &mut self {
-            Error::AnchorError(ae) => ae.compared_values = values,
-            Error::ProgramError(pe) => pe.compared_values = values,
-        }
-        self
+    pub fn with_values(self, _values: (impl Sized, impl Sized)) -> Self {
+        unimplemented!()
     }
 }
