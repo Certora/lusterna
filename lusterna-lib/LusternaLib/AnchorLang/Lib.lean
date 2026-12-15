@@ -75,6 +75,12 @@ def anchor_lang.Discriminator.discriminator.default {Self : Type _}
     (DiscriminatorInst : anchor_lang.Discriminator Self) : Result (Array U8 8#usize) :=
   DiscriminatorInst.DISCRIMINATOR
 
+/-- `anchor_lang::ZeroCopy`. -/
+structure anchor_lang.ZeroCopy (Self : Type _) where
+  DiscriminatorInst : anchor_lang.Discriminator Self
+  coremarkerCopyInst : core.marker.Copy Self
+  corecloneCloneInst : core.clone.Clone Self
+
 /-- `<Pubkey as Key>::key`. -/
 @[simp, step_simps]
 def solana_program.pubkey.Pubkey.Insts.Anchor_langKey.key

@@ -12,7 +12,10 @@
 //! - `Result`, and the traits `Accounts`, `AccountsExit`, `Bumps`, `Id`,
 //!   `Ids`, `Key`, `ToAccountInfo`, `ToAccountInfos` and `ToAccountMetas`
 //! - the traits `AccountSerialize`, `AccountDeserialize`, `AnchorSerialize`,
-//!   `AnchorDeserialize`, `Owner`, `Owners` and `Discriminator`
+//!   `AnchorDeserialize`, `Owner`, `Owners`, `Discriminator` and `ZeroCopy`
+//! - `__private::bytemuck`, the `bytemuck` crate
+//! - `accounts::account_loader::AccountLoader` with `Key` and
+//!   `AsRef<AccountInfo>`
 //! - `context::Context`
 //! - `accounts::signer::Signer`,
 //!   `accounts::system_account::SystemAccount` and
@@ -48,6 +51,12 @@
 //!   without methods, not the borsh traits, and their derives are those of
 //!   the `anchor-derive-serde` stub.
 //! - `AccountSerialize` and `AccountDeserialize` have no methods.
+//! - `ZeroCopy` does not have the supertraits `Zeroable` and `Pod` of
+//!   `bytemuck`. Aeneas translates the `bytemuck` traits with the target
+//!   crate, so the Lean model of `ZeroCopy` cannot name them. A function
+//!   that is generic over `T: ZeroCopy` and passes `T` to a `bytemuck`
+//!   function does not compile against the stub. `#[account(zero_copy)]`
+//!   still implements `Zeroable` and `Pod` for the struct.
 //! - The error types hold no text: their text fields are `&'static str` in
 //!   place of `String`, `From<ErrorCode>` leaves the error name and message
 //!   empty, and `with_account_name` and `with_values` take any argument and
@@ -146,6 +155,12 @@ pub trait Discriminator {
     fn discriminator() -> [u8; 8] {
         unimplemented!()
     }
+}
+
+pub trait ZeroCopy: Discriminator + Copy + Clone {}
+
+pub mod __private {
+    pub use bytemuck;
 }
 
 /// Returns with the error if the invariant does not hold.
@@ -295,7 +310,8 @@ macro_rules! source {
 
 pub mod prelude {
     pub use super::{
-        access_control, account, accounts::account::Account, accounts::interface::Interface,
+        access_control, account, accounts::account::Account,
+        accounts::account_loader::AccountLoader, accounts::interface::Interface,
         accounts::interface_account::InterfaceAccount, accounts::program::Program,
         accounts::signer::Signer, accounts::system_account::SystemAccount,
         accounts::sysvar::Sysvar, accounts::unchecked_account::UncheckedAccount, constant, context::Context, declare_id,

@@ -34,7 +34,7 @@ pub mod stub_accounts;
 pub use context::*;
 pub use error::*;
 pub use stub_accounts::{
-    account::*, interface::*, interface_account::*, program::*, signer::*, system_account::*, sysvar::*, unchecked_account::*,
+    account::*, account_loader::*, interface::*, interface_account::*, program::*, signer::*, system_account::*, sysvar::*, unchecked_account::*,
 };
 
 declare_id!("US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx");
@@ -61,6 +61,10 @@ pub mod stub_anchor_lang {
 
     pub fn burn(ctx: Context<Burn>, amount: u64) -> Result<()> {
         stub_accounts::interface_account::burn_handler(ctx, amount)
+    }
+
+    pub fn pool_key(ctx: Context<ReadPool>) -> Result<Pubkey> {
+        stub_accounts::account_loader::pool_key_handler(ctx)
     }
 
     pub fn authority(ctx: Context<Authorized>) -> Result<Pubkey> {

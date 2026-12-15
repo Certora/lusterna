@@ -19,4 +19,5 @@ anchor-attribute-event = { path = "../anchor-attribute-event" }
 anchor-attribute-program = { path = "../anchor-attribute-program" }
 anchor-derive-accounts = { path = "../anchor-derive-accounts" }
 anchor-derive-serde = { path = "../anchor-derive-serde" }
+bytemuck = "1"
 solana-program = { path = "../../solana-program" }

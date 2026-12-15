@@ -218,6 +218,16 @@ example {T : Type} (a : anchor_lang.accounts.interface_account.InterfaceAccount 
       ⦃ r => r = (a.account.info, a.owner, v) ⦄ := by
   step*
 
+/-- `step*` rewrites `clone` and `key` of an `AccountLoader`. -/
+example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
+    (zeroCopy : anchor_lang.ZeroCopy T) (owner : anchor_lang.Owner T) :
+    (do
+      let l1 ← anchor_lang.accounts.account_loader.AccountLoader.Insts.CoreCloneClone.clone
+        zeroCopy.corecloneCloneInst zeroCopy owner l
+      anchor_lang.accounts.account_loader.AccountLoader.Insts.Anchor_langKey.key zeroCopy owner l1)
+      ⦃ r => r = l.info.key ⦄ := by
+  step*
+
 end AnchorLang
 
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the

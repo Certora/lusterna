@@ -84,6 +84,7 @@ dependencies = [
  "anchor-attribute-program",
  "anchor-derive-accounts",
  "anchor-derive-serde",
+ "bytemuck",
  "solana-program",
 ]
 
