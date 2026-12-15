@@ -195,6 +195,23 @@ example {T : Type} (metas : anchor_lang.ToAccountMetas T) (infos : anchor_lang.T
       ⦃ r => r = (0, { accounts, remaining_accounts := ra, program, signer_seeds := seeds }) ⦄ := by
   step*
 
+/-- `system_program::transfer` succeeds exactly when `invoke_signed` succeeds on
+the instruction of `system_instruction::transfer`, the two accounts and the
+signer seeds of the `CpiContext`. -/
+example (ctx : anchor_lang.context.CpiContext anchor_lang.system_program.Transfer)
+    (lamports : U64) :
+    (do
+      let ix ← solana_program.system_instruction.transfer ctx.accounts.from.key
+        ctx.accounts.to.key lamports
+      let native ← solana_program.program.invoke_signed ix
+        (Array.make 2#usize [ctx.accounts.from, ctx.accounts.to]).to_slice ctx.signer_seeds
+      let r ← anchor_lang.system_program.transfer ctx lamports
+      Result.ok (native, r))
+      ⦃ p => p.1 = .Ok () ↔ p.2 = .Ok () ⦄ := by
+  simp [anchor_lang.system_program.cpi, solana_program.system_instruction.transfer,
+    solana_program.system_instruction.instruction, solana_program.system_program.id]
+  split <;> simp_all
+
 /-- `step*` rewrites `key` of a `Program` and the default `discriminator`. -/
 example {T : Type} (p : anchor_lang.accounts.program.Program T) (d : Array U8 8#usize) :
     (do

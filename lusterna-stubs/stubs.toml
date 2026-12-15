@@ -56,6 +56,8 @@ transparent = [
   "anchor_lang::error::ErrorOrigin",
   "anchor_lang::error::Source",
   "anchor_lang::error::ComparedValues",
+  "anchor_lang::system_program::CreateAccount",
+  "anchor_lang::system_program::Transfer",
 ]
 
 [[stub]]
