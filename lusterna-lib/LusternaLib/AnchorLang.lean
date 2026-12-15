@@ -3,6 +3,7 @@ public import LusternaLib.AnchorLang.AccountLoader
 public import LusternaLib.AnchorLang.Context
 public import LusternaLib.AnchorLang.Error
 public import LusternaLib.AnchorLang.SystemProgram
+public import LusternaLib.AnchorLang.Accounts.AccountInfo
 public import LusternaLib.AnchorLang.Accounts.Interface
 public import LusternaLib.AnchorLang.Accounts.Program
 public import LusternaLib.AnchorLang.Accounts.Signer
@@ -43,6 +44,12 @@ structure anchor_lang.Ids (Self : Type _) where
 /-- `anchor_lang::Key`. -/
 structure anchor_lang.Key (Self : Type _) where
   key : Self → Result solana_program.pubkey.Pubkey
+
+/-- `<Pubkey as Key>::key`. -/
+@[simp, step_simps]
+def solana_program.pubkey.Pubkey.Insts.Anchor_langKey.key
+    (self : solana_program.pubkey.Pubkey) : Result solana_program.pubkey.Pubkey :=
+  .ok self
 
 /-- `<T as ToAccountInfo>::to_account_info` for `T: AsRef<AccountInfo>`. -/
 @[step_simps]

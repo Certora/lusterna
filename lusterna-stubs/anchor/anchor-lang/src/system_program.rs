@@ -7,6 +7,7 @@ pub use solana_program::system_program::ID;
 use crate::Id;
 
 /// The System program.
+#[derive(Debug, Clone)]
 pub struct System;
 
 impl Id for System {

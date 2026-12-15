@@ -13,8 +13,8 @@
 //!
 //! - `account_info::AccountInfo` with `lamports`, `data_len`,
 //!   `data_is_empty`, `try_borrow_lamports`, `try_borrow_mut_lamports`,
-//!   `try_borrow_data`, `try_borrow_mut_data`, `assign`, `realloc` and
-//!   `AsRef<AccountInfo>`, and `account_info::next_account_info`
+//!   `try_borrow_data`, `try_borrow_mut_data`, `assign`, `realloc`,
+//!   `AsRef<AccountInfo>` and `Debug`, and `account_info::next_account_info`
 //! - `pubkey::Pubkey` with `new_from_array`, `to_bytes`,
 //!   `find_program_address`, `create_program_address` and `AsRef<[u8]>`, and
 //!   `pubkey::PubkeyError`

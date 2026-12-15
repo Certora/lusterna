@@ -1,12 +1,19 @@
-use std::{marker::PhantomData, ops::Deref};
+use std::{fmt, marker::PhantomData, ops::Deref};
 
 use solana_program::account_info::AccountInfo;
 
 /// The account of the program `T`.
+#[derive(Clone)]
 pub struct Program<'info, T> {
     #[allow(dead_code)]
     info: AccountInfo<'info>,
     _phantom: PhantomData<T>,
+}
+
+impl<'info, T: fmt::Debug> fmt::Debug for Program<'info, T> {
+    fn fmt(&self, _f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        unimplemented!()
+    }
 }
 
 impl<'info, T> AsRef<AccountInfo<'info>> for Program<'info, T> {

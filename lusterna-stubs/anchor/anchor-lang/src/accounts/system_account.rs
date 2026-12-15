@@ -5,6 +5,7 @@ use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 use crate::Key;
 
 /// An account that the System program owns.
+#[derive(Debug, Clone)]
 pub struct SystemAccount<'info> {
     #[allow(dead_code)]
     info: AccountInfo<'info>,

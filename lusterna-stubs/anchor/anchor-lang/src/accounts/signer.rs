@@ -5,6 +5,7 @@ use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 use crate::Key;
 
 /// An account that signed the transaction.
+#[derive(Debug, Clone)]
 pub struct Signer<'info> {
     #[allow(dead_code)]
     info: AccountInfo<'info>,

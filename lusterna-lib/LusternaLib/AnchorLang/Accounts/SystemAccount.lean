@@ -19,6 +19,13 @@ structure anchor_lang.accounts.system_account.SystemAccount where
   /-- The account. -/
   info : solana_program.account_info.AccountInfo
 
+/-- `<SystemAccount as Clone>::clone`. -/
+@[simp, step_simps]
+def anchor_lang.accounts.system_account.SystemAccount.Insts.CoreCloneClone.clone
+    (self : anchor_lang.accounts.system_account.SystemAccount) :
+    Result anchor_lang.accounts.system_account.SystemAccount :=
+  .ok self
+
 /-- `<SystemAccount as AsRef<AccountInfo>>::as_ref`. -/
 @[simp, step_simps]
 def anchor_lang.accounts.system_account.SystemAccount.Insts.CoreConvertAsRefAccountInfo.as_ref

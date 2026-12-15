@@ -3,6 +3,7 @@ use std::{marker::PhantomData, ops::Deref};
 use solana_program::account_info::AccountInfo;
 
 /// The account of one of the programs `T`.
+#[derive(Clone)]
 pub struct Interface<'info, T> {
     #[allow(dead_code)]
     info: AccountInfo<'info>,

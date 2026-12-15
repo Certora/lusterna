@@ -22,6 +22,14 @@ structure anchor_lang.accounts.sysvar.Sysvar (T : Type _) where
   /-- The sysvar that the data of the account holds. -/
   account : T
 
+/-- `<Sysvar<T> as Clone>::clone`. -/
+@[simp, step_simps]
+def anchor_lang.accounts.sysvar.Sysvar.Insts.CoreCloneClone.clone {T : Type _}
+    (_solana_programsysvarSysvarInst : solana_program.sysvar.Sysvar T)
+    (self : anchor_lang.accounts.sysvar.Sysvar T) :
+    Result (anchor_lang.accounts.sysvar.Sysvar T) :=
+  .ok self
+
 /-- `<Sysvar<T> as AsRef<AccountInfo>>::as_ref`. -/
 @[simp, step_simps]
 def anchor_lang.accounts.sysvar.Sysvar.Insts.CoreConvertAsRefAccountInfo.as_ref {T : Type _}

@@ -15,6 +15,12 @@ open Aeneas Aeneas.Std
 /-- `anchor_lang::system_program::System`. -/
 structure anchor_lang.system_program.System where
 
+/-- `<System as Clone>::clone`. -/
+@[simp, step_simps]
+def anchor_lang.system_program.System.Insts.CoreCloneClone.clone
+    (self : anchor_lang.system_program.System) : Result anchor_lang.system_program.System :=
+  .ok self
+
 /-- `<System as Id>::id`: the id of the System program. -/
 @[simp, step_simps]
 def anchor_lang.system_program.System.Insts.Anchor_langId.id :

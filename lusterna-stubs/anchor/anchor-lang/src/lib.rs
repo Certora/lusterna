@@ -21,6 +21,9 @@
 //! - `accounts::sysvar::Sysvar` with `Key`, `AsRef<AccountInfo>`, and
 //!   `Deref` and `DerefMut` to the sysvar
 //! - `system_program::{System, ID}`, with `Id` for `System`
+//! - `Clone` and `Debug` for these account types and for `System`, as far as
+//!   the real crate has them
+//! - `Key` for `AccountInfo` and for `Pubkey`
 //! - the error types of `error`, with `ErrorCode` and `ERROR_CODE_OFFSET`
 //! - the macros `require!`, `require_eq!`, `require_neq!`, `require_gt!`,
 //!   `require_gte!`, `require_keys_eq!`, `require_keys_neq!`, `err!`, `error!`
@@ -107,6 +110,12 @@ pub trait Ids {
 
 pub trait Key {
     fn key(&self) -> Pubkey;
+}
+
+impl Key for Pubkey {
+    fn key(&self) -> Pubkey {
+        unimplemented!()
+    }
 }
 
 /// Returns with the error if the invariant does not hold.

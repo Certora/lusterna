@@ -19,6 +19,12 @@ structure anchor_lang.accounts.signer.Signer where
   /-- The account. -/
   info : solana_program.account_info.AccountInfo
 
+/-- `<Signer as Clone>::clone`. -/
+@[simp, step_simps]
+def anchor_lang.accounts.signer.Signer.Insts.CoreCloneClone.clone
+    (self : anchor_lang.accounts.signer.Signer) : Result anchor_lang.accounts.signer.Signer :=
+  .ok self
+
 /-- `<Signer as AsRef<AccountInfo>>::as_ref`. -/
 @[simp, step_simps]
 def anchor_lang.accounts.signer.Signer.Insts.CoreConvertAsRefAccountInfo.as_ref

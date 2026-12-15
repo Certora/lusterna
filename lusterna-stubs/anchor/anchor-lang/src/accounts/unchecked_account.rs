@@ -5,6 +5,7 @@ use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 use crate::Key;
 
 /// An account that Anchor does not check.
+#[derive(Debug, Clone)]
 pub struct UncheckedAccount<'info> {
     #[allow(dead_code)]
     info: AccountInfo<'info>,

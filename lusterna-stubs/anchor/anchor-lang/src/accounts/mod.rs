@@ -1,5 +1,6 @@
 //! The account wrapper types of the fields of an accounts struct.
 
+pub mod account_info;
 pub mod interface;
 pub mod program;
 pub mod signer;

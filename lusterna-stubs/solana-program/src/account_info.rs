@@ -79,6 +79,12 @@ pub struct AccountInfo<'a> {
     pub executable: bool,
 }
 
+impl<'a> std::fmt::Debug for AccountInfo<'a> {
+    fn fmt(&self, _f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        unimplemented!()
+    }
+}
+
 impl<'a> AccountInfo<'a> {
     pub fn lamports(&self) -> u64 {
         unimplemented!()

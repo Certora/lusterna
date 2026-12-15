@@ -18,6 +18,13 @@ structure anchor_lang.accounts.program.Program (T : Type _) where
   /-- The account. -/
   info : solana_program.account_info.AccountInfo
 
+/-- `<Program<T> as Clone>::clone`. -/
+@[simp, step_simps]
+def anchor_lang.accounts.program.Program.Insts.CoreCloneClone.clone {T : Type _}
+    (_corecloneCloneInst : core.clone.Clone T) (self : anchor_lang.accounts.program.Program T) :
+    Result (anchor_lang.accounts.program.Program T) :=
+  .ok self
+
 /-- `<Program<T> as AsRef<AccountInfo>>::as_ref`. -/
 @[simp, step_simps]
 def anchor_lang.accounts.program.Program.Insts.CoreConvertAsRefAccountInfo.as_ref {T : Type _}

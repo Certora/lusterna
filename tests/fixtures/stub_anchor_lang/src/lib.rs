@@ -95,7 +95,37 @@ pub struct ReadClock<'info> {
     pub clock: Sysvar<'info, Clock>,
 }
 
+/// Clones each account.
+pub fn clones<'info>(
+    authorized: &Authorized<'info>,
+    payment: &Payment<'info>,
+    programs: &Programs<'info>,
+    read_clock: &ReadClock<'info>,
+) -> (
+    Signer<'info>,
+    SystemAccount<'info>,
+    UncheckedAccount<'info>,
+    Program<'info, System>,
+    Interface<'info, TokenPrograms>,
+    Sysvar<'info, Clock>,
+) {
+    (
+        authorized.authority.clone(),
+        payment.payer.clone(),
+        payment.recipient.clone(),
+        programs.system_program.clone(),
+        programs.token_program.clone(),
+        read_clock.clock.clone(),
+    )
+}
+
+/// Returns the key of the account and the key itself, through `Key`.
+pub fn keys(info: &AccountInfo, key: &Pubkey) -> (Pubkey, Pubkey) {
+    (info.key(), key.key())
+}
+
 /// The programs that `Programs::token_program` accepts.
+#[derive(Clone)]
 pub struct TokenPrograms;
 
 impl anchor_lang::Ids for TokenPrograms {

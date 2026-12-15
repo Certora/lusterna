@@ -19,6 +19,13 @@ structure anchor_lang.accounts.unchecked_account.UncheckedAccount where
   /-- The account. -/
   info : solana_program.account_info.AccountInfo
 
+/-- `<UncheckedAccount as Clone>::clone`. -/
+@[simp, step_simps]
+def anchor_lang.accounts.unchecked_account.UncheckedAccount.Insts.CoreCloneClone.clone
+    (self : anchor_lang.accounts.unchecked_account.UncheckedAccount) :
+    Result anchor_lang.accounts.unchecked_account.UncheckedAccount :=
+  .ok self
+
 /-- `<UncheckedAccount as AsRef<AccountInfo>>::as_ref`. -/
 @[simp, step_simps]
 def
