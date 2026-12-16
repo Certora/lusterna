@@ -17,6 +17,12 @@ pub fn variant_index(error: &PubkeyError) -> u32 {
     }
 }
 
+pub const TREASURY: Pubkey = solana_program::pubkey!("US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx");
+
+pub fn is_treasury(key: &Pubkey) -> bool {
+    *key == TREASURY
+}
+
 pub fn is_owner(owner: &Pubkey, signer: &Pubkey) -> bool {
     owner == signer
 }

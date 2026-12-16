@@ -26,7 +26,7 @@
 //! - `program::{invoke, invoke_signed}`
 //! - `system_instruction::{create_account, assign, transfer, allocate}`
 //! - `system_program::{ID, check_id, id}`
-//! - `declare_id!`, `entrypoint!` and `msg!`
+//! - `declare_id!`, `pubkey!`, `entrypoint!` and `msg!`
 //!
 //! # Changes
 //!
@@ -60,3 +60,4 @@ pub mod system_program;
 pub mod sysvar;
 
 pub use solana_sdk_macro::program_declare_id as declare_id;
+pub use solana_sdk_macro::program_pubkey as pubkey;
