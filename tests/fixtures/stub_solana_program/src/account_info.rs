@@ -4,7 +4,7 @@ use std::{cell::RefCell, rc::Rc};
 #[cfg(feature = "lusterna")]
 use solana_program::account_info::{Data, Lamports};
 use solana_program::{
-    account_info::{next_account_info, AccountInfo},
+    account_info::{AccountInfo, next_account_info},
     program_error::ProgramError,
     pubkey::Pubkey,
 };
@@ -45,6 +45,10 @@ pub fn account<'a>(
         is_writable,
         executable,
     }
+}
+
+pub fn clone_account<'a>(account: &AccountInfo<'a>) -> AccountInfo<'a> {
+    account.clone()
 }
 
 pub fn lamports(account: &AccountInfo) -> u64 {

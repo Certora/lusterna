@@ -84,6 +84,11 @@ def solana_program.account_info.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut {T :
 
 namespace solana_program.account_info.AccountInfo
 
+/-- `<AccountInfo as Clone>::clone`. -/
+@[simp, step_simps]
+def Insts.CoreCloneClone.clone (a : solana_program.account_info.AccountInfo) :
+    Result solana_program.account_info.AccountInfo := .ok a
+
 /-- `AccountInfo::lamports`. -/
 @[simp, step_simps]
 def impl.lamports (a : solana_program.account_info.AccountInfo) : Result U64 :=
