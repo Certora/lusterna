@@ -92,3 +92,17 @@ pub struct WithBump<'info> {
 pub fn bump_handler(ctx: Context<WithBump>) -> Result<u8> {
     Ok(ctx.bumps.authority)
 }
+
+#[derive(Accounts)]
+pub struct WithBumps<'info> {
+    /// CHECK: the seeds fix the address.
+    #[account(seeds = [b"optional"], bump)]
+    pub optional: Option<UncheckedAccount<'info>>,
+    pub inner: WithBump<'info>,
+}
+
+/// Returns the bump of the optional account and the bump of the authority
+/// of the inner struct.
+pub fn bumps_handler(ctx: Context<WithBumps>) -> Result<(u8, u8)> {
+    Ok((ctx.bumps.optional, ctx.bumps.inner.authority))
+}

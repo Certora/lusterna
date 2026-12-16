@@ -55,6 +55,10 @@ pub mod stub_anchor_lang {
         context::bump_handler(ctx)
     }
 
+    pub fn bumps(ctx: Context<WithBumps>) -> Result<(u8, u8)> {
+        context::bumps_handler(ctx)
+    }
+
     pub fn fund_first(ctx: Context<Initialize>, amount: u64) -> Result<()> {
         context::fund_first_handler(ctx, amount)
     }

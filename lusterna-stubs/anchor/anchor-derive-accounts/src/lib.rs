@@ -9,10 +9,11 @@
 //! # Macros
 //!
 //! - `#[derive(Accounts)]` declares the `account` and `instruction` helper
-//!   attributes, so every constraint parses, and emits the bumps struct (`u8`
-//!   per field with a `bump` constraint, `Option<u8>` for an `Option` field)
-//!   and the `Bumps` impl. The bumps struct is kept as implementation because
-//!   the handler reads it through `ctx.bumps`.
+//!   attributes, so every constraint parses, and emits the bumps struct and
+//!   the `Bumps` impl. The bumps struct has a `u8` per account with a `bump`
+//!   constraint, and the bumps struct of the inner struct per
+//!   field that is another accounts struct. It is kept as implementation
+//!   because the handler reads it through `ctx.bumps`.
 //!
 //! # Changes
 //!
@@ -42,12 +43,28 @@ fn has_bump(tokens: proc_macro2::TokenStream) -> bool {
     })
 }
 
-/// Whether the outermost type of `ty` is `Option`.
-fn is_option(ty: &syn::Type) -> bool {
-    match ty {
-        syn::Type::Path(p) => p.path.segments.last().is_some_and(|s| s.ident == "Option"),
-        _ => false,
-    }
+/// The name of the type of a field, if the field is another accounts struct
+/// and not an account, as `Inner` in `pub inner: Inner<'info>`.
+fn accounts_struct(ty: &syn::Type) -> Option<&syn::Ident> {
+    let syn::Type::Path(p) = ty else { return None };
+    let ident = &p.path.segments.last()?.ident;
+    let account = matches!(
+        ident.to_string().as_str(),
+        "Option"
+            | "Box"
+            | "Sysvar"
+            | "AccountInfo"
+            | "UncheckedAccount"
+            | "AccountLoader"
+            | "Account"
+            | "Program"
+            | "Interface"
+            | "InterfaceAccount"
+            | "Signer"
+            | "SystemAccount"
+            | "ProgramData"
+    );
+    (!account).then_some(ident)
 }
 
 #[proc_macro_derive(Accounts, attributes(account, instruction))]
@@ -65,13 +82,12 @@ pub fn derive_accounts(item: TokenStream) -> TokenStream {
                             .require_list()
                             .is_ok_and(|l| has_bump(l.tokens.clone()))
                 });
-                if bump {
-                    let ident = field.ident.clone().unwrap();
-                    if is_option(&field.ty) {
-                        fields.push(quote!(pub #ident: Option<u8>));
-                    } else {
-                        fields.push(quote!(pub #ident: u8));
-                    }
+                let ident = field.ident.clone().unwrap();
+                if let Some(inner) = accounts_struct(&field.ty) {
+                    let inner_bumps = format_ident!("{}Bumps", inner);
+                    fields.push(quote!(pub #ident: #inner_bumps));
+                } else if bump {
+                    fields.push(quote!(pub #ident: u8));
                 }
             }
         }
