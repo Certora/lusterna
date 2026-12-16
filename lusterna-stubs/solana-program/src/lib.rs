@@ -16,13 +16,15 @@
 //!   `try_borrow_data`, `try_borrow_mut_data`, `assign`, `realloc`,
 //!   `AsRef<AccountInfo>` and `Debug`, and `account_info::next_account_info`
 //! - `pubkey::Pubkey` with `new_from_array`, `to_bytes`,
-//!   `find_program_address`, `create_program_address` and `AsRef<[u8]>`, and
+//!   `find_program_address`, `try_find_program_address`,
+//!   `create_program_address`, `From<[u8; 32]>` and `AsRef<[u8]>`, and
 //!   `pubkey::PubkeyError`
-//! - `program_error::ProgramError`
+//! - `program_error::ProgramError` with `From<PubkeyError>`
 //! - `entrypoint::ProgramResult`
 //! - `clock::{Clock, Slot, Epoch, UnixTimestamp}`
 //! - `sysvar::Sysvar`, implemented for `Clock`
-//! - `instruction::{AccountMeta, Instruction}`
+//! - `instruction::{AccountMeta, Instruction}`, with `AccountMeta::new` and
+//!   `AccountMeta::new_readonly`
 //! - `program::{invoke, invoke_signed}`
 //! - `system_instruction::{create_account, assign, transfer, allocate}`
 //! - `system_program::{ID, check_id, id}`

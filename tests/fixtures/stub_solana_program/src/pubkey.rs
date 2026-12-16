@@ -4,6 +4,10 @@ pub fn from_bytes(bytes: [u8; 32]) -> Pubkey {
     Pubkey::new_from_array(bytes)
 }
 
+pub fn from_array(bytes: [u8; 32]) -> Pubkey {
+    Pubkey::from(bytes)
+}
+
 pub fn key_bytes(key: &Pubkey) -> [u8; 32] {
     key.to_bytes()
 }
@@ -29,6 +33,10 @@ pub fn is_owner(owner: &Pubkey, signer: &Pubkey) -> bool {
 
 pub fn vault_address(owner: &Pubkey, program_id: &Pubkey) -> (Pubkey, u8) {
     Pubkey::find_program_address(&[b"vault", owner.as_ref()], program_id)
+}
+
+pub fn try_vault_address(owner: &Pubkey, program_id: &Pubkey) -> Option<(Pubkey, u8)> {
+    Pubkey::try_find_program_address(&[b"vault", owner.as_ref()], program_id)
 }
 
 pub fn vault_address_with_bump(

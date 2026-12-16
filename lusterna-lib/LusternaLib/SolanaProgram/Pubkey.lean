@@ -107,6 +107,21 @@ def find_program_address (seeds : Slice (Slice U8)) (program_id : solana_program
   | some (key, bump) => .ok (⟨Solanalib.Runtime.Pubkey.ofBytes key⟩, ⟨BitVec.ofNat 8 bump⟩)
   | none => .fail .panic
 
+/-- `Pubkey::try_find_program_address`. -/
+@[simp, step_simps]
+def try_find_program_address (seeds : Slice (Slice U8))
+    (program_id : solana_program.pubkey.Pubkey) :
+    Result (Option (solana_program.pubkey.Pubkey × U8)) :=
+  .ok ((Solanalib.Runtime.findProgramAddressBytes LusternaLib.SolanaProgram.crypto
+      (seeds.val.map fun s => s.val.map fun b => UInt8.ofNat b.val) program_id.key.bytes).map
+    fun (key, bump) => (⟨Solanalib.Runtime.Pubkey.ofBytes key⟩, ⟨BitVec.ofNat 8 bump⟩))
+
+/-- `<Pubkey as From<[u8; 32]>>::from`. -/
+@[simp, step_simps]
+def Insts.CoreConvertFromArrayU832.from (bytes : Array U8 32#usize) :
+    Result solana_program.pubkey.Pubkey :=
+  new_from_array bytes
+
 @[step] theorem Insts.CoreCmpPartialEqPubkey.eq_spec
     (a b : solana_program.pubkey.Pubkey) :
     Insts.CoreCmpPartialEqPubkey.eq a b

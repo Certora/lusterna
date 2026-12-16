@@ -11,10 +11,22 @@ impl Pubkey {
     pub fn find_program_address(_seeds: &[&[u8]], _program_id: &Pubkey) -> (Pubkey, u8) {
         unimplemented!()
     }
+    pub fn try_find_program_address(
+        _seeds: &[&[u8]],
+        _program_id: &Pubkey,
+    ) -> Option<(Pubkey, u8)> {
+        unimplemented!()
+    }
     pub fn create_program_address(
         _seeds: &[&[u8]],
         _program_id: &Pubkey,
     ) -> Result<Pubkey, PubkeyError> {
+        unimplemented!()
+    }
+}
+
+impl From<[u8; 32]> for Pubkey {
+    fn from(_from: [u8; 32]) -> Self {
         unimplemented!()
     }
 }

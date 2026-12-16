@@ -1,3 +1,5 @@
+use crate::pubkey::PubkeyError;
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ProgramError {
     Custom(u32),
@@ -24,4 +26,10 @@ pub enum ProgramError {
     BuiltinProgramsMustConsumeComputeUnits,
     InvalidAccountOwner,
     ArithmeticOverflow,
+}
+
+impl From<PubkeyError> for ProgramError {
+    fn from(_error: PubkeyError) -> Self {
+        unimplemented!()
+    }
 }

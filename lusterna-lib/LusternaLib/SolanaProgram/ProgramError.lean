@@ -1,5 +1,6 @@
 module
 public import Aeneas
+public import LusternaLib.SolanaProgram.Pubkey
 
 /-!
 # `solana_program::program_error::ProgramError`
@@ -51,3 +52,13 @@ def solana_program.program_error.ProgramError.Insts.CoreCmpPartialEqProgramError
     solana_program.program_error.ProgramError.Insts.CoreCmpPartialEqProgramError.eq a b
     ⦃ r => r = true ↔ a = b ⦄ := by
   simp [solana_program.program_error.ProgramError.Insts.CoreCmpPartialEqProgramError.eq]
+
+/-- `<ProgramError as From<PubkeyError>>::from`. -/
+@[simp, step_simps]
+def solana_program.program_error.ProgramError.Insts.CoreConvertFromPubkeyError.from
+    (error : solana_program.pubkey.PubkeyError) :
+    Result solana_program.program_error.ProgramError :=
+  match error with
+  | .MaxSeedLengthExceeded => .ok .MaxSeedLengthExceeded
+  | .InvalidSeeds => .ok .InvalidSeeds
+  | .IllegalOwner => .ok .IllegalOwner

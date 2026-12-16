@@ -1,4 +1,4 @@
-use solana_program::program_error::ProgramError;
+use solana_program::{program_error::ProgramError, pubkey::Pubkey};
 
 pub fn custom_code(error: &ProgramError) -> Option<u32> {
     match error {
@@ -35,6 +35,18 @@ pub fn variant_index(error: &ProgramError) -> u32 {
         ProgramError::InvalidAccountOwner => 22,
         ProgramError::ArithmeticOverflow => 23,
     }
+}
+
+/// The `?` converts the `PubkeyError` into a `ProgramError`.
+pub fn vault_address_with_bump(
+    owner: &Pubkey,
+    bump: u8,
+    program_id: &Pubkey,
+) -> Result<Pubkey, ProgramError> {
+    Ok(Pubkey::create_program_address(
+        &[b"vault", owner.as_ref(), &[bump]],
+        program_id,
+    )?)
 }
 
 pub fn is_insufficient_funds(error: &ProgramError) -> bool {
