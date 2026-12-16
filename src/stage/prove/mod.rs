@@ -304,7 +304,12 @@ impl Stage for ProveStage {
                     Platform::Generic => "not available for this crate.",
                     Platform::Solana => {
                         "the proof needs a fact about a value that the Solana runtime produces, \
-                         and the runtime guarantees the fact."
+                         and the runtime guarantees the fact. This purpose applies also to a \
+                         fact about an account of an Anchor instruction handler that Anchor \
+                         checks before the handler runs, because of an `#[account(...)]` \
+                         attribute or of the type of the account in the accounts struct of the \
+                         handler. Use it for such a fact only on a theorem about the handler, \
+                         and name the field of the accounts struct in `fact`."
                     }
                 },
             )

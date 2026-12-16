@@ -9,10 +9,10 @@
 //! # Macros
 //!
 //! - `#[derive(Accounts)]` declares the `account` and `instruction` helper
-//!   attributes, so every constraint parses, and emits the bumps struct
-//!   (`u8` per field with a `bump` constraint, `Option<u8>` for an `Option`
-//!   field) and the `Bumps` impl. The bumps struct is kept as implementation
-//!   because the handler reads it through `ctx.bumps`.
+//!   attributes, so every constraint parses, and emits the bumps struct (`u8`
+//!   per field with a `bump` constraint, `Option<u8>` for an `Option` field)
+//!   and the `Bumps` impl. The bumps struct is kept as implementation because
+//!   the handler reads it through `ctx.bumps`.
 //!
 //! # Changes
 //!
@@ -20,6 +20,12 @@
 //! `ToAccountMetas` and `AccountsExit` impls. The stub drops them: the
 //! constraints parse but no constraint is checked. The bumps struct derives
 //! `Default` and `Clone`, not `Debug`.
+//!
+//! TODO: emit a check function for each accounts struct, with the
+//! check of each constraint and of each account type as code, and let the
+//! `#[program]` stub call it at the start of each handler. The extraction of
+//! a handler then fails where the real program fails, and no theorem has to
+//! assume a constraint.
 
 use proc_macro::TokenStream;
 use proc_macro2::TokenTree;

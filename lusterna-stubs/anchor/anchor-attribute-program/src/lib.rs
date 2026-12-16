@@ -8,8 +8,8 @@
 //!
 //! # Macros
 //!
-//! - `#[program]` returns its input. Nothing it could emit is observable by
-//!   the program itself, so the stub emits nothing.
+//! - `#[program]` returns its input. Nothing it could emit is observable by the
+//!   program itself, so the stub emits nothing.
 //!
 //! # Changes
 //!
@@ -17,6 +17,12 @@
 //! dispatch and the `instruction` and `accounts` modules. The stub drops
 //! them: the handlers become the entrypoints of the extraction, and a program
 //! that uses the generated modules does not compile.
+//!
+//! The real dispatch checks the constraints of the accounts struct before it
+//! calls a handler. The stub handlers run without these checks.
+//! TODO: insert, at the start of each handler, a call of a check
+//! function that the `#[derive(Accounts)]` stub emits for its accounts
+//! struct.
 
 use proc_macro::TokenStream;
 
