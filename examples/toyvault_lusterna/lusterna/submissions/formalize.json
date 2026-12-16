@@ -2,14 +2,14 @@
   "property_status": {
     "1": {
       "Formalized": {
-        "file": "Spec/VaultIsSolvent.lean",
+        "file": "Spec/VaultInvariants.lean",
         "theorems": [
-          "Spec.VaultIsSolvent.new_establishes",
-          "Spec.VaultIsSolvent.block_preserves",
-          "Spec.VaultIsSolvent.deposit_preserves",
-          "Spec.VaultIsSolvent.redeem_preserves",
-          "Spec.VaultIsSolvent.add_rewards_preserves",
-          "Spec.VaultIsSolvent.slash_preserves"
+          "Spec.VaultInvariants.new_solvent",
+          "Spec.VaultInvariants.block_solvent",
+          "Spec.VaultInvariants.deposit_solvent",
+          "Spec.VaultInvariants.redeem_solvent",
+          "Spec.VaultInvariants.add_rewards_solvent",
+          "Spec.VaultInvariants.slash_solvent"
         ],
         "exceptions": {}
       }
@@ -26,33 +26,32 @@
     },
     "3": {
       "Formalized": {
-        "file": "Spec/NoAssetsWithoutShares.lean",
+        "file": "Spec/VaultInvariants.lean",
         "theorems": [
-          "Spec.NoAssetsWithoutShares.new_establishes",
-          "Spec.NoAssetsWithoutShares.block_preserves",
-          "Spec.NoAssetsWithoutShares.deposit_preserves",
-          "Spec.NoAssetsWithoutShares.redeem_preserves",
-          "Spec.NoAssetsWithoutShares.add_rewards_preserves",
-          "Spec.NoAssetsWithoutShares.slash_preserves"
+          "Spec.VaultInvariants.new_no_assets_without_shares",
+          "Spec.VaultInvariants.block_no_assets_without_shares",
+          "Spec.VaultInvariants.deposit_no_assets_without_shares",
+          "Spec.VaultInvariants.redeem_no_assets_without_shares",
+          "Spec.VaultInvariants.add_rewards_no_assets_without_shares",
+          "Spec.VaultInvariants.slash_no_assets_without_shares"
         ],
         "exceptions": {}
       }
     },
     "4": {
       "Formalized": {
-        "file": "Spec/ExactAccounting.lean",
+        "file": "Spec/HoldersCanAlwaysExit.lean",
         "theorems": [
-          "Spec.ExactAccounting.deposit_exact_accounting",
-          "Spec.ExactAccounting.redeem_exact_accounting"
+          "Spec.HoldersCanAlwaysExit.redeem_succeeds"
         ],
         "exceptions": {}
       }
     },
     "5": {
       "Formalized": {
-        "file": "Spec/HoldersCanRedeem.lean",
+        "file": "Spec/BlockedAddressCannotDeposit.lean",
         "theorems": [
-          "Spec.HoldersCanRedeem.redeem_succeeds"
+          "Spec.BlockedAddressCannotDeposit.block_then_deposit_fails"
         ],
         "exceptions": {}
       }
@@ -80,23 +79,22 @@
     }
   },
   "new_theorems": [
-    "Spec.VaultIsSolvent.new_establishes",
-    "Spec.VaultIsSolvent.block_preserves",
-    "Spec.VaultIsSolvent.deposit_preserves",
-    "Spec.VaultIsSolvent.redeem_preserves",
-    "Spec.VaultIsSolvent.add_rewards_preserves",
-    "Spec.VaultIsSolvent.slash_preserves",
+    "Spec.VaultInvariants.new_solvent",
+    "Spec.VaultInvariants.block_solvent",
+    "Spec.VaultInvariants.deposit_solvent",
+    "Spec.VaultInvariants.redeem_solvent",
+    "Spec.VaultInvariants.add_rewards_solvent",
+    "Spec.VaultInvariants.slash_solvent",
+    "Spec.VaultInvariants.new_no_assets_without_shares",
+    "Spec.VaultInvariants.block_no_assets_without_shares",
+    "Spec.VaultInvariants.deposit_no_assets_without_shares",
+    "Spec.VaultInvariants.redeem_no_assets_without_shares",
+    "Spec.VaultInvariants.add_rewards_no_assets_without_shares",
+    "Spec.VaultInvariants.slash_no_assets_without_shares",
     "Spec.NoDilution.deposit_no_dilution",
     "Spec.NoDilution.redeem_no_dilution",
-    "Spec.NoAssetsWithoutShares.new_establishes",
-    "Spec.NoAssetsWithoutShares.block_preserves",
-    "Spec.NoAssetsWithoutShares.deposit_preserves",
-    "Spec.NoAssetsWithoutShares.redeem_preserves",
-    "Spec.NoAssetsWithoutShares.add_rewards_preserves",
-    "Spec.NoAssetsWithoutShares.slash_preserves",
-    "Spec.ExactAccounting.deposit_exact_accounting",
-    "Spec.ExactAccounting.redeem_exact_accounting",
-    "Spec.HoldersCanRedeem.redeem_succeeds"
+    "Spec.HoldersCanAlwaysExit.redeem_succeeds",
+    "Spec.BlockedAddressCannotDeposit.block_then_deposit_fails"
   ],
   "updated_theorems": [],
   "removed_theorems": []

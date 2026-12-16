@@ -1,0 +1,12 @@
+[package]
+name = "anchor-attribute-event"
+version = "0.29.0"
+edition = "2021"
+description = "Stub of anchor-attribute-event, from lusterna-stubs"
+
+[lib]
+proc-macro = true
+
+[dependencies]
+quote = "1"
+syn = { version = "2", features = ["full"] }

@@ -20,7 +20,7 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 2048
 
 /-- [solana_program::pubkey::Pubkey]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-1.18.26/src/pubkey.rs', lines 88:0-88:17
+    Source: 'lusterna/stubs/solana-program/src/pubkey.rs', lines 2:0-2:17
     Name pattern: [solana_program::pubkey::Pubkey]
     Visibility: public -/
 @[rust_type "solana_program::pubkey::Pubkey"]

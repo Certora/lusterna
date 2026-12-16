@@ -1,6 +1,5 @@
 module
-public import LusternaLib.Fixed
-public import LusternaLib.Uint
+public import LusternaLib.AnchorLang.V029
+public import LusternaLib.SolanaProgram
 @[expose] public section
 
-instance : LusternaLib.OverflowSettings := { overflowChecks := false, debugAssertions := false }

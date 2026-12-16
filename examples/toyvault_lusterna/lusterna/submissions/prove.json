@@ -1,27 +1,26 @@
 {
   "theorems": {
-    "Spec.ExactAccounting.deposit_exact_accounting": "Proven",
-    "Spec.ExactAccounting.redeem_exact_accounting": "Proven",
-    "Spec.HoldersCanRedeem.redeem_succeeds": "Proven",
-    "Spec.NoAssetsWithoutShares.add_rewards_preserves": {
-      "Refuted": {
-        "reason": "Take a vault `v` with `v.shares = 0` and `v.assets = 0` (the state that `Vault::new` creates; it satisfies the induction hypothesis `NoAssetsWithoutShares v` and also `Solvent v`, since 0 <= 0). Call `Vault::add_rewards(v, 1)`. In `src/operations.rs`, `add_rewards` checks only `assets > 0` (1 > 0 holds) and then `self.assets.checked_add(assets)` = `Some(1)`, so it sets `self.assets = 1` and returns `Ok(())`. It never reads or changes `self.shares`. The resulting vault has `shares = 0` and `assets = 1`, so `shares = 0 -> assets = 0` fails. No invariant rules this state out: `Solvent` (shares <= assets) holds for `0 <= 0` before and `0 <= 1` after. `add_rewards` is an instruction that the admin can call on any vault, including a fresh one, so no `CallerPrecondition`, `System` or `Reasonable` hypothesis applies. Proof attempt: using the `add_rewards` spec (on `Ok`, `v'.shares = v.shares` and `v'.assets = v.assets + assets`) and the induction hypothesis, the remaining goal was `v.assets + assets = 0` with `v.shares = 0` and `v.assets = 0`, i.e. `assets = 0`. That contradicts `assets > 0`, which the `Ok` path requires.",
-        "summary": "Start from an empty vault (`shares = 0`, `assets = 0`, as `Vault::new` creates it) and have the admin call `add_rewards(1)`. The only check is `assets > 0`, so the call succeeds: it sets `vault.assets = 1` and leaves `vault.shares = 0`. The vault now has assets but no shares, which violates \"A vault without shares has no assets\"."
-      }
-    },
-    "Spec.NoAssetsWithoutShares.block_preserves": "Proven",
-    "Spec.NoAssetsWithoutShares.deposit_preserves": "Proven",
-    "Spec.NoAssetsWithoutShares.new_establishes": "Proven",
-    "Spec.NoAssetsWithoutShares.redeem_preserves": "Proven",
-    "Spec.NoAssetsWithoutShares.slash_preserves": "Proven",
+    "Spec.BlockedAddressCannotDeposit.block_then_deposit_fails": "Proven",
+    "Spec.HoldersCanAlwaysExit.redeem_succeeds": "Proven",
     "Spec.NoDilution.deposit_no_dilution": "Proven",
     "Spec.NoDilution.redeem_no_dilution": "Proven",
-    "Spec.VaultIsSolvent.add_rewards_preserves": "Proven",
-    "Spec.VaultIsSolvent.block_preserves": "Proven",
-    "Spec.VaultIsSolvent.deposit_preserves": "Proven",
-    "Spec.VaultIsSolvent.new_establishes": "Proven",
-    "Spec.VaultIsSolvent.redeem_preserves": "Proven",
-    "Spec.VaultIsSolvent.slash_preserves": "Proven"
+    "Spec.VaultInvariants.add_rewards_no_assets_without_shares": {
+      "Refuted": {
+        "reason": "Take the vault right after `Vault::new(admin)`: `shares = 0`, `assets = 0`, `num_blocked = 0`. It satisfies the induction hypothesis `NoAssetsWithoutShares v` (`shares = 0 -> assets = 0` holds because `assets = 0`). It also satisfies the other invariant property, Solvent (`0 <= 0`), so no invariant rules it out, and it is reachable (it is the base case). Call `add_rewards(assets = 5)`. In `src/operations.rs` `add_rewards`: `require!(assets > 0)` passes because 5 > 0. `self.assets.checked_add(5)` returns `Some(5)`, so `self.assets = 5`. The function returns `Ok(())` and leaves `shares` unchanged at 0. The post-state has `shares = 0` and `assets = 5`, so `shares = 0 -> assets = 0` is false. In the proof attempt, the `@[step]` theorem `add_rewards_fspec` gives `v'.shares = v.shares`, `v'.assets = v.assets + assets` and `0 < assets`. After introducing `v'.shares = 0`, the induction hypothesis gives `v.assets = 0`. The remaining goal is `v'.assets.val = 0` with `v'.assets.val = 0 + assets.val` and `0 < assets.val`, which is false. No StateInvariant, CallerPrecondition, System or Reasonable hypothesis applies. The state is the initial vault. `add_rewards` is a public operation, and the admin can call it with any positive amount.",
+        "summary": "Start from a freshly created vault (`Vault::new`): `shares = 0`, `assets = 0`. Call `add_rewards(5)`. The `assets > 0` check passes, `assets` becomes `5`, and `shares` stays `0`, and the call returns `Ok(())`. The resulting vault has no shares but holds `5` assets, which violates \"A vault without shares has no assets\"."
+      }
+    },
+    "Spec.VaultInvariants.add_rewards_solvent": "Proven",
+    "Spec.VaultInvariants.block_no_assets_without_shares": "Proven",
+    "Spec.VaultInvariants.block_solvent": "Proven",
+    "Spec.VaultInvariants.deposit_no_assets_without_shares": "Proven",
+    "Spec.VaultInvariants.deposit_solvent": "Proven",
+    "Spec.VaultInvariants.new_no_assets_without_shares": "Proven",
+    "Spec.VaultInvariants.new_solvent": "Proven",
+    "Spec.VaultInvariants.redeem_no_assets_without_shares": "Proven",
+    "Spec.VaultInvariants.redeem_solvent": "Proven",
+    "Spec.VaultInvariants.slash_no_assets_without_shares": "Proven",
+    "Spec.VaultInvariants.slash_solvent": "Proven"
   },
   "dropped_writes": {},
   "additional_invariants": {},

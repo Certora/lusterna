@@ -20,22 +20,19 @@ impl Vault {
         }
     }
 
-    pub fn is_blocked(&self, address: Pubkey) -> bool {
-        self.count_blocked(address) > 0
-    }
-
     #[cfg(not(feature = "lusterna"))]
-    fn count_blocked(&self, address: Pubkey) -> usize {
+    pub fn is_blocked(&self, address: Pubkey) -> bool {
         self.blocked
             .iter()
             .take(self.num_blocked as usize)
             .filter(|blocked| **blocked == address)
             .count()
+            > 0
     }
 
     #[cfg(feature = "lusterna")]
-    fn count_blocked(&self, address: Pubkey) -> usize {
-        self.count_blocked_lusterna(address)
+    pub fn is_blocked(&self, address: Pubkey) -> bool {
+        lusterna::is_blocked_lusterna(self, address)
     }
 
     /// Adds `address` to the blocklist. Fails if the blocklist is full.

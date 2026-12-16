@@ -1,0 +1,11 @@
+[package]
+name = "solana-program"
+version = "1.18.26"
+edition = "2021"
+description = "Stub of solana-program, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[dependencies]
+solana-sdk-macro = ">=1.17.3, <1.19.0"

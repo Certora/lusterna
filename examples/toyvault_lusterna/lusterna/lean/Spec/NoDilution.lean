@@ -3,8 +3,11 @@ import LusternaSpec
 import Spec.Lemmas.Vault
 
 /-!
-Property 2, "No dilution": a successful `deposit` or `redeem` on a solvent
-vault does not decrease the assets per share. Used by the prove stage.
+# No dilution
+
+Property 2: a successful `deposit` or `redeem` on a solvent vault does not
+lower the assets per share. One theorem per function. The proof stage proves
+these theorems.
 -/
 
 open Aeneas Aeneas.Std Result Lusterna.Spec
@@ -23,21 +26,20 @@ theorem deposit_no_dilution
       match res with
       | .Ok _ => v.assets.val * v'.shares.val ≤ v'.assets.val * v.shares.val
       | .Err _ => True ⦄fail := by
-  refine fspec_mono (Spec.Lemmas.Vault.deposit.fspec v address assets) ?_
-  rintro ⟨res, v'⟩ h
+  step as ⟨res, v', h1⟩
   cases res with
-  | Err => trivial
-  | Ok m =>
-    simp at h ⊢
-    obtain ⟨hs, ha, -, -, -, -, -, hm⟩ := h
-    rw [hs, ha]
-    -- `A * m ≤ assets * S` suffices
-    have key : v.assets.val * m.val ≤ assets.val * v.shares.val := by
-      rcases hm with ⟨hSA, rfl⟩ | ⟨-, -, hm⟩
-      · rw [congrArg UScalar.val hSA, Nat.mul_comm]
-      · rw [hm, Nat.mul_comm]
-        exact Nat.div_mul_le_self _ _
-    nlinarith
+  | Ok x =>
+    obtain ⟨hs, ha, -, he, hne⟩ := h1 x rfl
+    -- `A * x ≤ assets * S`
+    have hx : v.assets.val * x.val ≤ assets.val * v.shares.val := by
+      by_cases h : v.shares.val = v.assets.val
+      · rw [he h, h, Nat.mul_comm]
+      · obtain ⟨hA, hx⟩ := hne h
+        rw [hx]
+        exact Nat.mul_div_le _ _
+    rw [hs, ha, Nat.mul_add, Nat.add_mul, Nat.mul_comm v.assets.val v.shares.val]
+    omega
+  | Err _ => trivial
 
 @[lusterna 2 "No dilution"]
 theorem redeem_no_dilution
@@ -50,23 +52,25 @@ theorem redeem_no_dilution
       match res with
       | .Ok _ => v.assets.val * v'.shares.val ≤ v'.assets.val * v.shares.val
       | .Err _ => True ⦄fail := by
-  refine fspec_mono (Spec.Lemmas.Vault.redeem.fspec v shares) ?_
-  rintro ⟨res, v'⟩ h
+  step as ⟨res, v', h1⟩
   cases res with
-  | Err => trivial
-  | Ok p =>
-    simp at h ⊢
-    obtain ⟨hs, ha, -, -, -, -, hp⟩ := h
-    -- `p * S ≤ shares * A` suffices
-    have key : p.val * v.shares.val ≤ shares.val * v.assets.val := by
-      rcases hp with ⟨hSA, rfl⟩ | ⟨-, -, hp⟩
-      · rw [congrArg UScalar.val hSA]
-      · rw [hp]
+  | Ok x =>
+    obtain ⟨hs, ha, -, he, hne⟩ := h1 x rfl
+    -- `x * S ≤ shares * A`
+    have hx : x.val * v.shares.val ≤ shares.val * v.assets.val := by
+      by_cases h : v.shares.val = v.assets.val
+      · rw [he h, h]
+      · obtain ⟨hS, hx⟩ := hne h
+        rw [hx]
         exact Nat.div_mul_le_self _ _
-    have h1 : v.assets.val * v'.shares.val + v.assets.val * shares.val =
-        v.assets.val * v.shares.val := by rw [← Nat.mul_add, hs]
-    have h2 : v'.assets.val * v.shares.val + p.val * v.shares.val =
-        v.assets.val * v.shares.val := by rw [← Nat.add_mul, ha]
-    nlinarith
+    have e1 : v.assets.val * v.shares.val =
+        v.assets.val * v'.shares.val + v.assets.val * shares.val := by
+      rw [← hs, Nat.mul_add]
+    have e2 : v.assets.val * v.shares.val =
+        v'.assets.val * v.shares.val + x.val * v.shares.val := by
+      rw [← ha, Nat.add_mul]
+    rw [Nat.mul_comm v.assets.val shares.val] at e1
+    omega
+  | Err _ => trivial
 
 end Spec.NoDilution

@@ -77,21 +77,21 @@ In the infer stage, an agent reads the code of ToyVault and the design documents
 ```jsonc
 {
   "id": 4,
-  "kind": {"Rule": {"fns": ["state::Vault::deposit", "state::Vault::redeem"]}},
-  "title": "Exact share and asset accounting",
-  "natspec": "If `Vault::deposit(address, assets)` succeeds and returns `minted`, then `vault.shares` increases by exactly `minted` and `vault.assets` increases by exactly `assets`. If `Vault::redeem(shares)` succeeds and returns `paid`, then `vault.shares` decreases by exactly `shares` and `vault.assets` decreases by exactly `paid`. In both cases `admin`, `blocked` and `num_blocked` are unchanged.",
+  "kind": {"Rule": {"fns": ["state::Vault::redeem"]}},
+  "title": "Holders can always exit",
+  "natspec": "On a vault with `shares <= assets` and `shares > 0`, `redeem(s)` does not fail for any `s` with `0 < s <= shares`. Then the vault's `shares` decreases by exactly `s`, and its `assets` decreases by exactly the returned amount. Holders of shares must always be able to leave a solvent vault; if they cannot, their funds are locked.",
   "locked": false
 },
 {
   "id": 5,
-  "kind": {"Rule": {"fns": ["state::Vault::redeem"]}},
-  "title": "Holders can always redeem",
-  "natspec": "Let `vault` satisfy `vault.shares <= vault.assets`. For every `shares` with `0 < shares <= vault.shares`, `Vault::redeem(shares)` does not fail. This holds whether or not any address is blocked and after any `add_rewards` or `slash` that left the vault in such a state.",
+  "kind": {"Rule": {"fns": ["state::Vault::block", "state::Vault::deposit"]}},
+  "title": "Blocked address cannot deposit",
+  "natspec": "If `block(address)` succeeds on a vault, then `deposit(address, assets)` called directly on the resulting vault, with no other call in between, fails for every `assets`. The blocklist is how the admin stops an address from entering the vault, so a blocked address must never get shares.",
   "locked": false
 }
 ```
 
-"Exact share and asset accounting" ties the amounts that `deposit` and `redeem` return, which the handlers credit to and debit from a position, to the changes of the vault's totals. "Holders can always redeem" states that `redeem` succeeds on a solvent vault for every positive amount of shares up to the shares of the vault.
+"Holders can always exit" states that `redeem` succeeds on a solvent vault for every positive amount of shares up to the shares of the vault, and ties the returned amount to the changes of the vault's totals. "Blocked address cannot deposit" states that `deposit` fails for an address directly after `block` succeeded for it.
 
 An entrypoint is a pattern that names a function or a module of the crate, and the code reachable from the entrypoints forms the verification scope. The agent chooses the module `crate::operations`, which holds the methods of `Vault` that the properties are about.
 
@@ -115,43 +115,40 @@ pub fn is_blocked(&self, address: Pubkey) -> bool {
 }
 ```
 
-The agent moves the iterator chain into a private method `count_blocked`, keeps it under `#[cfg(not(feature = "lusterna"))]` and adds a replacement under `#[cfg(feature = "lusterna")]`, which `extract.sh` enables:
+The agent keeps the method under `#[cfg(not(feature = "lusterna"))]` and adds a replacement under `#[cfg(feature = "lusterna")]`, which `extract.sh` enables:
 
 ```rust
-pub fn is_blocked(&self, address: Pubkey) -> bool {
-    self.count_blocked(address) > 0
-}
-
 #[cfg(not(feature = "lusterna"))]
-fn count_blocked(&self, address: Pubkey) -> usize {
+pub fn is_blocked(&self, address: Pubkey) -> bool {
     self.blocked
         .iter()
         .take(self.num_blocked as usize)
         .filter(|blocked| **blocked == address)
         .count()
+        > 0
 }
 
 #[cfg(feature = "lusterna")]
-fn count_blocked(&self, address: Pubkey) -> usize {
-    self.count_blocked_lusterna(address)
+pub fn is_blocked(&self, address: Pubkey) -> bool {
+    lusterna::is_blocked_lusterna(self, address)
 }
 
 // src/lusterna/operations.rs
-pub(crate) fn count_blocked_lusterna(&self, address: Pubkey) -> usize {
-    let n = self.num_blocked as usize;
-    let mut count = 0;
-    let mut i = 0;
-    while i < n && i < self.blocked.len() {
-        if self.blocked[i] == address {
-            count += 1;
+pub(crate) fn is_blocked_lusterna(vault: &Vault, address: Pubkey) -> bool {
+    let n = vault.num_blocked as usize;
+    let mut found = false;
+    let mut i: usize = 0;
+    while i < n && i < MAX_BLOCKED {
+        if vault.blocked[i] == address {
+            found = true;
         }
         i += 1;
     }
-    count
+    found
 }
 ```
 
-The replacement counts the matching entries among the first `num_blocked` with a `while` loop over an index, which Aeneas translates.
+The replacement searches the first `num_blocked` entries for `address` with a `while` loop over an index, which Aeneas translates.
 
 This is the only change to the Rust code of ToyVault.
 
@@ -161,22 +158,25 @@ Lusterna cannot prove that the replacement is equivalent to the original. Instea
 - the crate builds without the feature `lusterna`, and
 - the extracted Lean model builds.
 
-Aeneas keeps some function bodies out of the translation and declares them as axioms, for example the items from dependencies. The agent replaces the axioms with Lean definitions of what they compute. For ToyVault, the Lean library `LusternaLib` of Lusterna already defines `Pubkey` and the conversion from `u128` to `u64`, and the agent instructs Charon to translate two Anchor error items and `Pubkey::clone`. Only the formatting of error messages remains opaque.
+Aeneas keeps some function bodies out of the translation and declares them as axioms, for example the items from dependencies. The agent replaces the axioms with Lean definitions of what they compute. For some dependencies, among them `anchor-lang` and `solana-program`, the Lean library `LusternaLib` of Lusterna provides these definitions. For each of them, Lusterna copies a stub crate to `lusterna/stubs/`, which declares the types and signatures of the dependency without function bodies, and `extract.sh` translates ToyVault against the stub crates in place of the dependencies. For ToyVault, `LusternaLib` defines every item that the translation leaves out: `Pubkey`, the Anchor error types and the conversion from `u128` to `u64`. The agent adds no definition, and no axiom remains.
 
-The model of ToyVault is in `lusterna/lean/Extraction/`: `Types.lean` and `Funs.lean` from Aeneas, and `TypesExternal.lean` and `FunsExternal.lean` with the definitions from `LusternaLib` and the remaining axioms. Lusterna writes the result of the stage, including each change to the Rust code with its reason and test, to `lusterna/submissions/translate.json`.
+The model of ToyVault is in `lusterna/lean/Extraction/`: `Types.lean` and `Funs.lean` from Aeneas, and `TypesExternal.lean` and `FunsExternal.lean`, which import `LusternaLib` and would hold the definitions of the agent. Lusterna writes the result of the stage, including each change to the Rust code with its reason and test, to `lusterna/submissions/translate.json`.
 
 #### Formalize and Prove
 
-The formalize stage states each property as Lean theorems about the model, with the proofs left as `sorry`. Each theorem is a Hoare triple over a translated function. For "Holders can always redeem":
+The formalize stage states each property as Lean theorems about the model, with the proofs left as `sorry`. Each theorem is a Hoare triple over a translated function. For "Holders can always exit":
 
 ```lean
-@[lusterna 5 "Holders can always redeem"]
-theorem redeem_succeeds (v : state.Vault) (shares : U64)
+@[lusterna 4 "Holders can always exit"]
+theorem redeem_succeeds (v : state.Vault) (s : U64)
     (h_solvent : v.shares.val ≤ v.assets.val)
-    (h_pos : 0 < shares.val) (h_le : shares.val ≤ v.shares.val) :
-    operations.Vault.redeem v shares ⦃ (res, _) =>
+    (h_shares : 0 < v.shares.val)
+    (h_pos : 0 < s.val) (h_le : s.val ≤ v.shares.val) :
+    operations.Vault.redeem v s ⦃ (res, v') =>
       match res with
-      | .Ok _ => True
+      | .Ok out =>
+        v'.shares.val = v.shares.val - s.val ∧
+        v'.assets.val + out.val = v.assets.val
       | .Err _ => False ⦄ := by
   sorry
 ```
@@ -194,11 +194,11 @@ Lusterna summarizes the run in `lusterna/report.md`. For ToyVault, the report gi
 | Vault is solvent | Proven |
 | No dilution | Proven |
 | No assets without shares | Refuted |
-| Exact share and asset accounting | Proven |
-| Holders can always redeem | Proven |
+| Holders can always exit | Proven |
+| Blocked address cannot deposit | Proven |
 
 The refutation means that the property does not hold for the code. Usually, either the property is stated wrongly or the protocol has a bug. For each refutation, Lusterna gives a counterexample stated in terms of the Rust code.
 
-In our case, the counterexample shows that the protocol has a bug: on a new vault, `add_rewards(1)` succeeds and leaves the vault with one asset and no shares. The bug also causes a liveness problem: while the vault holds assets without shares, `deposit` issues zero shares for every amount and fails, so no user can enter the vault and no holder exists who could redeem the rewards.
+In our case, the counterexample shows that the protocol has a bug: on a new vault, `add_rewards(5)` succeeds and leaves the vault with five assets and no shares. The bug also causes a liveness problem: while the vault holds assets without shares, `deposit` issues zero shares for every amount and fails, so no user can enter the vault and no holder exists who could redeem the rewards.
 
-A proven property holds under the trust assumptions that the report lists: chiefly, that each theorem faithfully states its property, that each rewrite of the Rust code is equivalent to the original, and that the Lean definitions of the agent model the dependency items correctly.
+A proven property holds under the trust assumptions that the report lists: chiefly, that each theorem faithfully states its property, that each rewrite of the Rust code is equivalent to the original, and that the Lean definitions of `LusternaLib` model the dependency items correctly.
