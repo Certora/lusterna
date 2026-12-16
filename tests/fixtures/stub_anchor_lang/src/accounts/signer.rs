@@ -16,6 +16,11 @@ pub fn authority_handler(ctx: Context<Authorized>) -> Result<Pubkey> {
     Ok(authority.key())
 }
 
+/// Calls `exit` on the account.
+pub fn exit_signer(signer: &Signer) -> Result<()> {
+    signer.exit(&crate::ID)
+}
+
 /// Clones the account.
 pub fn clone_signer<'info>(signer: &Signer<'info>) -> Signer<'info> {
     signer.clone()

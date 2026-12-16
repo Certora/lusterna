@@ -30,6 +30,11 @@ pub fn interface_key<T: AccountDeserialize>(interface: &Interface<T>) -> Pubkey 
     interface.key()
 }
 
+/// Calls `exit` on the account.
+pub fn exit_interface(interface: &Interface<TokenPrograms>) -> Result<()> {
+    interface.exit(&crate::ID)
+}
+
 /// Clones the account.
 pub fn clone_interface<'info>(
     interface: &Interface<'info, TokenPrograms>,

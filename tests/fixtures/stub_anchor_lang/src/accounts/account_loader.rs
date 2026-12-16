@@ -66,6 +66,15 @@ pub fn pool_discriminator() -> [u8; 8] {
     zero_copy_discriminator::<Pool>()
 }
 
+/// Writes the data of the account, then closes the account.
+pub fn exit_and_close_loader<'info>(
+    loader: &AccountLoader<'info, Pool>,
+    destination: AccountInfo<'info>,
+) -> Result<()> {
+    loader.exit(&crate::ID)?;
+    loader.close(destination)
+}
+
 /// Clones the loader.
 pub fn clone_account_loader<'info>(
     loader: &AccountLoader<'info, Pool>,

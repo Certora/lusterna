@@ -47,6 +47,15 @@ pub fn amount_of<'info>(info: &'info AccountInfo<'info>) -> Result<u64> {
     Ok(account.amount)
 }
 
+/// Writes the data of the account, then closes the account.
+pub fn exit_and_close<'info>(
+    account: &Account<'info, Vault>,
+    destination: AccountInfo<'info>,
+) -> Result<()> {
+    account.exit(&crate::ID)?;
+    account.close(destination)
+}
+
 /// Clones the account.
 pub fn clone_account<'info>(account: &Account<'info, Vault>) -> Account<'info, Vault> {
     account.clone()

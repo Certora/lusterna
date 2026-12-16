@@ -105,6 +105,17 @@ def anchor_lang.accounts.account_loader.AccountLoader.Insts.CoreConvertAsRefAcco
     Result solana_program.account_info.AccountInfo :=
   .ok self.info
 
+/-- `<AccountLoader<T> as AccountsClose>::close`. The lamports that it moves
+and the data that it clears are dropped. -/
+@[step_simps]
+def anchor_lang.accounts.account_loader.AccountLoader.Insts.Anchor_langAccountsClose.close
+    {T : Type _} (_ZeroCopyInst : anchor_lang.ZeroCopy T) (_OwnerInst : anchor_lang.Owner T)
+    (self : anchor_lang.accounts.account_loader.AccountLoader T)
+    (sol_destination : solana_program.account_info.AccountInfo) :
+    Result (core.result.Result Unit anchor_lang.error.Error) :=
+  have _ := LusternaLib.refMutWriteDropped
+  .ok (anchor_lang.AccountsClose.close.result self sol_destination)
+
 /-- `<AccountLoader<T> as Key>::key`. -/
 @[simp, step_simps]
 def anchor_lang.accounts.account_loader.AccountLoader.Insts.Anchor_langKey.key {T : Type _}

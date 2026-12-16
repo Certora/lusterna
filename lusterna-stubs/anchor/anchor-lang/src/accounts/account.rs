@@ -5,7 +5,9 @@ use std::{
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::{AccountDeserialize, AccountSerialize, Key, Owner, Result};
+use crate::{
+    AccountDeserialize, AccountSerialize, AccountsClose, AccountsExit, Key, Owner, Result,
+};
 
 /// An account, with the value `T` that its data holds.
 #[derive(Clone)]
@@ -40,6 +42,19 @@ impl<'a, T: AccountSerialize + AccountDeserialize + Clone> Account<'a, T> {
 
 impl<'a, T: AccountSerialize + AccountDeserialize + Owner + Clone> Account<'a, T> {
     pub fn try_from(_info: &'a AccountInfo<'a>) -> Result<Account<'a, T>> {
+        unimplemented!()
+    }
+}
+
+impl<'info, T: AccountSerialize + AccountDeserialize + Owner + Clone> AccountsExit<'info>
+    for Account<'info, T>
+{
+}
+
+impl<'info, T: AccountSerialize + AccountDeserialize + Clone> AccountsClose<'info>
+    for Account<'info, T>
+{
+    fn close(&self, _sol_destination: AccountInfo<'info>) -> Result<()> {
         unimplemented!()
     }
 }

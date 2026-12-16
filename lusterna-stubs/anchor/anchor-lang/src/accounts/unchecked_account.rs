@@ -2,7 +2,7 @@ use std::ops::Deref;
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::Key;
+use crate::{AccountsExit, Key};
 
 /// An account that Anchor does not check.
 #[derive(Debug, Clone)]
@@ -24,6 +24,8 @@ impl<'info> Deref for UncheckedAccount<'info> {
         unimplemented!()
     }
 }
+
+impl<'info> AccountsExit<'info> for UncheckedAccount<'info> {}
 
 impl<'info> Key for UncheckedAccount<'info> {
     fn key(&self) -> Pubkey {

@@ -2,7 +2,7 @@ use std::{fmt, marker::PhantomData, ops::Deref};
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::{AccountDeserialize, Key};
+use crate::{AccountDeserialize, AccountsExit, Key};
 
 /// The account of the program `T`.
 #[derive(Clone)]
@@ -31,6 +31,8 @@ impl<'info, T> Deref for Program<'info, T> {
         unimplemented!()
     }
 }
+
+impl<'info, T: AccountDeserialize> AccountsExit<'info> for Program<'info, T> {}
 
 impl<'info, T: AccountDeserialize> Key for Program<'info, T> {
     fn key(&self) -> Pubkey {

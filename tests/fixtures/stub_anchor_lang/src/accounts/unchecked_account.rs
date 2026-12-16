@@ -17,6 +17,11 @@ pub fn recipient_key_handler(ctx: Context<Recipient>) -> Result<Pubkey> {
     Ok(recipient.key())
 }
 
+/// Calls `exit` on the account.
+pub fn exit_unchecked_account(account: &UncheckedAccount) -> Result<()> {
+    account.exit(&crate::ID)
+}
+
 /// Clones the account.
 pub fn clone_unchecked_account<'info>(
     account: &UncheckedAccount<'info>,

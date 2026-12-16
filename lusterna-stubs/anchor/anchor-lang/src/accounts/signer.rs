@@ -2,7 +2,7 @@ use std::ops::Deref;
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::Key;
+use crate::{AccountsExit, Key};
 
 /// An account that signed the transaction.
 #[derive(Debug, Clone)]
@@ -24,6 +24,8 @@ impl<'info> Deref for Signer<'info> {
         unimplemented!()
     }
 }
+
+impl<'info> AccountsExit<'info> for Signer<'info> {}
 
 impl<'info> Key for Signer<'info> {
     fn key(&self) -> Pubkey {

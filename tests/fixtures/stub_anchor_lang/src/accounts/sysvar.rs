@@ -26,6 +26,11 @@ pub fn minimum_balance(data_len: usize) -> Result<u64> {
     Ok(Rent::get()?.minimum_balance(data_len))
 }
 
+/// Calls `exit` on the account.
+pub fn exit_sysvar(sysvar: &Sysvar<Clock>) -> Result<()> {
+    sysvar.exit(&crate::ID)
+}
+
 /// Clones the account.
 pub fn clone_sysvar<'info>(sysvar: &Sysvar<'info, Clock>) -> Sysvar<'info, Clock> {
     sysvar.clone()

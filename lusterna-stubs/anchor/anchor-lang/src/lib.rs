@@ -33,6 +33,9 @@
 //!   `AsRef<AccountInfo>`, `AsRef<T>`, `Deref` and `DerefMut` to the account
 //!   data, `into_inner` and `set_inner`
 //! - `Account::reload` and `Account::try_from`
+//! - `AccountsExit` with `exit`, for every account type above and for
+//!   `AccountInfo`, and `AccountsClose` with `close`, for `Account`,
+//!   `InterfaceAccount` and `AccountLoader`
 //! - `system_program::{System, ID}`, with `Id` for `System`
 //! - the CPIs `system_program::{allocate, assign, create_account, transfer}`,
 //!   with their
@@ -54,8 +57,10 @@
 //!
 //! These items differ from `anchor_lang` in more than their bodies:
 //!
-//! - `Accounts` and `AccountsExit` have no supertraits and no methods: the stub
-//!   `#[derive(Accounts)]` does not implement them.
+//! - `Accounts` has no supertraits and no methods, and `AccountsExit` and
+//!   `AccountsClose` have no supertraits: the stub `#[derive(Accounts)]` does
+//!   not implement them.
+//! - No account type overrides `AccountsExit::exit`.
 //! - `Bumps` does not bound the bumps type by `Debug`.
 //! - `AnchorSerialize` and `AnchorDeserialize` are traits of this crate
 //!   without methods, not the borsh traits, and their derives are those of
@@ -100,7 +105,15 @@ pub type Result<T> = std::result::Result<T, error::Error>;
 
 pub trait Accounts<'info, B>: Sized {}
 
-pub trait AccountsExit<'info> {}
+pub trait AccountsExit<'info> {
+    fn exit(&self, _program_id: &Pubkey) -> Result<()> {
+        unimplemented!()
+    }
+}
+
+pub trait AccountsClose<'info> {
+    fn close(&self, sol_destination: AccountInfo<'info>) -> Result<()>;
+}
 
 pub trait Bumps {
     type Bumps: Sized;
@@ -347,7 +360,7 @@ pub mod prelude {
         emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,
         require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq, require_neq,
         source, system_program::System, zero_copy, AccountDeserialize, AccountSerialize,
-        Accounts, AnchorDeserialize, AnchorSerialize, Bumps, Id, Key, Lamports, Owner, Result,
+        Accounts, AccountsClose, AccountsExit, AnchorDeserialize, AnchorSerialize, Bumps, Id, Key, Lamports, Owner, Result,
         ToAccountInfo, ToAccountInfos, ToAccountMetas,
     };
     pub use solana_program::{

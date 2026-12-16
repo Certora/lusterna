@@ -19,6 +19,42 @@ open Aeneas Aeneas.Std
 /-- `anchor_lang::Bumps`. `Self_Bumps` is the associated type `Bumps`. -/
 structure anchor_lang.Bumps (Self : Type _) (Self_Bumps : Type _) where
 
+/-- `anchor_lang::AccountsExit`. -/
+structure anchor_lang.AccountsExit (Self : Type _) where
+  exit : Self → solana_program.pubkey.Pubkey →
+    Result (core.result.Result Unit anchor_lang.error.Error)
+
+/-- The result of the default `AccountsExit::exit`. The value is hidden, so a
+proof cannot know whether `exit` succeeds, except that calls with the same
+arguments return the same result. -/
+opaque anchor_lang.AccountsExit.exit.default.result {Self : Type _} (self : Self)
+    (program_id : solana_program.pubkey.Pubkey) :
+    core.result.Result Unit anchor_lang.error.Error :=
+  .Ok ()
+
+/-- The default `AccountsExit::exit`. The data that it writes to the account
+is dropped. -/
+@[step_simps, trait_default]
+def anchor_lang.AccountsExit.exit.default {Self : Type _}
+    (_AccountsExitInst : anchor_lang.AccountsExit Self) (self : Self)
+    (program_id : solana_program.pubkey.Pubkey) :
+    Result (core.result.Result Unit anchor_lang.error.Error) :=
+  have _ := LusternaLib.refMutWriteDropped
+  .ok (anchor_lang.AccountsExit.exit.default.result self program_id)
+
+/-- `anchor_lang::AccountsClose`. -/
+structure anchor_lang.AccountsClose (Self : Type _) where
+  close : Self → solana_program.account_info.AccountInfo →
+    Result (core.result.Result Unit anchor_lang.error.Error)
+
+/-- The result of `AccountsClose::close` of an account type. The value is
+hidden, so a proof cannot know whether `close` succeeds, except that calls
+with the same arguments return the same result. -/
+opaque anchor_lang.AccountsClose.close.result {Self : Type _} (self : Self)
+    (sol_destination : solana_program.account_info.AccountInfo) :
+    core.result.Result Unit anchor_lang.error.Error :=
+  .Ok ()
+
 /-- `anchor_lang::ToAccountMetas`. -/
 structure anchor_lang.ToAccountMetas (Self : Type _) where
   to_account_metas : Self → Option Bool → Result (alloc.vec.Vec

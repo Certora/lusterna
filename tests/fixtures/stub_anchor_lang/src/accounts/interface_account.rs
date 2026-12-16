@@ -49,6 +49,15 @@ pub fn replace_balance(
     account.into_inner()
 }
 
+/// Writes the data of the account, then closes the account.
+pub fn exit_and_close_interface_account<'info>(
+    account: &InterfaceAccount<'info, TokenBalance>,
+    destination: AccountInfo<'info>,
+) -> Result<()> {
+    account.exit(&crate::ID)?;
+    account.close(destination)
+}
+
 /// Clones the account.
 pub fn clone_interface_account<'info>(
     account: &InterfaceAccount<'info, TokenBalance>,

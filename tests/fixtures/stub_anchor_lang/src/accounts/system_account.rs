@@ -32,6 +32,11 @@ pub fn move_lamports<'info>(
     Ok(to.get_lamports())
 }
 
+/// Calls `exit` on the account.
+pub fn exit_system_account(account: &SystemAccount) -> Result<()> {
+    account.exit(&crate::ID)
+}
+
 /// Clones the account.
 pub fn clone_system_account<'info>(account: &SystemAccount<'info>) -> SystemAccount<'info> {
     account.clone()

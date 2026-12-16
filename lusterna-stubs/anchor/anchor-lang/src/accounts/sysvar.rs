@@ -5,7 +5,7 @@ use std::{
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::Key;
+use crate::{AccountsExit, Key};
 
 /// A sysvar account, with the sysvar `T` that its data holds.
 pub struct Sysvar<'info, T: solana_program::sysvar::Sysvar> {
@@ -46,6 +46,8 @@ impl<'a, T: solana_program::sysvar::Sysvar> DerefMut for Sysvar<'a, T> {
         unimplemented!()
     }
 }
+
+impl<'info, T: solana_program::sysvar::Sysvar> AccountsExit<'info> for Sysvar<'info, T> {}
 
 impl<'info, T: solana_program::sysvar::Sysvar> Key for Sysvar<'info, T> {
     fn key(&self) -> Pubkey {

@@ -22,6 +22,11 @@ pub fn program_key<T: AccountDeserialize>(program: &Program<T>) -> Pubkey {
     program.key()
 }
 
+/// Calls `exit` on the account.
+pub fn exit_program(program: &Program<System>) -> Result<()> {
+    program.exit(&crate::ID)
+}
+
 /// Clones the account.
 pub fn clone_program<'info>(program: &Program<'info, System>) -> Program<'info, System> {
     program.clone()

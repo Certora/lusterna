@@ -2,7 +2,7 @@ use std::ops::Deref;
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::Key;
+use crate::{AccountsExit, Key};
 
 /// An account that the System program owns.
 #[derive(Debug, Clone)]
@@ -24,6 +24,8 @@ impl<'info> Deref for SystemAccount<'info> {
         unimplemented!()
     }
 }
+
+impl<'info> AccountsExit<'info> for SystemAccount<'info> {}
 
 impl<'info> Key for SystemAccount<'info> {
     fn key(&self) -> Pubkey {

@@ -5,7 +5,7 @@ use std::{
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::{Key, Owner, Result, ZeroCopy};
+use crate::{AccountsClose, AccountsExit, Key, Owner, Result, ZeroCopy};
 
 /// An account, with the value `T` that its data holds without a copy.
 #[derive(Clone)]
@@ -38,6 +38,14 @@ impl<'info, T: ZeroCopy + Owner> AccountLoader<'info, T> {
 
 impl<'info, T: ZeroCopy + Owner> AsRef<AccountInfo<'info>> for AccountLoader<'info, T> {
     fn as_ref(&self) -> &AccountInfo<'info> {
+        unimplemented!()
+    }
+}
+
+impl<'info, T: ZeroCopy + Owner> AccountsExit<'info> for AccountLoader<'info, T> {}
+
+impl<'info, T: ZeroCopy + Owner> AccountsClose<'info> for AccountLoader<'info, T> {
+    fn close(&self, _sol_destination: AccountInfo<'info>) -> Result<()> {
         unimplemented!()
     }
 }

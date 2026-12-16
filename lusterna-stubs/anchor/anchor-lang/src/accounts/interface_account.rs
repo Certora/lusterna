@@ -5,7 +5,10 @@ use std::{
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::{accounts::account::Account, AccountDeserialize, AccountSerialize, Key};
+use crate::{
+    accounts::account::Account, AccountDeserialize, AccountSerialize, AccountsClose,
+    AccountsExit, Key, Owners, Result,
+};
 
 /// An account that one of several programs owns, with the value `T` that
 /// its data holds.
@@ -61,6 +64,19 @@ impl<'a, T: AccountSerialize + AccountDeserialize + Clone> Deref for InterfaceAc
 
 impl<'a, T: AccountSerialize + AccountDeserialize + Clone> DerefMut for InterfaceAccount<'a, T> {
     fn deref_mut(&mut self) -> &mut Self::Target {
+        unimplemented!()
+    }
+}
+
+impl<'info, T: AccountSerialize + AccountDeserialize + Owners + Clone> AccountsExit<'info>
+    for InterfaceAccount<'info, T>
+{
+}
+
+impl<'info, T: AccountSerialize + AccountDeserialize + Clone> AccountsClose<'info>
+    for InterfaceAccount<'info, T>
+{
+    fn close(&self, _sol_destination: AccountInfo<'info>) -> Result<()> {
         unimplemented!()
     }
 }
