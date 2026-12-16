@@ -9,6 +9,23 @@ pub enum GuardError {
     Unauthorized,
 }
 
+#[error_code]
+pub enum NumberedError {
+    First = 10,
+    Second,
+    Third = 20,
+}
+
+/// The `Error` of each variant of `NumberedError`, with the codes 6010, 6011
+/// and 6020.
+pub fn numbered_errors() -> (Error, Error, Error) {
+    (
+        NumberedError::First.into(),
+        NumberedError::Second.into(),
+        NumberedError::Third.into(),
+    )
+}
+
 /// Fails unless the amount is 1 and the first remaining account is this
 /// program.
 pub fn guard_handler(ctx: Context<Initialize>, amount: u64) -> Result<()> {

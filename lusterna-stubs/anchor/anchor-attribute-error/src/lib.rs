@@ -11,9 +11,10 @@
 //! - `#[error_code]` emits the enum, with `#[msg]` stripped, and its
 //!   conversion into `anchor_lang::error::Error`. The conversion is kept as
 //!   implementation with the real codes
-//!   (`anchor_lang::error::ERROR_CODE_OFFSET + <index>`, or `offset = <expr>`
-//!   in its place), because `err!` and `require!` call it: the codes reach
-//!   the extraction, and a theorem about an error result sees them.
+//!   (`anchor_lang::error::ERROR_CODE_OFFSET + <discriminant>`, or
+//!   `offset = <expr>` in its place), because `err!` and `require!` call it:
+//!   the codes reach the extraction, and a theorem about an error result sees
+//!   them.
 //!
 //! # Changes
 //!
@@ -37,11 +38,19 @@ pub fn error_code(attr: TokenStream, item: TokenStream) -> TokenStream {
     let mut e = parse_macro_input!(item as syn::ItemEnum);
     let name = e.ident.clone();
     let mut arms = Vec::new();
-    for (i, variant) in e.variants.iter_mut().enumerate() {
+    let mut next = 0u32;
+    for variant in e.variants.iter_mut() {
         variant.attrs.retain(|a| !a.path().is_ident("msg"));
         let ident = &variant.ident;
-        let i = i as u32;
-        arms.push(quote!(#name::#ident => #offset + #i));
+        let discriminant = match &variant.discriminant {
+            None => next,
+            Some((_, syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Int(int), .. }))) => {
+                int.base10_parse::<u32>().expect("Must be a base 10 number")
+            }
+            Some(_) => panic!("Invalid error discriminant"),
+        };
+        next = discriminant + 1;
+        arms.push(quote!(#name::#ident => #offset + #discriminant));
     }
     quote! {
         #[derive(Clone, Copy)]
