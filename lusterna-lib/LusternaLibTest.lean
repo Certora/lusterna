@@ -1,6 +1,6 @@
 module
 import LusternaLib
-import LusternaLib.AnchorLang
+import LusternaLib.AnchorLang.V029
 meta import Aeneas.Extract.Extract
 
 /-!
@@ -270,6 +270,19 @@ example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
       ⦃ r => r = l.info.key ⦄ := by
   step*
 
+/-- The codes that the `load` methods of `AccountLoader` return are those of
+`AccountDiscriminatorAlreadySet`, `AccountDiscriminatorMismatch` and
+`AccountNotMutable`. -/
+example :
+    anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountDiscriminatorAlreadySet
+      = .ok (.ofCode 3000#u32) ∧
+    anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountDiscriminatorMismatch
+      = .ok (.ofCode 3002#u32) ∧
+    anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountNotMutable
+      = .ok (.ofCode 3006#u32) := by
+  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
+  scalar_tac
+
 /-- `load_mut` on a loader whose account is not writable returns
 `AccountNotMutable`. -/
 example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
@@ -277,8 +290,7 @@ example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
     (h : l.info.is_writable = false) :
     anchor_lang.accounts.account_loader.AccountLoader.load_mut zeroCopy owner l
       ⦃ r => ∃ ae, r.1 = .Err (.AnchorError ae) ∧ ae.error_code_number = 3006#u32 ⦄ := by
-  simp [h, read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
-  scalar_tac
+  simp [h]
 
 /-- `load_mut` on a writable account with the discriminator of `T` returns the
 value of the loader. -/
@@ -297,8 +309,7 @@ example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
     (hd : zeroCopy.DiscriminatorInst.discriminator = .ok d) (hne : l.discriminator ≠ d) :
     anchor_lang.accounts.account_loader.AccountLoader.load zeroCopy owner l
       ⦃ r => ∃ ae, r = .Err (.AnchorError ae) ∧ ae.error_code_number = 3002#u32 ⦄ := by
-  simp [hd, hne, read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
-  scalar_tac
+  simp [hd, hne]
 
 /-- `load_init` on a writable account succeeds only if `discriminator` is 8
 zero bytes. -/

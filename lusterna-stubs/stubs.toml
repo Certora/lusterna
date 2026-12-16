@@ -45,7 +45,7 @@ lean = "LusternaLib.Uint"
 crate = "anchor-lang"
 versions = "=0.29.0"
 folder = "anchor/anchor-lang"
-lean = "LusternaLib.AnchorLang"
+lean = "LusternaLib.AnchorLang.V029"
 transparent = [
   "anchor_lang::context::Context",
   "anchor_lang::context::CpiContext",

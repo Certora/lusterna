@@ -51,10 +51,7 @@ def anchor_lang.accounts.account_loader.AccountLoader.load {T : Type}
     Result (core.result.Result (core.cell.Ref T) anchor_lang.error.Error) := do
   let d ← ZeroCopyInst.DiscriminatorInst.discriminator
   if self.discriminator = d then .ok (.Ok ⟨self.account⟩)
-  else do
-    let e ←
-      anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountDiscriminatorMismatch
-    .ok (.Err e)
+  else .ok (.Err (.ofCode 3002#u32))
 
 /-- `AccountLoader::load_mut`. Fails with `AccountNotMutable` if the account
 is not writable, and with `AccountDiscriminatorMismatch` if `discriminator` is
@@ -66,16 +63,11 @@ def anchor_lang.accounts.account_loader.AccountLoader.load_mut {T : Type}
     (self : anchor_lang.accounts.account_loader.AccountLoader T) :
     Result ((core.result.Result (core.cell.RefMut T) anchor_lang.error.Error) ×
       (core.result.Result (core.cell.RefMut T) anchor_lang.error.Error → Unit)) :=
-  if ¬ self.info.is_writable then do
-    let e ← anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountNotMutable
-    .ok (.Err e, fun _ => ())
+  if ¬ self.info.is_writable then .ok (.Err (.ofCode 3006#u32), fun _ => ())
   else do
     let d ← ZeroCopyInst.DiscriminatorInst.discriminator
     if self.discriminator = d then .ok (.Ok ⟨self.account⟩, fun _ => ())
-    else do
-      let e ←
-        anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountDiscriminatorMismatch
-      .ok (.Err e, fun _ => ())
+    else .ok (.Err (.ofCode 3002#u32), fun _ => ())
 
 /-- `AccountLoader::load_init`. Fails with `AccountNotMutable` if the account
 is not writable, and with `AccountDiscriminatorAlreadySet` if `discriminator`
@@ -87,15 +79,10 @@ def anchor_lang.accounts.account_loader.AccountLoader.load_init {T : Type}
     (self : anchor_lang.accounts.account_loader.AccountLoader T) :
     Result ((core.result.Result (core.cell.RefMut T) anchor_lang.error.Error) ×
       (core.result.Result (core.cell.RefMut T) anchor_lang.error.Error → Unit)) :=
-  if ¬ self.info.is_writable then do
-    let e ← anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountNotMutable
-    .ok (.Err e, fun _ => ())
+  if ¬ self.info.is_writable then .ok (.Err (.ofCode 3006#u32), fun _ => ())
   else if self.discriminator = Array.repeat 8#usize 0#u8 then
     .ok (.Ok ⟨self.account⟩, fun _ => ())
-  else do
-    let e ←
-      anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountDiscriminatorAlreadySet
-    .ok (.Err e, fun _ => ())
+  else .ok (.Err (.ofCode 3000#u32), fun _ => ())
 
 /-- `<AccountLoader<T> as AsRef<AccountInfo>>::as_ref`. -/
 @[simp, step_simps]
