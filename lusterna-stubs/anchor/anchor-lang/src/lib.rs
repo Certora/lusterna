@@ -1,5 +1,5 @@
-//! Stub of the `anchor-lang` crate, versions 0.29 and 0.30, in the Charon
-//! build of a target crate.
+//! Stub of the `anchor-lang` crate, version 0.29.0, in the Charon build of a
+//! target crate.
 //!
 //! Charon builds the target crate with this crate in place of `anchor-lang`.
 //! The types are written out. The functions have no body, and the Lean model
