@@ -355,6 +355,7 @@ pub mod prelude {
         msg,
         program_error::ProgramError,
         pubkey::Pubkey,
+        rent::Rent,
         sysvar::Sysvar as SolanaSysvar,
     };
 }

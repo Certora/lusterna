@@ -31,6 +31,13 @@ impl From<[u8; 32]> for Pubkey {
     }
 }
 
+impl std::str::FromStr for Pubkey {
+    type Err = ParsePubkeyError;
+    fn from_str(_s: &str) -> Result<Self, Self::Err> {
+        unimplemented!()
+    }
+}
+
 impl AsRef<[u8]> for Pubkey {
     fn as_ref(&self) -> &[u8] {
         unimplemented!()
@@ -42,4 +49,10 @@ pub enum PubkeyError {
     MaxSeedLengthExceeded,
     InvalidSeeds,
     IllegalOwner,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ParsePubkeyError {
+    WrongSize,
+    Invalid,
 }

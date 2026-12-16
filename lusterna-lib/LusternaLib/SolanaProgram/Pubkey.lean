@@ -4,13 +4,13 @@ public import Solanalib.Runtime.Basic
 public import Solanalib.Runtime.Prims
 
 /-!
-# `solana_program::pubkey::{Pubkey, PubkeyError}`
+# `solana_program::pubkey::{Pubkey, PubkeyError, ParsePubkeyError}`
 
 `solana_program::pubkey::Pubkey` with the name Aeneas gives it, as a
-`Solanalib.Runtime.Pubkey`. `PubkeyError` has the name and the constructors
-Aeneas gives it. `find_program_address` and `create_program_address` are the
-address search and the address derivation of `Solanalib.Runtime` over
-`LusternaLib.SolanaProgram.crypto`.
+`Solanalib.Runtime.Pubkey`. `PubkeyError` and `ParsePubkeyError` have the
+names and the constructors Aeneas gives them. `find_program_address` and
+`create_program_address` are the address search and the address derivation of
+`Solanalib.Runtime` over `LusternaLib.SolanaProgram.crypto`.
 -/
 
 @[expose] public section
@@ -53,6 +53,12 @@ inductive solana_program.pubkey.PubkeyError where
 | MaxSeedLengthExceeded : solana_program.pubkey.PubkeyError
 | InvalidSeeds : solana_program.pubkey.PubkeyError
 | IllegalOwner : solana_program.pubkey.PubkeyError
+
+/-- `solana_program::pubkey::ParsePubkeyError`. -/
+@[discriminant isize]
+inductive solana_program.pubkey.ParsePubkeyError where
+| WrongSize : solana_program.pubkey.ParsePubkeyError
+| Invalid : solana_program.pubkey.ParsePubkeyError
 
 /-- The address that `Pubkey::create_program_address` derives from `seeds` and
 `program_id`: the address derivation of `Solanalib.Runtime` over
@@ -121,6 +127,20 @@ def try_find_program_address (seeds : Slice (Slice U8))
 def Insts.CoreConvertFromArrayU832.from (bytes : Array U8 32#usize) :
     Result solana_program.pubkey.Pubkey :=
   new_from_array bytes
+
+/-- The result of `<Pubkey as FromStr>::from_str`. The value is hidden, so a
+proof cannot know the key of a string, except that calls with the same string
+return the same result. -/
+opaque Insts.CoreStrTraitsFromStrParsePubkeyError.from_str.result : Str →
+    core.result.Result solana_program.pubkey.Pubkey solana_program.pubkey.ParsePubkeyError :=
+  fun _ => .Err .Invalid
+
+/-- `<Pubkey as FromStr>::from_str`. -/
+@[simp, step_simps]
+def Insts.CoreStrTraitsFromStrParsePubkeyError.from_str (s : Str) :
+    Result (core.result.Result solana_program.pubkey.Pubkey
+      solana_program.pubkey.ParsePubkeyError) :=
+  .ok (Insts.CoreStrTraitsFromStrParsePubkeyError.from_str.result s)
 
 @[step] theorem Insts.CoreCmpPartialEqPubkey.eq_spec
     (a b : solana_program.pubkey.Pubkey) :

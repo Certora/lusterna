@@ -21,6 +21,11 @@ pub fn set_slot_handler(ctx: Context<ReadClock>, slot: u64) -> Result<()> {
     Ok(())
 }
 
+/// Returns the minimum balance of `Rent::get` for the data length.
+pub fn minimum_balance(data_len: usize) -> Result<u64> {
+    Ok(Rent::get()?.minimum_balance(data_len))
+}
+
 /// Clones the account.
 pub fn clone_sysvar<'info>(sysvar: &Sysvar<'info, Clock>) -> Sysvar<'info, Clock> {
     sysvar.clone()

@@ -1,4 +1,6 @@
-use solana_program::pubkey::{Pubkey, PubkeyError};
+use std::str::FromStr;
+
+use solana_program::pubkey::{ParsePubkeyError, Pubkey, PubkeyError};
 
 pub fn from_bytes(bytes: [u8; 32]) -> Pubkey {
     Pubkey::new_from_array(bytes)
@@ -10,6 +12,18 @@ pub fn from_array(bytes: [u8; 32]) -> Pubkey {
 
 pub fn key_bytes(key: &Pubkey) -> [u8; 32] {
     key.to_bytes()
+}
+
+pub fn parse(s: &str) -> Result<Pubkey, ParsePubkeyError> {
+    Pubkey::from_str(s)
+}
+
+/// Matches every variant of `ParsePubkeyError`.
+pub fn parse_error_index(error: &ParsePubkeyError) -> u32 {
+    match error {
+        ParsePubkeyError::WrongSize => 0,
+        ParsePubkeyError::Invalid => 1,
+    }
 }
 
 /// Matches every variant of `PubkeyError`.

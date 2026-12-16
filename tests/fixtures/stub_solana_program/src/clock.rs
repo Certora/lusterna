@@ -10,6 +10,18 @@ pub fn clock_at(slot: Slot, epoch: Epoch, unix_timestamp: UnixTimestamp) -> Cloc
     }
 }
 
+pub fn clone_clock(clock: &Clock) -> Clock {
+    clock.clone()
+}
+
+pub fn same_clock(a: &Clock, b: &Clock) -> bool {
+    a == b
+}
+
+pub fn default_clock() -> Clock {
+    Clock::default()
+}
+
 pub fn seconds_into_epoch(clock: &Clock) -> UnixTimestamp {
     clock.unix_timestamp - clock.epoch_start_timestamp
 }

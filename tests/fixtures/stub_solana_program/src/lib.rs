@@ -37,6 +37,7 @@ pub mod processor;
 pub mod program;
 pub mod program_error;
 pub mod pubkey;
+pub mod rent;
 pub mod system_instruction;
 pub mod system_program;
 pub mod sysvar;

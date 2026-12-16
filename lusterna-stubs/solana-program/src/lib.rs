@@ -17,12 +17,13 @@
 //!   `AsRef<AccountInfo>` and `Debug`, and `account_info::next_account_info`
 //! - `pubkey::Pubkey` with `new_from_array`, `to_bytes`,
 //!   `find_program_address`, `try_find_program_address`,
-//!   `create_program_address`, `From<[u8; 32]>` and `AsRef<[u8]>`, and
-//!   `pubkey::PubkeyError`
+//!   `create_program_address`, `From<[u8; 32]>`, `FromStr` and
+//!   `AsRef<[u8]>`, and `pubkey::{PubkeyError, ParsePubkeyError}`
 //! - `program_error::ProgramError` with `From<PubkeyError>`
 //! - `entrypoint::ProgramResult`
 //! - `clock::{Clock, Slot, Epoch, UnixTimestamp}`
-//! - `sysvar::Sysvar`, implemented for `Clock`
+//! - `rent::Rent` with `minimum_balance`
+//! - `sysvar::Sysvar`, implemented for `Clock` and `Rent`
 //! - `instruction::{AccountMeta, Instruction}`, with `AccountMeta::new` and
 //!   `AccountMeta::new_readonly`
 //! - `program::{invoke, invoke_signed}`
@@ -42,6 +43,7 @@
 //! - The `try_borrow_*` methods of `AccountInfo` return `account_info::Ref`
 //!   and `account_info::RefMut` of this crate, not those of `std::cell`.
 //! - `Sysvar` has no supertraits and no methods other than `get`.
+//! - `Rent` has no public fields.
 //! - `msg!` does not evaluate its arguments.
 //! - `entrypoint!` expands to nothing.
 
@@ -57,6 +59,7 @@ pub mod log;
 pub mod program;
 pub mod program_error;
 pub mod pubkey;
+pub mod rent;
 pub mod system_instruction;
 pub mod system_program;
 pub mod sysvar;

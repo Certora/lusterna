@@ -113,6 +113,7 @@ transparent = [
   "solana_program::clock::Clock",
   "solana_program::program_error::ProgramError",
   "solana_program::pubkey::PubkeyError",
+  "solana_program::pubkey::ParsePubkeyError",
   "solana_program::instruction::Instruction",
   "solana_program::instruction::AccountMeta",
 ]
