@@ -37,6 +37,12 @@ pub fn variant_index(error: &PubkeyError) -> u32 {
 
 pub const TREASURY: Pubkey = solana_program::pubkey!("US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx");
 
+pub const TREASURY_BYTES: [u8; 32] = TREASURY.to_bytes();
+
+pub fn treasury_bytes() -> [u8; 32] {
+    TREASURY_BYTES
+}
+
 pub fn is_treasury(key: &Pubkey) -> bool {
     *key == TREASURY
 }

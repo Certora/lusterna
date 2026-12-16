@@ -4,6 +4,6 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-solana-program = "=1.17.18"
+solana-program = "=1.18.26"
 
 [workspace]

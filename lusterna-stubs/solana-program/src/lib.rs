@@ -1,11 +1,11 @@
-//! Stub of the `solana-program` crate, version 1.17, in the Charon build of a
-//! target crate.
+//! Stub of the `solana-program` crate, versions 1.17.3 to 1.18, in the Charon
+//! build of a target crate.
 //!
 //! Charon builds the target crate with this crate in place of
 //! `solana-program`. The types are written out. The functions have no body,
-//! and the Lean model gives them their meaning. The exception is
-//! `Pubkey::new_from_array`, which rustc runs in the constant that
-//! `declare_id!` defines.
+//! and the Lean model gives them their meaning. The exceptions are
+//! `Pubkey::new_from_array` and `Pubkey::to_bytes`, which rustc runs in the
+//! constants that call them, such as the one that `declare_id!` defines.
 //!
 //! # Items
 //!

@@ -5,8 +5,8 @@ impl Pubkey {
     pub const fn new_from_array(pubkey_array: [u8; 32]) -> Self {
         Self(pubkey_array)
     }
-    pub fn to_bytes(self) -> [u8; 32] {
-        unimplemented!()
+    pub const fn to_bytes(self) -> [u8; 32] {
+        self.0
     }
     pub fn find_program_address(_seeds: &[&[u8]], _program_id: &Pubkey) -> (Pubkey, u8) {
         unimplemented!()

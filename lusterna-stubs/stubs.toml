@@ -104,7 +104,7 @@ folder = "anchor/anchor-derive-serde"
 
 [[stub]]
 crate = "solana-program"
-versions = "=1.17.18"
+versions = ">=1.17.3, <1.19.0"
 lean = "LusternaLib.SolanaProgram"
 transparent = [
   "solana_program::account_info::AccountInfo",

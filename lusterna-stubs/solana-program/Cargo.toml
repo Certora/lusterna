@@ -8,4 +8,4 @@ description = "Stub of solana-program, from lusterna-stubs"
 doctest = false
 
 [dependencies]
-solana-sdk-macro = "=1.17.18"
+solana-sdk-macro = ">=1.17.3, <1.19.0"
