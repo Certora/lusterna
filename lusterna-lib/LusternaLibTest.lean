@@ -212,6 +212,17 @@ example (ctx : anchor_lang.context.CpiContext anchor_lang.system_program.Transfe
     solana_program.system_instruction.instruction, solana_program.system_program.id]
   split <;> simp_all
 
+/-- `step*` proves that the default `sub_lamports` of a `Signer` returns the
+signer when the amount is at most its lamports. -/
+example (s : anchor_lang.accounts.signer.Signer) (amount : U64)
+    (lamports : anchor_lang.Lamports anchor_lang.accounts.signer.Signer)
+    (hinst : lamports.coreconvertAsRefSelfAccountInfoInst =
+      ⟨anchor_lang.accounts.signer.Signer.Insts.CoreConvertAsRefAccountInfo.as_ref⟩)
+    (h : amount.val ≤ s.info.lamports.val.val.val) :
+    anchor_lang.Lamports.sub_lamports.default lamports s amount ⦃ r => r = .Ok s ⦄ := by
+  simp only [anchor_lang.Lamports.sub_lamports.default, hinst]
+  step*
+
 /-- `step*` rewrites `key` of a `Program` and the default `discriminator`. -/
 example {T : Type} (p : anchor_lang.accounts.program.Program T) (d : Array U8 8#usize) :
     (do

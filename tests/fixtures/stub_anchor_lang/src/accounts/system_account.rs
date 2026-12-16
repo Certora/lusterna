@@ -14,6 +14,24 @@ pub fn payer_lamports_handler(ctx: Context<Payer>) -> Result<u64> {
     Ok(info.lamports() + payer.lamports())
 }
 
+/// Moves the amount from the first account to the second and returns the
+/// lamports of the second.
+pub fn move_lamports<'info>(
+    from: &SystemAccount<'info>,
+    to: &SystemAccount<'info>,
+    amount: u64,
+) -> Result<u64> {
+    match from.sub_lamports(amount) {
+        Ok(_) => {}
+        Err(e) => return Err(e),
+    }
+    match to.add_lamports(amount) {
+        Ok(_) => {}
+        Err(e) => return Err(e),
+    }
+    Ok(to.get_lamports())
+}
+
 /// Clones the account.
 pub fn clone_system_account<'info>(account: &SystemAccount<'info>) -> SystemAccount<'info> {
     account.clone()

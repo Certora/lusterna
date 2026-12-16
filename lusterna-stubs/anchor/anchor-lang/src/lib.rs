@@ -13,6 +13,8 @@
 //!   `Ids`, `Key`, `ToAccountInfo`, `ToAccountInfos` and `ToAccountMetas`
 //! - the traits `AccountSerialize`, `AccountDeserialize`, `AnchorSerialize`,
 //!   `AnchorDeserialize`, `Owner`, `Owners`, `Discriminator` and `ZeroCopy`
+//! - the trait `Lamports` with `get_lamports`, `add_lamports` and
+//!   `sub_lamports`, for every `AsRef<AccountInfo>` type
 //! - `__private::bytemuck`, the `bytemuck` crate
 //! - `accounts::account_loader::AccountLoader` with `load`, `load_mut`,
 //!   `load_init`, `Key` and `AsRef<AccountInfo>`
@@ -120,6 +122,22 @@ where
         unimplemented!()
     }
 }
+
+pub trait Lamports<'info>: AsRef<AccountInfo<'info>> {
+    fn get_lamports(&self) -> u64 {
+        unimplemented!()
+    }
+
+    fn add_lamports(&self, _amount: u64) -> Result<&Self> {
+        unimplemented!()
+    }
+
+    fn sub_lamports(&self, _amount: u64) -> Result<&Self> {
+        unimplemented!()
+    }
+}
+
+impl<'info, T: AsRef<AccountInfo<'info>>> Lamports<'info> for T {}
 
 pub trait Id {
     fn id() -> Pubkey;
@@ -323,7 +341,7 @@ pub mod prelude {
         emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,
         require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq, require_neq,
         source, system_program::System, zero_copy, AccountDeserialize, AccountSerialize,
-        Accounts, AnchorDeserialize, AnchorSerialize, Bumps, Id, Key, Owner, Result,
+        Accounts, AnchorDeserialize, AnchorSerialize, Bumps, Id, Key, Lamports, Owner, Result,
         ToAccountInfo, ToAccountInfos, ToAccountMetas,
     };
     pub use solana_program::{
