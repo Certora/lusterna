@@ -73,3 +73,22 @@ pub fn lamports_handler(ctx: Context<Initialize>) -> Result<u64> {
     let lamports = first.try_borrow_lamports()?;
     Ok(**lamports)
 }
+
+/// Adds the amount to the lamports of the first remaining account.
+pub fn fund_first_handler(ctx: Context<Initialize>, amount: u64) -> Result<()> {
+    let first = &ctx.remaining_accounts[0];
+    **first.try_borrow_mut_lamports()? += amount;
+    Ok(())
+}
+
+#[derive(Accounts)]
+pub struct WithBump<'info> {
+    /// CHECK: the seeds fix the address.
+    #[account(seeds = [b"authority"], bump)]
+    pub authority: UncheckedAccount<'info>,
+}
+
+/// Returns the bump of the authority.
+pub fn bump_handler(ctx: Context<WithBump>) -> Result<u8> {
+    Ok(ctx.bumps.authority)
+}

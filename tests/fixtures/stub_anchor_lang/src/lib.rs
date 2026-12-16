@@ -51,6 +51,14 @@ pub mod stub_anchor_lang {
         context::lamports_handler(ctx)
     }
 
+    pub fn bump(ctx: Context<WithBump>) -> Result<u8> {
+        context::bump_handler(ctx)
+    }
+
+    pub fn fund_first(ctx: Context<Initialize>, amount: u64) -> Result<()> {
+        context::fund_first_handler(ctx, amount)
+    }
+
     pub fn guard(ctx: Context<Initialize>, amount: u64) -> Result<()> {
         error::guard_handler(ctx, amount)
     }
@@ -177,6 +185,18 @@ pub fn owner_and_discriminator<T: Owner + anchor_lang::Discriminator>() -> (Pubk
 /// Returns the owner and the discriminator of `Vault`.
 pub fn vault_owner_and_discriminator() -> (Pubkey, [u8; 8], [u8; 8]) {
     owner_and_discriminator::<Vault>()
+}
+
+impl anchor_lang::InstructionData for Vault {}
+
+/// Returns the discriminator of the instruction data `T`.
+pub fn instruction_discriminator<T: anchor_lang::InstructionData>() -> [u8; 8] {
+    T::DISCRIMINATOR
+}
+
+/// Returns the discriminator of `Vault` as instruction data.
+pub fn vault_instruction_discriminator() -> [u8; 8] {
+    instruction_discriminator::<Vault>()
 }
 
 /// Returns the number of owners of `T`.

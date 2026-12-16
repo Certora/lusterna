@@ -82,6 +82,11 @@ structure anchor_lang.ZeroCopy (Self : Type _) where
   coremarkerCopyInst : core.marker.Copy Self
   corecloneCloneInst : core.clone.Clone Self
 
+/-- `anchor_lang::InstructionData`. -/
+structure anchor_lang.InstructionData (Self : Type _) where
+  DiscriminatorInst : anchor_lang.Discriminator Self
+  AnchorSerializeInst : anchor_lang.AnchorSerialize Self
+
 /-- `anchor_lang::Lamports`. -/
 structure anchor_lang.Lamports (Self : Type _) where
   coreconvertAsRefSelfAccountInfoInst : core.convert.AsRef Self

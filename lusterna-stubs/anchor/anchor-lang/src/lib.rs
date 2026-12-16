@@ -12,7 +12,8 @@
 //! - `Result`, and the traits `Accounts`, `AccountsExit`, `Bumps`, `Id`,
 //!   `Ids`, `Key`, `ToAccountInfo`, `ToAccountInfos` and `ToAccountMetas`
 //! - the traits `AccountSerialize`, `AccountDeserialize`, `AnchorSerialize`,
-//!   `AnchorDeserialize`, `Owner`, `Owners`, `Discriminator` and `ZeroCopy`
+//!   `AnchorDeserialize`, `Owner`, `Owners`, `Discriminator`, `ZeroCopy` and
+//!   `InstructionData`
 //! - the trait `Lamports` with `get_lamports`, `add_lamports` and
 //!   `sub_lamports`, for every `AsRef<AccountInfo>` type
 //! - `__private::bytemuck`, the `bytemuck` crate
@@ -58,6 +59,7 @@
 //!   without methods, not the borsh traits, and their derives are those of
 //!   the `anchor-derive-serde` stub.
 //! - `AccountSerialize` and `AccountDeserialize` have no methods.
+//! - `InstructionData` has no `data` method.
 //! - `ZeroCopy` does not have the supertraits `Zeroable` and `Pod` of
 //!   `bytemuck`. Aeneas translates the `bytemuck` traits with the target
 //!   crate, so the Lean model of `ZeroCopy` cannot name them. A function
@@ -181,6 +183,8 @@ pub trait Discriminator {
 }
 
 pub trait ZeroCopy: Discriminator + Copy + Clone {}
+
+pub trait InstructionData: Discriminator + AnchorSerialize {}
 
 pub mod __private {
     pub use bytemuck;
