@@ -142,6 +142,9 @@ pub enum PipelineError {
     /// The initial `cargo build` could not run.
     #[error(transparent)]
     Cargo(#[from] CargoError),
+    /// The stubs for the crate could not be selected.
+    #[error(transparent)]
+    Stubs(#[from] stubs::StubsError),
     /// The spec has no entrypoints and does not ask to infer them.
     #[error("the spec has no entrypoints; add some or set `infer` to true")]
     NoEntrypoints,

@@ -35,6 +35,17 @@ pub enum StubsError {
     NotLocked(String),
     #[error("cannot copy a stub crate: {0}")]
     Copy(#[from] io::Error),
+    #[error(
+        "the stub of `{stub}` needs the stub of `{dependency}`, which supports the versions `{versions}`, but the `Cargo.lock` of the target crate has {locked}"
+    )]
+    DependencyNotCovered {
+        stub: String,
+        dependency: String,
+        versions: String,
+        /// What the `Cargo.lock` of the target crate has of `dependency`: the
+        /// crate name with its locked versions, or "no" and the crate name.
+        locked: String,
+    },
 }
 
 /// A crate that `lusterna-stubs` replaces in the Charon build
@@ -119,18 +130,76 @@ impl Stub {
     fn dir(&self) -> PathBuf {
         Path::new(LUSTERNA_STUBS).join(self.folder.as_deref().unwrap_or(&self.krate))
     }
+
+    /// The names of the crates in `[dependencies]` of the `Cargo.toml` of the
+    /// stub crate.
+    fn dependencies(&self) -> Vec<String> {
+        let manifest = self.dir().join("Cargo.toml");
+        let doc: toml_edit::DocumentMut = fs::read_to_string(&manifest)
+            .unwrap_or_else(|_| panic!("the stub crate of `{}` has a `Cargo.toml`", self.krate))
+            .parse()
+            .unwrap_or_else(|_| panic!("the `Cargo.toml` of `{}` is valid TOML", self.krate));
+        let Some(dependencies) = doc.get("dependencies").and_then(|d| d.as_table_like()) else {
+            return Vec::new();
+        };
+        dependencies
+            .iter()
+            .map(|(name, _)| name.to_owned())
+            .collect()
+    }
 }
 
 /// The stubs in `lusterna-stubs/stubs.toml` whose `versions` contain a
 /// version of their crate in the `Cargo.lock` of the workspace of `manifest`.
-pub fn locked(manifest: &Path) -> Result<Vec<Stub>, CargoError> {
+/// Fails if one of them depends on a stub that is not among them.
+pub fn locked(manifest: &Path) -> Result<Vec<Stub>, StubsError> {
+    let all = all();
     let mut stubs = Vec::new();
-    for stub in all() {
+    for stub in &all {
         if stub.locked_version(manifest)?.is_some() {
-            stubs.push(stub);
+            stubs.push(stub.clone());
         }
     }
+    check_dependencies(&all, &stubs, manifest)?;
     Ok(stubs)
+}
+
+/// If a stub is in use, every stub that it depends on must be in use too.
+/// `stubs` are the stubs in use, `all` is every stub of `stubs.toml`, and
+/// `manifest` is the `Cargo.toml` of the target crate.
+///
+/// Example: the `anchor-lang` stub depends on the `solana-program` stub. A
+/// target with `anchor-lang` 0.29 and a `solana-program` version that the
+/// `solana-program` stub does not support uses only the first, and this
+/// function fails.
+fn check_dependencies(all: &[Stub], stubs: &[Stub], manifest: &Path) -> Result<(), StubsError> {
+    for stub in stubs {
+        for dependency in stub.dependencies() {
+            // The versions that the stubs of the dependency support. Empty
+            // for a crate without a stub.
+            let versions: Vec<&str> = all
+                .iter()
+                .filter(|s| s.krate == dependency)
+                .map(|s| s.versions.as_str())
+                .collect();
+            let in_use = stubs.iter().any(|s| s.krate == dependency);
+            if versions.is_empty() || in_use {
+                continue;
+            }
+            let locked = cargo::locked_versions(manifest, &dependency)?;
+            return Err(StubsError::DependencyNotCovered {
+                stub: stub.krate.clone(),
+                versions: versions.join("`, `"),
+                locked: if locked.is_empty() {
+                    format!("no `{dependency}`")
+                } else {
+                    format!("`{dependency}` {}", locked.join(", "))
+                },
+                dependency,
+            });
+        }
+    }
+    Ok(())
 }
 
 /// The crates being stubbed (in `stubs`) whose items `LusternaLib` models.
@@ -322,6 +391,61 @@ mod tests {
 
         let crates: Vec<&str> = stubs.iter().map(|s| s.krate.as_str()).collect();
         assert_eq!(crates, ["fixed"]);
+    }
+
+    /// A crate at `dir` whose `Cargo.lock` has every stubbed `anchor-*`
+    /// crate at 0.29.0 and `solana-program` at `solana_program`. Returns its
+    /// manifest.
+    fn anchor_crate(dir: &Path, solana_program: &str) -> PathBuf {
+        fs::create_dir(dir.join("src")).unwrap();
+        fs::write(dir.join("src/lib.rs"), "").unwrap();
+        let manifest = dir.join("Cargo.toml");
+        fs::write(
+            &manifest,
+            "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        let mut lock = format!(
+            "version = 4\n\n[[package]]\nname = \"solana-program\"\nversion = \"{solana_program}\"\n"
+        );
+        for stub in all() {
+            if stub.krate.starts_with("anchor-") {
+                lock.push_str(&format!(
+                    "\n[[package]]\nname = \"{}\"\nversion = \"0.29.0\"\n",
+                    stub.krate
+                ));
+            }
+        }
+        fs::write(dir.join("Cargo.lock"), lock).unwrap();
+        manifest
+    }
+
+    #[test]
+    fn locked_selects_a_stub_and_the_stub_that_it_depends_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest = anchor_crate(dir.path(), "1.17.18");
+
+        let stubs = locked(&manifest).unwrap();
+
+        let crates: Vec<&str> = stubs.iter().map(|s| s.krate.as_str()).collect();
+        assert!(crates.contains(&"anchor-lang"));
+        assert!(crates.contains(&"solana-program"));
+    }
+
+    #[test]
+    fn locked_fails_if_a_stub_depends_on_a_stub_that_is_not_in_use() {
+        let dir = tempfile::tempdir().unwrap();
+        let manifest = anchor_crate(dir.path(), "1.0.0");
+
+        let error = locked(&manifest).err().unwrap();
+
+        assert!(matches!(
+            error,
+            StubsError::DependencyNotCovered { stub, dependency, locked, .. }
+                if stub == "anchor-lang"
+                    && dependency == "solana-program"
+                    && locked == "`solana-program` 1.0.0"
+        ));
     }
 
     #[test]
