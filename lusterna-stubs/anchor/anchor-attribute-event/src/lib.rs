@@ -8,8 +8,8 @@
 //!
 //! # Macros
 //!
-//! - `#[event]` keeps the struct and adds the serde derives, so the program
-//!   can build the event values.
+//! - `#[event]` keeps the struct, with `#[index]` stripped from its fields,
+//!   and adds the serde derives, so the program can build the event values.
 //! - `#[event_cpi]` returns its input.
 //! - `emit!` and `emit_cpi!` expand to nothing. Logging is not observable by
 //!   the program, so nothing is kept.
@@ -27,7 +27,10 @@ use syn::parse_macro_input;
 
 #[proc_macro_attribute]
 pub fn event(_attr: TokenStream, item: TokenStream) -> TokenStream {
-    let s = parse_macro_input!(item as syn::ItemStruct);
+    let mut s = parse_macro_input!(item as syn::ItemStruct);
+    for field in s.fields.iter_mut() {
+        field.attrs.retain(|a| !a.path().is_ident("index"));
+    }
     quote! {
         #[derive(anchor_lang::AnchorSerialize, anchor_lang::AnchorDeserialize)]
         #s

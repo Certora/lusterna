@@ -32,6 +32,7 @@
 //!   `accounts::interface_account::InterfaceAccount`, each with `Key`,
 //!   `AsRef<AccountInfo>`, `AsRef<T>`, `Deref` and `DerefMut` to the account
 //!   data, `into_inner` and `set_inner`
+//! - `Account::reload` and `Account::try_from`
 //! - `system_program::{System, ID}`, with `Id` for `System`
 //! - the CPIs `system_program::{allocate, assign, create_account, transfer}`,
 //!   with their
@@ -40,7 +41,8 @@
 //! - `Clone` and `Debug` for these account types and for `System`, as far as
 //!   the real crate has them
 //! - `Key` for `AccountInfo` and for `Pubkey`
-//! - the error types of `error`, with `ErrorCode` and `ERROR_CODE_OFFSET`
+//! - the error types of `error`, with `ErrorCode`, `ERROR_CODE_OFFSET` and
+//!   `From<Error> for ProgramError`
 //! - the macros `require!`, `require_eq!`, `require_neq!`, `require_gt!`,
 //!   `require_gte!`, `require_keys_eq!`, `require_keys_neq!`, `err!`, `error!`
 //!   and `source!`

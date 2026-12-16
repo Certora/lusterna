@@ -47,6 +47,11 @@ pub fn with_origins(ae: AnchorError, pe: ProgramErrorWithOrigin) -> (Error, Erro
     (a, b)
 }
 
+/// Converts the error into a `ProgramError`.
+pub fn program_error(error: Error) -> ProgramError {
+    error.into()
+}
+
 /// Builds an `AnchorError` from its fields.
 #[cfg(feature = "lusterna")]
 pub fn anchor_error(

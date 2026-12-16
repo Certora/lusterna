@@ -133,6 +133,7 @@ pub const MAX_AMOUNT: u64 = 1000;
 /// The event of `limited`.
 #[event]
 pub struct AmountChecked {
+    #[index]
     pub amount: u64,
 }
 

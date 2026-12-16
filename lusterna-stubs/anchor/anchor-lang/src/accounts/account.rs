@@ -5,7 +5,7 @@ use std::{
 
 use solana_program::{account_info::AccountInfo, pubkey::Pubkey};
 
-use crate::{AccountDeserialize, AccountSerialize, Key};
+use crate::{AccountDeserialize, AccountSerialize, Key, Owner, Result};
 
 /// An account, with the value `T` that its data holds.
 #[derive(Clone)]
@@ -25,11 +25,21 @@ impl<'info, T: AccountSerialize + AccountDeserialize + Clone + fmt::Debug> fmt::
 }
 
 impl<'a, T: AccountSerialize + AccountDeserialize + Clone> Account<'a, T> {
+    pub fn reload(&mut self) -> Result<()> {
+        unimplemented!()
+    }
+
     pub fn into_inner(self) -> T {
         unimplemented!()
     }
 
     pub fn set_inner(&mut self, _inner: T) {
+        unimplemented!()
+    }
+}
+
+impl<'a, T: AccountSerialize + AccountDeserialize + Owner + Clone> Account<'a, T> {
+    pub fn try_from(_info: &'a AccountInfo<'a>) -> Result<Account<'a, T>> {
         unimplemented!()
     }
 }

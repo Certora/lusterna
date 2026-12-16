@@ -148,6 +148,14 @@ def anchor_lang.error.Error.Insts.CoreConvertFromProgramErrorWithOrigin.from
     (pe : anchor_lang.error.ProgramErrorWithOrigin) : Result anchor_lang.error.Error :=
   .ok (.ProgramError pe)
 
+/-- `<ProgramError as From<Error>>::from`. -/
+@[simp, step_simps]
+def solana_program.program_error.ProgramError.Insts.CoreConvertFromError.from
+    (e : anchor_lang.error.Error) : Result solana_program.program_error.ProgramError :=
+  match e with
+  | .AnchorError error => .ok (.Custom error.error_code_number)
+  | .ProgramError program_error => .ok program_error.program_error
+
 /-- `<u32 as From<ErrorCode>>::from`: the code of `e`. -/
 @[simp, step_simps]
 def U32.Insts.CoreConvertFromErrorCode.from (e : anchor_lang.error.ErrorCode) : Result Std.U32 :=

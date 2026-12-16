@@ -35,6 +35,18 @@ pub fn replace_vault(mut account: Account<Vault>, vault: Vault) -> Vault {
     account.into_inner()
 }
 
+/// Reads the data of the account again and returns the amount.
+pub fn reloaded_amount(account: &mut Account<Vault>) -> Result<u64> {
+    account.reload()?;
+    Ok(account.amount)
+}
+
+/// Returns the amount of the vault that the data of the account holds.
+pub fn amount_of<'info>(info: &'info AccountInfo<'info>) -> Result<u64> {
+    let account: Account<Vault> = Account::try_from(info)?;
+    Ok(account.amount)
+}
+
 /// Clones the account.
 pub fn clone_account<'info>(account: &Account<'info, Vault>) -> Account<'info, Vault> {
     account.clone()

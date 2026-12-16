@@ -141,6 +141,12 @@ impl From<ErrorCode> for u32 {
     }
 }
 
+impl From<Error> for ProgramError {
+    fn from(_e: Error) -> ProgramError {
+        unimplemented!()
+    }
+}
+
 impl From<ProgramError> for ProgramErrorWithOrigin {
     fn from(_program_error: ProgramError) -> Self {
         unimplemented!()
