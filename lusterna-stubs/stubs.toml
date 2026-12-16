@@ -9,6 +9,14 @@
 # `folder`: the folder of the stub crate in this directory, when it is not
 # the crate name.
 #
+# Two entries can have the same `crate` and `folder` with different `versions`
+# and `lean`, as those of `anchor-lang` do. The stub crate then has the items
+# of every version, and the items that only some versions have are behind a
+# cfg that its `build.rs` sets from the version of the crate. lusterna writes
+# the version in the `Cargo.lock` of the target crate into the `Cargo.toml`
+# of its copy of the stub crate. Each `lean` module imports the models that
+# the versions share and defines the items that differ.
+#
 # `lean`: the module of `LusternaLib` with the Lean models of the items of
 # the crate. lusterna makes the items of such a crate opaque and imports the
 # module. The module also defines the types and traits of the crate that
@@ -63,43 +71,64 @@ transparent = [
 ]
 
 [[stub]]
+crate = "anchor-lang"
+versions = ">=0.30.0, <0.31.0"
+folder = "anchor/anchor-lang"
+lean = "LusternaLib.AnchorLang.V030"
+transparent = [
+  "anchor_lang::context::Context",
+  "anchor_lang::context::CpiContext",
+  "anchor_lang::error::ErrorCode",
+  "anchor_lang::error::Error",
+  "anchor_lang::error::AnchorError",
+  "anchor_lang::error::ProgramErrorWithOrigin",
+  "anchor_lang::error::ErrorOrigin",
+  "anchor_lang::error::Source",
+  "anchor_lang::error::ComparedValues",
+  "anchor_lang::system_program::Allocate",
+  "anchor_lang::system_program::Assign",
+  "anchor_lang::system_program::CreateAccount",
+  "anchor_lang::system_program::Transfer",
+]
+
+[[stub]]
 crate = "anchor-attribute-access-control"
-versions = "=0.29.0"
+versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-attribute-access-control"
 
 [[stub]]
 crate = "anchor-attribute-account"
-versions = "=0.29.0"
+versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-attribute-account"
 
 [[stub]]
 crate = "anchor-attribute-constant"
-versions = "=0.29.0"
+versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-attribute-constant"
 
 [[stub]]
 crate = "anchor-attribute-error"
-versions = "=0.29.0"
+versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-attribute-error"
 
 [[stub]]
 crate = "anchor-attribute-event"
-versions = "=0.29.0"
+versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-attribute-event"
 
 [[stub]]
 crate = "anchor-attribute-program"
-versions = "=0.29.0"
+versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-attribute-program"
 
 [[stub]]
 crate = "anchor-derive-accounts"
-versions = "=0.29.0"
+versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-derive-accounts"
 
 [[stub]]
 crate = "anchor-derive-serde"
-versions = "=0.29.0"
+versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-derive-serde"
 
 [[stub]]

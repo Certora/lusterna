@@ -22,6 +22,11 @@ fn stub_anchor_lang() {
     stub_fixture("stub_anchor_lang");
 }
 
+#[test]
+fn stub_anchor_lang_030() {
+    stub_fixture("stub_anchor_lang_030");
+}
+
 /// Tests the fixture `name`.
 fn stub_fixture(name: &str) {
     let fixture = setup_fixture(name);

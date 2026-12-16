@@ -236,4 +236,22 @@ theorem core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_re
     ⦃ (out : Option T) => out = none ⦄ := by
   simp [from_residual]
 
+/-- `<Option<T> as Clone>::clone`. -/
+@[expose, simp, step_simps,
+  rust_fun "core::option::{core::clone::Clone<core::option::Option<@T>>}::clone"]
+def core.option.Option.Insts.CoreCloneClone.clone
+  {T : Type _} (cloneInst : core.clone.Clone T) (x : Option T) : Std.Result (Option T) :=
+  match x with
+  | some value => do
+    let value ← cloneInst.clone value
+    .ok (some value)
+  | none => .ok none
+
+/-- `<Option<T> as Default>::default`. -/
+@[expose, simp, step_simps,
+  rust_fun "core::option::{core::default::Default<core::option::Option<@T>>}::default"]
+def core.option.Option.Insts.CoreDefaultDefault.default
+  (T : Type _) : Std.Result (Option T) :=
+  .ok none
+
 end Aeneas.Std

@@ -1,9 +1,27 @@
-//! Stub of the `anchor-lang` crate, version 0.29.0, in the Charon build of a
-//! target crate.
+//! Stub of the `anchor-lang` crate, versions 0.29.0 and 0.30, in the Charon
+//! build of a target crate.
 //!
 //! Charon builds the target crate with this crate in place of `anchor-lang`.
 //! The types are written out. The functions have no body, and the Lean model
 //! gives them their meaning.
+//!
+//! # Versions
+//!
+//! `build.rs` sets the cfg `anchor_0_30` if the version of this crate is
+//! 0.30. An item with `#[cfg(anchor_0_30)]` exists only then. These are the
+//! items that 0.30.1 has and 0.29.0 does not: 17 variants of `ErrorCode`,
+//! `From<TryFromIntError> for Error` and `pubkey!`. 0.30.3 has the same
+//! items as 0.30.1.
+//!
+//! The stub of 0.30.0 has the items of 0.30.1. Of these, 0.30.0 does not
+//! have `ErrorCode::InvalidNumericConversion`, `From<TryFromIntError> for
+//! Error`, `pubkey!`, and `ID_CONST` and `id_const` of `declare_id!`.
+//!
+//! The Lean models of the items that differ between the versions are in
+//! `LusternaLib.AnchorLang.V029` and `LusternaLib.AnchorLang.V030`. The
+//! default `add_lamports` and `sub_lamports` of `Lamports` are among them:
+//! they have the same signature in both versions and another result when the
+//! amount overflows.
 //!
 //! # Items
 //!
@@ -90,6 +108,8 @@ pub mod error;
 pub mod system_program;
 
 pub use anchor_attribute_access_control::access_control;
+#[cfg(anchor_0_30)]
+pub use anchor_attribute_account::pubkey;
 pub use anchor_attribute_account::{account, declare_id, zero_copy};
 pub use anchor_attribute_constant::constant;
 pub use anchor_attribute_error::error_code;
@@ -351,6 +371,8 @@ macro_rules! source {
 }
 
 pub mod prelude {
+    #[cfg(anchor_0_30)]
+    pub use super::pubkey;
     pub use super::{
         access_control, account, accounts::account::Account,
         accounts::account_loader::AccountLoader, accounts::interface::Interface,

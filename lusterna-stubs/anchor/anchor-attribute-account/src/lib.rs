@@ -19,6 +19,12 @@
 //! - `#[zero_copy]` adds `Copy`, `Clone` and the unsafe `Pod` and `Zeroable`
 //!   impls.
 //! - `declare_id!` decodes the base58 id and emits `ID`, `id` and `check_id`.
+//!   If the version of this crate is 0.30, it also emits `ID_CONST` and
+//!   `id_const`, which the real macro emits from 0.30.1. lusterna writes the
+//!   version of the crate in the `Cargo.lock` of the target crate into the
+//!   `Cargo.toml` of its copy of this crate.
+//! - `pubkey!` decodes the base58 public key into a `Pubkey` expression. The
+//!   real crate has it from 0.30.1.
 //!
 //! # Changes
 //!
@@ -95,6 +101,17 @@ pub fn declare_id(item: TokenStream) -> TokenStream {
     let bytes = bs58::decode(s.value())
         .into_vec()
         .expect("`declare_id!` takes a base58 program id");
+    let id_const = if env!("CARGO_PKG_VERSION").starts_with("0.30.") {
+        quote! {
+            pub const ID_CONST: anchor_lang::solana_program::pubkey::Pubkey =
+                anchor_lang::solana_program::pubkey::Pubkey::new_from_array([#(#bytes),*]);
+            pub const fn id_const() -> anchor_lang::solana_program::pubkey::Pubkey {
+                ID_CONST
+            }
+        }
+    } else {
+        quote!()
+    };
     quote! {
         pub static ID: anchor_lang::solana_program::pubkey::Pubkey =
             anchor_lang::solana_program::pubkey::Pubkey::new_from_array([#(#bytes),*]);
@@ -104,6 +121,19 @@ pub fn declare_id(item: TokenStream) -> TokenStream {
         pub fn id() -> anchor_lang::solana_program::pubkey::Pubkey {
             ID
         }
+        #id_const
+    }
+    .into()
+}
+
+#[proc_macro]
+pub fn pubkey(item: TokenStream) -> TokenStream {
+    let s = parse_macro_input!(item as syn::LitStr);
+    let bytes = bs58::decode(s.value())
+        .into_vec()
+        .expect("`pubkey!` takes a base58 public key");
+    quote! {
+        anchor_lang::solana_program::pubkey::Pubkey::new_from_array([#(#bytes),*])
     }
     .into()
 }

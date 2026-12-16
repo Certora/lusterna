@@ -35,3 +35,4 @@ name = "LusternaLib"
 
 [[lean_lib]]
 name = "LusternaLibTest"
+globs = ["LusternaLibTest", "LusternaLibTest.+"]

@@ -38,6 +38,38 @@ pub enum ErrorCode {
     ConstraintTokenTokenProgram,
     ConstraintMintTokenProgram,
     ConstraintAssociatedTokenTokenProgram,
+    #[cfg(anchor_0_30)]
+    ConstraintMintGroupPointerExtension,
+    #[cfg(anchor_0_30)]
+    ConstraintMintGroupPointerExtensionAuthority,
+    #[cfg(anchor_0_30)]
+    ConstraintMintGroupPointerExtensionGroupAddress,
+    #[cfg(anchor_0_30)]
+    ConstraintMintGroupMemberPointerExtension,
+    #[cfg(anchor_0_30)]
+    ConstraintMintGroupMemberPointerExtensionAuthority,
+    #[cfg(anchor_0_30)]
+    ConstraintMintGroupMemberPointerExtensionMemberAddress,
+    #[cfg(anchor_0_30)]
+    ConstraintMintMetadataPointerExtension,
+    #[cfg(anchor_0_30)]
+    ConstraintMintMetadataPointerExtensionAuthority,
+    #[cfg(anchor_0_30)]
+    ConstraintMintMetadataPointerExtensionMetadataAddress,
+    #[cfg(anchor_0_30)]
+    ConstraintMintCloseAuthorityExtension,
+    #[cfg(anchor_0_30)]
+    ConstraintMintCloseAuthorityExtensionAuthority,
+    #[cfg(anchor_0_30)]
+    ConstraintMintPermanentDelegateExtension,
+    #[cfg(anchor_0_30)]
+    ConstraintMintPermanentDelegateExtensionDelegate,
+    #[cfg(anchor_0_30)]
+    ConstraintMintTransferHookExtension,
+    #[cfg(anchor_0_30)]
+    ConstraintMintTransferHookExtensionAuthority,
+    #[cfg(anchor_0_30)]
+    ConstraintMintTransferHookExtensionProgramId,
     RequireViolated = 2500,
     RequireEqViolated,
     RequireKeysEqViolated,
@@ -65,6 +97,8 @@ pub enum ErrorCode {
     AccountDuplicateReallocs,
     DeclaredProgramIdMismatch = 4100,
     TryingToInitPayerAsProgramAccount = 4101,
+    #[cfg(anchor_0_30)]
+    InvalidNumericConversion = 4102,
     Deprecated = 5000,
 }
 
@@ -125,6 +159,13 @@ impl From<ProgramError> for Error {
 
 impl From<ProgramErrorWithOrigin> for Error {
     fn from(_pe: ProgramErrorWithOrigin) -> Self {
+        unimplemented!()
+    }
+}
+
+#[cfg(anchor_0_30)]
+impl From<std::num::TryFromIntError> for Error {
+    fn from(_e: std::num::TryFromIntError) -> Self {
         unimplemented!()
     }
 }

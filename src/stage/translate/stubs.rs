@@ -238,6 +238,9 @@ pub(super) fn copy(stubs: &[Stub], manifest: &Path, dir: &Path) -> Result<Vec<St
         // Only the crate, without the Lean project `lean/`
         utils::copy_dir(&from.join("src"), &copy.join("src"))?;
         fs::copy(from.join("Cargo.toml"), copy.join("Cargo.toml"))?;
+        if from.join("build.rs").is_file() {
+            fs::copy(from.join("build.rs"), copy.join("build.rs"))?;
+        }
         cargo::set_version(&copy.join("Cargo.toml"), &version)?;
         args.push("--config".to_owned());
         args.push(format!(
@@ -501,12 +504,15 @@ mod tests {
                 .parse()
                 .unwrap();
             let version = Version::parse(doc["package"]["version"].as_str().unwrap()).unwrap();
-            let versions = VersionReq::parse(&r.versions).unwrap();
+            // Two entries can share a stub crate, so the version is in the
+            // `versions` of one of them
+            let covered = all().iter().any(|s| {
+                s.dir() == r.dir() && VersionReq::parse(&s.versions).unwrap().matches(&version)
+            });
             assert!(
-                versions.matches(&version),
-                "the stub crate of {} has version {version}, which `{}` does not contain",
-                r.krate,
-                r.versions
+                covered,
+                "the stub crate of {} has version {version}, which no `versions` of its entries contains",
+                r.krate
             );
             if let Some(lean) = &r.lean {
                 let module = Path::new(super::super::LUSTERNA_LIB)
