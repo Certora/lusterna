@@ -55,6 +55,12 @@ pub mod stub_anchor_lang {
         error::guard_handler(ctx, amount)
     }
 
+    #[access_control(check_amount(amount))]
+    pub fn limited(_ctx: Context<Initialize>, amount: u64) -> Result<()> {
+        emit!(AmountChecked { amount });
+        Ok(())
+    }
+
     pub fn deposit(ctx: Context<Deposit>, amount: u64) -> Result<()> {
         stub_accounts::account::deposit_handler(ctx, amount)
     }
@@ -106,6 +112,27 @@ pub mod stub_anchor_lang {
     pub fn set_slot(ctx: Context<ReadClock>, slot: u64) -> Result<()> {
         stub_accounts::sysvar::set_slot_handler(ctx, slot)
     }
+}
+
+/// The largest amount that `limited` accepts.
+#[constant]
+pub const MAX_AMOUNT: u64 = 1000;
+
+/// The event of `limited`.
+#[event]
+pub struct AmountChecked {
+    pub amount: u64,
+}
+
+/// Fails if the amount is above `MAX_AMOUNT`.
+pub fn check_amount(amount: u64) -> Result<()> {
+    require_gte!(MAX_AMOUNT, amount);
+    Ok(())
+}
+
+/// Builds the event.
+pub fn amount_checked(amount: u64) -> AmountChecked {
+    AmountChecked { amount }
 }
 
 /// Calls the method of each account trait.
