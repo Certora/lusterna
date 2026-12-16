@@ -220,7 +220,8 @@ example (s : anchor_lang.accounts.signer.Signer) (amount : U64)
       ⟨anchor_lang.accounts.signer.Signer.Insts.CoreConvertAsRefAccountInfo.as_ref⟩)
     (h : amount.val ≤ s.info.lamports.val.val.val) :
     anchor_lang.Lamports.sub_lamports.default lamports s amount ⦃ r => r = .Ok s ⦄ := by
-  simp only [anchor_lang.Lamports.sub_lamports.default, hinst]
+  simp only [anchor_lang.Lamports.sub_lamports.default,
+    anchor_lang.Lamports.subLamportsDefault, hinst]
   step*
 
 /-- `step*` rewrites `key` of a `Program` and the default `discriminator`. -/

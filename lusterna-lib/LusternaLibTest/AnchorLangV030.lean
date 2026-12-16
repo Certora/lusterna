@@ -45,7 +45,7 @@ example {Self : Type} (inst : anchor_lang.Lamports Self) (s : Self) (lamports am
       ⦃ r => if amount.val ≤ lamports.val then r = .Ok s
         else ∃ pe, r = .Err (.ProgramError pe) ∧ pe.program_error = .ArithmeticOverflow ⦄ := by
   by_cases hc : amount.val ≤ lamports.val <;>
-    simp [anchor_lang.Lamports.sub_lamports.default, h, hc]
+    simp [anchor_lang.Lamports.sub_lamports.default, anchor_lang.Lamports.subLamportsDefault, h, hc]
 
 /-- The default `add_lamports` returns `ArithmeticOverflow` when the sum is
 more than `U64.max`, and the account otherwise. -/
@@ -55,4 +55,4 @@ example {Self : Type} (inst : anchor_lang.Lamports Self) (s : Self) (lamports am
       ⦃ r => if lamports.val + amount.val ≤ U64.max then r = .Ok s
         else ∃ pe, r = .Err (.ProgramError pe) ∧ pe.program_error = .ArithmeticOverflow ⦄ := by
   by_cases hc : lamports.val + amount.val ≤ U64.max <;>
-    simp [anchor_lang.Lamports.add_lamports.default, h, hc]
+    simp [anchor_lang.Lamports.add_lamports.default, anchor_lang.Lamports.addLamportsDefault, h, hc]

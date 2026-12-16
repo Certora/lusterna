@@ -10,6 +10,11 @@
 //! every version. This crate uses the items that the stub has only at 0.30,
 //! and the items whose type or Lean model differs at 0.30. Each module has
 //! the path of a module of the stub and uses the items of that module.
+//!
+//! That crate calls every method of each trait of the stub. This crate
+//! leaves default methods uncalled: Aeneas then leaves them out of the
+//! instance, and the Lean code builds only if the field of the trait
+//! structure in `LusternaLib` has a default.
 
 use anchor_lang::prelude::*;
 
@@ -33,11 +38,23 @@ pub fn is_treasury(key: &Pubkey) -> bool {
 }
 
 /// Moves the amount from the first account to the second, through
-/// `Lamports`, and returns the lamports of the second.
-pub fn move_lamports(from: &AccountInfo, to: &AccountInfo, amount: u64) -> Result<u64> {
+/// `Lamports`. The crate does not call `get_lamports`, so the `Lamports`
+/// instance in the Lean code does not set it.
+pub fn move_lamports(from: &AccountInfo, to: &AccountInfo, amount: u64) -> Result<()> {
     from.sub_lamports(amount)?;
     to.add_lamports(amount)?;
-    Ok(to.get_lamports())
+    Ok(())
+}
+
+/// The crate does not call `discriminator`, so the `Discriminator` instance
+/// of `Vault` in the Lean code does not set it.
+#[account]
+pub struct Vault {
+    pub amount: u64,
+}
+
+pub fn vault_amount(vault: &Account<Vault>) -> u64 {
+    vault.amount
 }
 
 #[program]
