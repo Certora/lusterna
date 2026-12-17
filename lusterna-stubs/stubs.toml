@@ -212,6 +212,11 @@ transparent = [
 ]
 
 [[stub]]
+crate = "solana-sha256-hasher"
+versions = ">=2.1.0, <3.1.0"
+lean = "LusternaLib.SolanaSha256Hasher"
+
+[[stub]]
 crate = "solana-msg"
 versions = ">=2.1.0, <4.0.0"
 

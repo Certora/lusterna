@@ -1,0 +1,10 @@
+[package]
+name = "stub_solana_sha256_hasher"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-hash = "=2.3.0"
+solana-sha256-hasher = "=2.3.0"
+
+[workspace]

@@ -1112,6 +1112,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "solana-sha256-hasher"
+version = "2.3.0"
+dependencies = [
+ "solana-hash",
+]
+
+[[package]]
 name = "solana-system-interface"
 version = "1.0.0"
 dependencies = [

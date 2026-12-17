@@ -31,6 +31,7 @@ public import LusternaLib.SolanaSdkIds
 public import LusternaLib.SolanaSystemInterface
 public import LusternaLib.SolanaNativeToken
 public import LusternaLib.SolanaHash
+public import LusternaLib.SolanaSha256Hasher
 
 /-!
 # LusternaLib
@@ -72,4 +73,6 @@ of the item.
 * `LusternaLib.SolanaNativeToken`:
   `solana_native_token::{LAMPORTS_PER_SOL, Sol, sol_str_to_lamports}`.
 * `LusternaLib.SolanaHash`: `solana_hash::{Hash, ParseHashError}`.
+* `LusternaLib.SolanaSha256Hasher`:
+  `solana_sha256_hasher::{hash, hashv, extend_and_hash, Hasher}`.
 -/

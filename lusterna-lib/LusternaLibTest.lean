@@ -412,6 +412,37 @@ example :
 
 end SolanaHash
 
+section SolanaSha256Hasher
+open Aeneas Aeneas.Std
+
+/-- `hashv` of two slices is `hash` of the first followed by the second, and
+the `Hasher` that gets both slices returns the same hash. -/
+example (a b ab : Slice U8) (h : ab.val = a.val ++ b.val) :
+    (do
+      let s ← lift (Array.to_slice (Array.make 2#usize [a, b]))
+      let h1 ← solana_sha256_hasher.hashv s
+      let h2 ← solana_sha256_hasher.hash ab
+      let hasher ← solana_sha256_hasher.Hasher.Insts.CoreDefaultDefault.default
+      let hasher ← solana_sha256_hasher.Hasher.hash hasher a
+      let hasher ← solana_sha256_hasher.Hasher.hash hasher b
+      let h3 ← solana_sha256_hasher.Hasher.result hasher
+      Result.ok (h1, h2, h3))
+      ⦃ r => r.1 = r.2.1 ∧ r.1 = r.2.2 ⦄ := by
+  simp [h, Array.to_slice, Array.make, lift]
+
+/-- `extend_and_hash` is `hashv` of the bytes of the hash and the slice. -/
+example (id : solana_hash.Hash) (val : Slice U8) :
+    (do
+      let bytes ← solana_hash.Hash.Insts.CoreConvertAsRefSliceU8.as_ref id
+      let s ← lift (Array.to_slice (Array.make 2#usize [bytes, val]))
+      let h1 ← solana_sha256_hasher.hashv s
+      let h2 ← solana_sha256_hasher.extend_and_hash id val
+      Result.ok (h1, h2))
+      ⦃ r => r.1 = r.2 ⦄ := by
+  simp [Array.to_slice, Array.make, lift]
+
+end SolanaSha256Hasher
+
 section AnchorLang
 open Aeneas
 
