@@ -348,6 +348,21 @@ example :
 
 end SolanaSystemInterface
 
+section SolanaNativeToken
+open Aeneas Aeneas.Std
+
+/-- `step*` proves that `LAMPORTS_PER_SOL` lamports are one `Sol` of
+`LAMPORTS_PER_SOL`. -/
+example :
+    (do
+      let n ← solana_native_token.LAMPORTS_PER_SOL
+      let s : solana_native_token.Sol := n
+      Result.ok s)
+      ⦃ s => s.val = 1000000000 ⦄ := by
+  step*
+
+end SolanaNativeToken
+
 section AnchorLang
 open Aeneas
 

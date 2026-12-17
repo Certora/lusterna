@@ -15,6 +15,7 @@ members = [
     "lusterna-stubs/solana-clock",
     "lusterna-stubs/solana-instruction",
     "lusterna-stubs/solana-msg",
+    "lusterna-stubs/solana-native-token",
     "lusterna-stubs/solana-program",
     "lusterna-stubs/solana-program-entrypoint",
     "lusterna-stubs/solana-program-error",

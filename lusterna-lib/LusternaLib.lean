@@ -29,6 +29,7 @@ public import LusternaLib.SolanaRent
 public import LusternaLib.SolanaSysvar
 public import LusternaLib.SolanaSdkIds
 public import LusternaLib.SolanaSystemInterface
+public import LusternaLib.SolanaNativeToken
 
 /-!
 # LusternaLib
@@ -67,4 +68,6 @@ of the item.
 * `LusternaLib.SolanaSystemInterface`:
   `solana_system_interface::instruction::{create_account, assign, transfer, allocate}`,
   `solana_system_interface::program` and the two constants of the crate.
+* `LusternaLib.SolanaNativeToken`:
+  `solana_native_token::{LAMPORTS_PER_SOL, Sol, sol_str_to_lamports}`.
 -/

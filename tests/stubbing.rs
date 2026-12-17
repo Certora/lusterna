@@ -63,6 +63,11 @@ fn stub_solana_system_interface() {
 }
 
 #[test]
+fn stub_solana_native_token() {
+    stub_fixture("stub_solana_native_token");
+}
+
+#[test]
 fn stub_solana_msg() {
     stub_fixture("stub_solana_msg");
 }

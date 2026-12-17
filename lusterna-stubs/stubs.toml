@@ -196,6 +196,14 @@ versions = ">=1.0.0, <2.0.0"
 lean = "LusternaLib.SolanaSystemInterface"
 
 [[stub]]
+crate = "solana-native-token"
+versions = ">=2.1.0, <4.0.0"
+lean = "LusternaLib.SolanaNativeToken"
+transparent = [
+  "solana_native_token::Sol",
+]
+
+[[stub]]
 crate = "solana-msg"
 versions = ">=2.1.0, <4.0.0"
 
