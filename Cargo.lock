@@ -1104,6 +1104,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "solana-system-interface"
+version = "1.0.0"
+dependencies = [
+ "solana-instruction",
+ "solana-pubkey",
+]
+
+[[package]]
 name = "solana-sysvar"
 version = "2.3.0"
 dependencies = [

@@ -28,6 +28,7 @@ public import LusternaLib.SolanaClock
 public import LusternaLib.SolanaRent
 public import LusternaLib.SolanaSysvar
 public import LusternaLib.SolanaSdkIds
+public import LusternaLib.SolanaSystemInterface
 
 /-!
 # LusternaLib
@@ -63,4 +64,7 @@ of the item.
   `Clock` and `Rent`.
 * `LusternaLib.SolanaSdkIds`: `ID`, `id` and `check_id` of every module of
   `solana_sdk_ids`.
+* `LusternaLib.SolanaSystemInterface`:
+  `solana_system_interface::instruction::{create_account, assign, transfer, allocate}`,
+  `solana_system_interface::program` and the two constants of the crate.
 -/

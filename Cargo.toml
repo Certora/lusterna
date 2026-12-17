@@ -21,6 +21,7 @@ members = [
     "lusterna-stubs/solana-pubkey",
     "lusterna-stubs/solana-rent",
     "lusterna-stubs/solana-sdk-ids",
+    "lusterna-stubs/solana-system-interface",
     "lusterna-stubs/solana-sysvar",
     "lusterna-stubs/uint",
 ]

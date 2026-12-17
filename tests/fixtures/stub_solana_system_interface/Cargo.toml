@@ -1,0 +1,11 @@
+[package]
+name = "stub_solana_system_interface"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-instruction = "=2.3.3"
+solana-pubkey = "=2.2.1"
+solana-system-interface = { version = "=1.0.0", features = ["bincode"] }
+
+[workspace]

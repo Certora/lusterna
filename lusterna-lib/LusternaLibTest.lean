@@ -318,6 +318,36 @@ example :
 
 end SolanaSdkIds
 
+section SolanaSystemInterface
+open Aeneas Aeneas.Std
+
+/-- `step*` proves that `instruction::transfer` builds an instruction to the
+System program with the data of a transfer. -/
+example (from_pubkey to_pubkey : solana_pubkey.Pubkey) (lamports : U64) :
+    solana_system_interface.instruction.transfer from_pubkey to_pubkey lamports
+    ⦃ i => i.program_id.key = Solanalib.Runtime.Pubkey.zero ∧
+      i.data = LusternaLib.SolanaProgram.SystemInstruction.transferData lamports ⦄ := by
+  step*
+
+/-- `step*` proves that `program::check_id` accepts `program::ID`. -/
+example :
+    (do
+      let k ← solana_system_interface.program.ID
+      solana_system_interface.program.check_id k)
+      ⦃ b => b = true ⦄ := by
+  step*
+
+/-- The allocation limit of a transaction is twice the data length limit. -/
+example :
+    (do
+      let n ← solana_system_interface.MAX_PERMITTED_DATA_LENGTH
+      let m ← solana_system_interface.MAX_PERMITTED_ACCOUNTS_DATA_ALLOCATIONS_PER_TRANSACTION
+      Result.ok (n, m))
+      ⦃ r => r.2.val = 2 * r.1.val ⦄ := by
+  simp
+
+end SolanaSystemInterface
+
 section AnchorLang
 open Aeneas
 
