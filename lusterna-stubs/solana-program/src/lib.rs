@@ -44,7 +44,7 @@
 //!   and `account_info::RefMut` of this crate, not those of `std::cell`.
 //! - `Sysvar` has no supertraits and no methods other than `get`.
 //! - `Rent` has no public fields.
-//! - `msg!` does not evaluate its arguments.
+//! - `msg!` evaluates its arguments and writes no log.
 //! - `entrypoint!` expands to nothing.
 
 // `declare_id!` expands to paths starting with `::solana_program`. This makes
