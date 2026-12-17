@@ -176,6 +176,11 @@ transparent = [
 ]
 
 [[stub]]
+crate = "solana-rent"
+versions = ">=2.1.0, <4.0.0"
+lean = "LusternaLib.SolanaRent"
+
+[[stub]]
 crate = "solana-program"
 versions = ">=1.17.3, <1.19.0"
 lean = "LusternaLib.SolanaProgram"

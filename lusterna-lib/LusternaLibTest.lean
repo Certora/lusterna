@@ -239,6 +239,19 @@ example : solana_clock.Clock.Insts.CoreDefaultDefault.default ⦃ c => c.slot = 
 
 end SolanaClock
 
+section SolanaRent
+open Aeneas
+
+/-- `step*` proves that a clone of a `Rent` has the same minimum balance. -/
+example (r : solana_rent.Rent) (n : Usize) :
+    (do
+      let r1 ← solana_rent.Rent.Insts.CoreCloneClone.clone r
+      solana_rent.Rent.minimum_balance r1 n)
+      ⦃ b => b = r.minimumBalance n ⦄ := by
+  step*
+
+end SolanaRent
+
 section AnchorLang
 open Aeneas
 
