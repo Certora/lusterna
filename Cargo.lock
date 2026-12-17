@@ -1048,10 +1048,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "solana-msg"
+version = "2.2.1"
+
+[[package]]
 name = "solana-program"
 version = "1.17.18"
 dependencies = [
  "solana-sdk-macro",
+]
+
+[[package]]
+name = "solana-program-entrypoint"
+version = "2.3.0"
+dependencies = [
+ "solana-program-error",
 ]
 
 [[package]]

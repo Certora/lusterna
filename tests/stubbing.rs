@@ -53,6 +53,16 @@ fn stub_solana_sysvar() {
 }
 
 #[test]
+fn stub_solana_msg() {
+    stub_fixture("stub_solana_msg");
+}
+
+#[test]
+fn stub_solana_program_entrypoint() {
+    stub_fixture("stub_solana_program_entrypoint");
+}
+
+#[test]
 fn stub_anchor_lang() {
     stub_fixture("stub_anchor_lang");
 }

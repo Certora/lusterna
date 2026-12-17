@@ -1,0 +1,13 @@
+[package]
+name = "solana-msg"
+version = "2.2.1"
+edition = "2021"
+description = "Stub of solana-msg, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+alloc = []
+default = ["std"]
+std = ["alloc"]
