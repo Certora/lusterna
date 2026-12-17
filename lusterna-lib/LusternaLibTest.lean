@@ -130,7 +130,7 @@ example (a : solana_program.account_info.AccountInfo)
       let result ← solana_program.program.invoke i accounts
       Result.ok (lamports, clock, result))
       ⦃ r => r = (a.lamports.val.val,
-        .Ok solana_program.clock.Clock.Insts.Solana_programSysvarSysvar.get.clock,
+        solana_program.clock.Clock.Insts.Solana_programSysvarSysvar.get.result,
         solana_program.program.invoke.result i accounts) ⦄ := by
   step*
 
@@ -351,8 +351,10 @@ example :
       = .ok (.ofCode 3002#u32) ∧
     anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountNotMutable
       = .ok (.ofCode 3006#u32) := by
-  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
-  scalar_tac
+  have h0 : IScalar.hcast .U32 3000#isize = 3000#u32 := by scalar_tac
+  have h2 : IScalar.hcast .U32 3002#isize = 3002#u32 := by scalar_tac
+  have h6 : IScalar.hcast .U32 3006#isize = 3006#u32 := by scalar_tac
+  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant, h0, h2, h6]
 
 /-- `load_mut` on a loader whose account is not writable returns
 `AccountNotMutable`. -/
