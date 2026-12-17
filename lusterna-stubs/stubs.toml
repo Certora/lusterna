@@ -244,3 +244,8 @@ transparent = [
   "solana_program::instruction::Instruction",
   "solana_program::instruction::AccountMeta",
 ]
+
+[[stub]]
+crate = "solana-program"
+versions = ">=2.2.0, <3.0.0"
+folder = "solana-program-2"

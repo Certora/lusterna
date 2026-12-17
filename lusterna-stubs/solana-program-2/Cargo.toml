@@ -1,0 +1,34 @@
+[package]
+name = "solana-program"
+version = "2.2.1"
+edition = "2021"
+description = "Stub of solana-program, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+borsh = []
+default = ["borsh"]
+dev-context-only-utils = []
+frozen-abi = []
+
+# Path dependencies, so the stub always builds against the sibling stubs.
+# `stubs::copy` keeps the folder layout, so the paths also hold in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+solana-account-info = { path = "../solana-account-info" }
+solana-clock = { path = "../solana-clock" }
+solana-cpi = { path = "../solana-cpi" }
+solana-hash = { path = "../solana-hash" }
+solana-instruction = { path = "../solana-instruction" }
+solana-msg = { path = "../solana-msg" }
+solana-native-token = { path = "../solana-native-token" }
+solana-program-entrypoint = { path = "../solana-program-entrypoint" }
+solana-program-error = { path = "../solana-program-error" }
+solana-pubkey = { path = "../solana-pubkey" }
+solana-rent = { path = "../solana-rent" }
+solana-sdk-ids = { path = "../solana-sdk-ids" }
+solana-sha256-hasher = { path = "../solana-sha256-hasher" }
+solana-system-interface = { path = "../solana-system-interface" }
+solana-sysvar = { path = "../solana-sysvar" }

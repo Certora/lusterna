@@ -93,6 +93,11 @@ fn stub_solana_program_entrypoint() {
 }
 
 #[test]
+fn stub_solana_program_2() {
+    stub_fixture("stub_solana_program_2");
+}
+
+#[test]
 fn stub_anchor_lang() {
     stub_fixture("stub_anchor_lang");
 }
@@ -114,9 +119,13 @@ fn check_against_stubs(crate_root: &Path) {
     let mut cargo = Command::new("cargo");
     cargo.arg("check").current_dir(crate_root);
     for stub in stub_dirs(&crate_root.join("lusterna/stubs")) {
+        let manifest: toml_edit::DocumentMut = fs::read_to_string(stub.join("Cargo.toml"))
+            .unwrap()
+            .parse()
+            .unwrap();
         cargo.arg("--config").arg(format!(
             "patch.crates-io.{}.path=\"{}\"",
-            stub.file_name().unwrap().to_str().unwrap(),
+            manifest["package"]["name"].as_str().unwrap(),
             stub.display()
         ));
     }
@@ -131,7 +140,7 @@ fn check_against_stubs(crate_root: &Path) {
 }
 
 /// The stub crate folders under `dir`: the folders with a `Cargo.toml`, at
-/// any depth. Each is named after its crate.
+/// any depth.
 fn stub_dirs(dir: &Path) -> Vec<PathBuf> {
     let mut dirs = Vec::new();
     for entry in fs::read_dir(dir).unwrap() {

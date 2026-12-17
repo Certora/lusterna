@@ -451,6 +451,57 @@ mod tests {
         ));
     }
 
+    /// A crate at `dir` whose `Cargo.lock` has `solana-program` at
+    /// `solana_program` and every other stubbed `solana-*` crate at the
+    /// version of its stub crate. Returns its manifest.
+    fn solana_crate(dir: &Path, solana_program: &str) -> PathBuf {
+        fs::create_dir(dir.join("src")).unwrap();
+        fs::write(dir.join("src/lib.rs"), "").unwrap();
+        let manifest = dir.join("Cargo.toml");
+        fs::write(
+            &manifest,
+            "[package]\nname = \"a\"\nversion = \"0.1.0\"\nedition = \"2024\"\n",
+        )
+        .unwrap();
+        let mut lock = format!(
+            "version = 4\n\n[[package]]\nname = \"solana-program\"\nversion = \"{solana_program}\"\n"
+        );
+        for stub in all() {
+            if !stub.krate.starts_with("solana-") || stub.krate == "solana-program" {
+                continue;
+            }
+            let doc: toml_edit::DocumentMut = fs::read_to_string(stub.dir().join("Cargo.toml"))
+                .unwrap()
+                .parse()
+                .unwrap();
+            lock.push_str(&format!(
+                "\n[[package]]\nname = \"{}\"\nversion = \"{}\"\n",
+                stub.krate,
+                doc["package"]["version"].as_str().unwrap()
+            ));
+        }
+        fs::write(dir.join("Cargo.lock"), lock).unwrap();
+        manifest
+    }
+
+    #[test]
+    fn locked_selects_the_stub_folder_of_the_locked_version() {
+        // Two stubs have the crate name `solana-program`, in different folders
+        for (version, folder) in [("1.17.18", None), ("2.2.1", Some("solana-program-2"))] {
+            let dir = tempfile::tempdir().unwrap();
+            let manifest = solana_crate(dir.path(), version);
+
+            let stubs = locked(&manifest).unwrap();
+
+            let folders: Vec<Option<&str>> = stubs
+                .iter()
+                .filter(|s| s.krate == "solana-program")
+                .map(|s| s.folder.as_deref())
+                .collect();
+            assert_eq!(folders, [folder]);
+        }
+    }
+
     #[test]
     fn copy_writes_the_locked_version_into_the_copy() {
         let dir = tempfile::tempdir().unwrap();

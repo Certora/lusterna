@@ -29,7 +29,7 @@ members = [
     "lusterna-stubs/solana-sysvar",
     "lusterna-stubs/uint",
 ]
-exclude = ["deps"]
+exclude = ["deps", "lusterna-stubs/solana-program-2"]
 
 [package]
 name = "lusterna"
