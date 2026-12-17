@@ -1,0 +1,10 @@
+[package]
+name = "stub_solana_sdk_ids"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-pubkey = "=2.2.1"
+solana-sdk-ids = "=2.2.1"
+
+[workspace]

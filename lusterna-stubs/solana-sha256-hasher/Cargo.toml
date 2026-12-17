@@ -1,0 +1,17 @@
+[package]
+name = "solana-sha256-hasher"
+version = "2.3.0"
+edition = "2021"
+description = "Stub of solana-sha256-hasher, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+sha2 = []
+
+# Path dependency, so the stub always builds against the sibling stub.
+# `stubs::copy` keeps the folder layout, so the path also holds in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+solana-hash = { path = "../solana-hash" }

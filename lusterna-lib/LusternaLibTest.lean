@@ -130,11 +130,346 @@ example (a : solana_program.account_info.AccountInfo)
       let result ← solana_program.program.invoke i accounts
       Result.ok (lamports, clock, result))
       ⦃ r => r = (a.lamports.val.val,
-        .Ok solana_program.clock.Clock.Insts.Solana_programSysvarSysvar.get.clock,
+        solana_program.clock.Clock.Insts.Solana_programSysvarSysvar.get.result,
         solana_program.program.invoke.result i accounts) ⦄ := by
   step*
 
 end SolanaProgram
+
+section SolanaPubkey
+open Aeneas
+
+/-- Two calls of `from_str_const` with the same string return equal keys, if
+the call returns a key. -/
+example (s : Str) (key : solana_pubkey.Pubkey)
+    (h : solana_pubkey.Pubkey.from_str_const s = .ok key) :
+    (do
+      let a ← solana_pubkey.Pubkey.from_str_const s
+      let b ← solana_pubkey.Pubkey.from_str_const s
+      solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq a b)
+      ⦃ r => r = true ⦄ := by
+  simp only [h]
+  step*
+
+/-- A match on the variants of `PubkeyError` under their `solana_pubkey`
+names. -/
+example (e : solana_pubkey.PubkeyError) :
+    (match e with
+      | solana_pubkey.PubkeyError.MaxSeedLengthExceeded => 0
+      | solana_pubkey.PubkeyError.InvalidSeeds => 1
+      | solana_pubkey.PubkeyError.IllegalOwner => 2) < 3 := by
+  cases e <;> decide
+
+end SolanaPubkey
+
+section SolanaProgramError
+open Aeneas
+
+/-- `step*` rewrites the conversion from `PubkeyError` and `eq` inside a `do`
+block. -/
+example :
+    (do
+      let e ← solana_program_error.ProgramError.Insts.CoreConvertFromPubkeyError.from
+        solana_pubkey.PubkeyError.InvalidSeeds
+      solana_program_error.ProgramError.Insts.CoreCmpPartialEqProgramError.eq e
+        solana_program_error.ProgramError.InvalidSeeds)
+      ⦃ r => r = true ⦄ := by
+  step*
+
+end SolanaProgramError
+
+section SolanaAccountInfo
+open Aeneas
+
+/-- `step*` rewrites `lamports`, `data_len`, `try_borrow_mut_lamports` and
+`resize` inside a `do` block. -/
+example (a : solana_account_info.AccountInfo) (n : Usize) :
+    (do
+      let lamports ← solana_account_info.AccountInfo.impl.lamports a
+      let len ← solana_account_info.AccountInfo.data_len a
+      let guard ← solana_account_info.AccountInfo.try_borrow_mut_lamports a
+      let resized ← solana_account_info.AccountInfo.resize a n
+      Result.ok (lamports, len.val, guard, resized))
+      ⦃ r => r = (a.lamports.val.val, a.data.val.val.length,
+        .Ok ⟨a.lamports.val.val⟩, solana_account_info.AccountInfo.resize.result a n) ⦄ := by
+  step*
+
+/-- `next_account_info` on an empty slice returns `NotEnoughAccountKeys`. -/
+example (it : core.slice.iter.Iter solana_account_info.AccountInfo)
+    (h : ¬ it.i < it.slice.len) :
+    (do
+      let (r, _) ← solana_account_info.next_account_info
+        (core.iter.traits.iterator.IteratorSliceIter solana_account_info.AccountInfo) it
+      Result.ok r)
+      ⦃ r => r = .Err solana_program_error.ProgramError.NotEnoughAccountKeys ⦄ := by
+  step*
+
+end SolanaAccountInfo
+
+section SolanaInstruction
+open Aeneas
+
+/-- `step*` proves that `AccountMeta::new` gives a writable account and
+`AccountMeta::new_readonly` one that is not writable. -/
+example (key : solana_pubkey.Pubkey) (is_signer : Bool) :
+    (do
+      let w ← solana_instruction.account_meta.AccountMeta.new key is_signer
+      let r ← solana_instruction.account_meta.AccountMeta.new_readonly key is_signer
+      Result.ok (w, r))
+      ⦃ p => p = ({ pubkey := key, is_signer, is_writable := true },
+        { pubkey := key, is_signer, is_writable := false }) ⦄ := by
+  step*
+
+end SolanaInstruction
+
+section SolanaClock
+open Aeneas
+
+/-- `step*` proves that a clone of a `Clock` is equal to it. -/
+example (c : solana_clock.Clock) :
+    (do
+      let c1 ← solana_clock.Clock.Insts.CoreCloneClone.clone c
+      solana_clock.Clock.Insts.CoreCmpPartialEqClock.eq c c1)
+      ⦃ b => b = true ⦄ := by
+  step*
+
+/-- The default `Clock` has the slot 0. -/
+example : solana_clock.Clock.Insts.CoreDefaultDefault.default ⦃ c => c.slot = 0#u64 ⦄ := by
+  step*
+
+end SolanaClock
+
+section SolanaRent
+open Aeneas
+
+/-- `step*` proves that a clone of a `Rent` has the same minimum balance. -/
+example (r : solana_rent.Rent) (n : Usize) :
+    (do
+      let r1 ← solana_rent.Rent.Insts.CoreCloneClone.clone r
+      solana_rent.Rent.minimum_balance r1 n)
+      ⦃ b => b = r.minimumBalance n ⦄ := by
+  step*
+
+end SolanaRent
+
+section SolanaSysvar
+open Aeneas
+
+/-- `step*` rewrites `Clock::get` and `Rent::get` to their hidden results. -/
+example :
+    (do
+      let clock ← solana_clock.Clock.Insts.Solana_sysvarSysvar.get
+      let rent ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
+      Result.ok (clock, rent))
+      ⦃ r => r = (solana_clock.Clock.Insts.Solana_sysvarSysvar.get.result,
+        solana_rent.Rent.Insts.Solana_sysvarSysvar.get.result) ⦄ := by
+  step*
+
+/-- Under the hypothesis that `Clock::get` succeeds, the slot it returns is
+the slot of the hidden `Clock`. -/
+example (c : solana_clock.Clock)
+    (h : solana_clock.Clock.Insts.Solana_sysvarSysvar.get.result = .Ok c) :
+    (do
+      let r ← solana_clock.Clock.Insts.Solana_sysvarSysvar.get
+      match r with
+      | .Ok clock => Result.ok clock.slot
+      | .Err _ => Result.ok 0#u64)
+      ⦃ slot => slot = c.slot ⦄ := by
+  simp [h]
+
+end SolanaSysvar
+
+section SolanaSdkIds
+open Aeneas
+
+/-- `step*` proves that `check_id` of a module accepts the `ID` and the `id`
+of that module. -/
+example :
+    (do
+      let k ← solana_sdk_ids.sysvar.clock.ID
+      let k1 ← solana_sdk_ids.sysvar.clock.id
+      let b ← solana_sdk_ids.sysvar.clock.check_id k
+      let b1 ← solana_sdk_ids.sysvar.clock.check_id k1
+      Result.ok (b, b1))
+      ⦃ r => r = (true, true) ⦄ := by
+  step*
+
+/-- The key of `sysvar::rent::ID` is the address of
+`Solanalib.Runtime.Ids`. -/
+example :
+    solana_sdk_ids.sysvar.rent.ID ⦃ k => k.key = Solanalib.Runtime.Ids.sysvarRent ⦄ := by
+  step*
+
+/-- `step*` proves that the id of the System program is the zero key. -/
+example :
+    (do
+      let k ← solana_sdk_ids.system_program.id
+      solana_sdk_ids.system_program.check_id k)
+      ⦃ b => b = true ⦄ := by
+  step*
+
+/-- `sysvar::clock::check_id` rejects `sysvar::rent::ID`. -/
+example :
+    (do
+      let k ← solana_sdk_ids.sysvar.rent.ID
+      solana_sdk_ids.sysvar.clock.check_id k)
+      ⦃ b => b = false ⦄ := by
+  simp; decide
+
+end SolanaSdkIds
+
+section SolanaSystemInterface
+open Aeneas Aeneas.Std
+
+/-- `step*` proves that `instruction::transfer` builds an instruction to the
+System program with the data of a transfer. -/
+example (from_pubkey to_pubkey : solana_pubkey.Pubkey) (lamports : U64) :
+    solana_system_interface.instruction.transfer from_pubkey to_pubkey lamports
+    ⦃ i => i.program_id.key = Solanalib.Runtime.Pubkey.zero ∧
+      i.data = LusternaLib.SolanaProgram.SystemInstruction.transferData lamports ⦄ := by
+  step*
+
+/-- `step*` proves that `program::check_id` accepts `program::ID`. -/
+example :
+    (do
+      let k ← solana_system_interface.program.ID
+      solana_system_interface.program.check_id k)
+      ⦃ b => b = true ⦄ := by
+  step*
+
+/-- The allocation limit of a transaction is twice the data length limit. -/
+example :
+    (do
+      let n ← solana_system_interface.MAX_PERMITTED_DATA_LENGTH
+      let m ← solana_system_interface.MAX_PERMITTED_ACCOUNTS_DATA_ALLOCATIONS_PER_TRANSACTION
+      Result.ok (n, m))
+      ⦃ r => r.2.val = 2 * r.1.val ⦄ := by
+  simp
+
+end SolanaSystemInterface
+
+section SolanaNativeToken
+open Aeneas Aeneas.Std
+
+/-- `step*` proves that `LAMPORTS_PER_SOL` lamports are one `Sol` of
+`LAMPORTS_PER_SOL`. -/
+example :
+    (do
+      let n ← solana_native_token.LAMPORTS_PER_SOL
+      let s : solana_native_token.Sol := n
+      Result.ok s)
+      ⦃ s => s.val = 1000000000 ⦄ := by
+  step*
+
+end SolanaNativeToken
+
+section SolanaHash
+open Aeneas Aeneas.Std
+
+/-- `step*` proves that a `Hash` built from an array is equal to its clone
+and has the bytes of the array. -/
+example (a : Array U8 32#usize) :
+    (do
+      let h ← solana_hash.Hash.new_from_array a
+      let h1 ← solana_hash.Hash.Insts.CoreCloneClone.clone h
+      let b ← solana_hash.Hash.Insts.CoreCmpPartialEqHash.eq h h1
+      let bytes ← solana_hash.Hash.to_bytes h
+      Result.ok (b, bytes))
+      ⦃ r => r = (true, a) ⦄ := by
+  step*
+
+/-- `step*` proves that `Hash::new` of a slice of 32 bytes has these bytes. -/
+example (s : Slice U8) (h : s.val.length = 32) :
+    (do
+      let hash ← solana_hash.Hash.new s
+      solana_hash.Hash.Insts.CoreConvertAsRefSliceU8.as_ref hash)
+      ⦃ r => r.val = s.val ⦄ := by
+  step*
+
+/-- `Hash::new` panics on a slice of another length. -/
+example (s : Slice U8) (h : s.val.length ≠ 32) :
+    solana_hash.Hash.new s = .fail .panic := by
+  simp [solana_hash.Hash.new, h]
+
+/-- Under the hypothesis that `from_str` succeeds, the bytes it returns are
+the bytes of the hidden `Hash`. -/
+example (s : Str) (hash : solana_hash.Hash)
+    (h : solana_hash.Hash.Insts.CoreStrTraitsFromStrParseHashError.from_str.result s
+      = .Ok hash) :
+    (do
+      let r ← solana_hash.Hash.Insts.CoreStrTraitsFromStrParseHashError.from_str s
+      match r with
+      | .Ok x => solana_hash.Hash.to_bytes x
+      | .Err _ => Result.fail .panic)
+      ⦃ bytes => bytes = hash.bytes ⦄ := by
+  simp [h]
+
+/-- The two variants of `ParseHashError` are not equal. -/
+example :
+    solana_hash.ParseHashError.Insts.CoreCmpPartialEqParseHashError.eq .WrongSize .Invalid
+      ⦃ b => b = false ⦄ := by
+  simp
+
+end SolanaHash
+
+section SolanaSha256Hasher
+open Aeneas Aeneas.Std
+
+/-- `hashv` of two slices is `hash` of the first followed by the second, and
+the `Hasher` that gets both slices returns the same hash. -/
+example (a b ab : Slice U8) (h : ab.val = a.val ++ b.val) :
+    (do
+      let s ← lift (Array.to_slice (Array.make 2#usize [a, b]))
+      let h1 ← solana_sha256_hasher.hashv s
+      let h2 ← solana_sha256_hasher.hash ab
+      let hasher ← solana_sha256_hasher.Hasher.Insts.CoreDefaultDefault.default
+      let hasher ← solana_sha256_hasher.Hasher.hash hasher a
+      let hasher ← solana_sha256_hasher.Hasher.hash hasher b
+      let h3 ← solana_sha256_hasher.Hasher.result hasher
+      Result.ok (h1, h2, h3))
+      ⦃ r => r.1 = r.2.1 ∧ r.1 = r.2.2 ⦄ := by
+  simp [h, Array.to_slice, Array.make, lift]
+
+/-- `extend_and_hash` is `hashv` of the bytes of the hash and the slice. -/
+example (id : solana_hash.Hash) (val : Slice U8) :
+    (do
+      let bytes ← solana_hash.Hash.Insts.CoreConvertAsRefSliceU8.as_ref id
+      let s ← lift (Array.to_slice (Array.make 2#usize [bytes, val]))
+      let h1 ← solana_sha256_hasher.hashv s
+      let h2 ← solana_sha256_hasher.extend_and_hash id val
+      Result.ok (h1, h2))
+      ⦃ r => r.1 = r.2 ⦄ := by
+  simp [Array.to_slice, Array.make, lift]
+
+end SolanaSha256Hasher
+
+section SolanaCpi
+open Aeneas Aeneas.Std
+
+/-- `step*` rewrites `invoke` and `invoke_signed` to their hidden results. -/
+example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_info.AccountInfo)
+    (seeds : Slice (Slice (Slice U8))) :
+    (do
+      let r ← solana_cpi.invoke ix accounts
+      let r1 ← solana_cpi.invoke_signed ix accounts seeds
+      Result.ok (r, r1))
+      ⦃ r => r = (solana_cpi.invoke.result ix accounts,
+        solana_cpi.invoke_signed.result ix accounts seeds) ⦄ := by
+  step*
+
+/-- Under the hypothesis that the CPI of `invoke_unchecked` succeeds, code
+after the call runs. -/
+example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_info.AccountInfo)
+    (h : solana_cpi.invoke_unchecked.result ix accounts = .Ok ()) :
+    (do
+      let r ← solana_cpi.invoke_unchecked ix accounts
+      match r with
+      | .Ok () => solana_cpi.MAX_RETURN_DATA
+      | .Err _ => Result.fail .panic)
+      ⦃ n => n = 1024#usize ⦄ := by
+  simp [h]
+
+end SolanaCpi
 
 section AnchorLang
 open Aeneas
@@ -281,8 +616,10 @@ example :
       = .ok (.ofCode 3002#u32) ∧
     anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountNotMutable
       = .ok (.ofCode 3006#u32) := by
-  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
-  scalar_tac
+  have h0 : IScalar.hcast .U32 3000#isize = 3000#u32 := by scalar_tac
+  have h2 : IScalar.hcast .U32 3002#isize = 3002#u32 := by scalar_tac
+  have h6 : IScalar.hcast .U32 3006#isize = 3006#u32 := by scalar_tac
+  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant, h0, h2, h6]
 
 /-- `load_mut` on a loader whose account is not writable returns
 `AccountNotMutable`. -/

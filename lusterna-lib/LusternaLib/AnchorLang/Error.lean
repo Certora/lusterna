@@ -92,15 +92,21 @@ def solana_program.program_error.ProgramError.Insts.CoreConvertFromError.from
   | .AnchorError error => .ok (.Custom error.error_code_number)
   | .ProgramError program_error => .ok program_error.program_error
 
-/-- The `AnchorError` with the code `code`, an empty name and an empty message.
-Not a Rust item: the conversion of an `ErrorCode` and the `load` methods of
-`AccountLoader` are defined from it. -/
+/-- The name of the `ErrorCode` with the code `code`. The value is hidden. -/
+opaque anchor_lang.error.Error.ofCode.name : Std.U32 → Str := fun _ => toStr ""
+
+/-- The message of the `ErrorCode` with the code `code`. The value is hidden. -/
+opaque anchor_lang.error.Error.ofCode.msg : Std.U32 → Str := fun _ => toStr ""
+
+/-- The `AnchorError` of the `ErrorCode` with the code `code`. Not a Rust item:
+the conversion of an `ErrorCode` and the `load` methods of `AccountLoader` are
+defined from it. -/
 @[simp]
 def anchor_lang.error.Error.ofCode (code : Std.U32) : anchor_lang.error.Error :=
   .AnchorError {
-    error_name := toStr "",
+    error_name := anchor_lang.error.Error.ofCode.name code,
     error_code_number := code,
-    error_msg := toStr "",
+    error_msg := anchor_lang.error.Error.ofCode.msg code,
     error_origin := none,
     compared_values := none }
 
@@ -120,11 +126,17 @@ def anchor_lang.error.Error.withCompared (self : anchor_lang.error.Error)
   | .AnchorError ae => .AnchorError { ae with compared_values := some values }
   | .ProgramError pe => .ProgramError { pe with compared_values := some values }
 
-/-- `Error::with_account_name`. The stored account name is empty. -/
+/-- The account name that `Error::with_account_name` stores for `account_name`.
+The value is hidden. -/
+opaque anchor_lang.error.Error.with_account_name.name {T0 : Type _} : T0 → Str :=
+  fun _ => toStr ""
+
+/-- `Error::with_account_name`. -/
 @[simp, step_simps]
 def anchor_lang.error.Error.with_account_name {T0 : Type _}
-    (self : anchor_lang.error.Error) (_account_name : T0) : Result anchor_lang.error.Error :=
-  .ok (self.withOrigin (.AccountName (toStr "")))
+    (self : anchor_lang.error.Error) (account_name : T0) : Result anchor_lang.error.Error :=
+  .ok (self.withOrigin
+    (.AccountName (anchor_lang.error.Error.with_account_name.name account_name)))
 
 /-- `Error::with_source`. -/
 @[simp, step_simps]
@@ -139,8 +151,14 @@ def anchor_lang.error.Error.with_pubkeys (self : anchor_lang.error.Error)
     Result anchor_lang.error.Error :=
   .ok (self.withCompared (.Pubkeys (Array.make 2#usize [pubkeys.1, pubkeys.2])))
 
-/-- `Error::with_values`. The stored values are empty. -/
+/-- The two strings that `Error::with_values` stores for `values`. The value is
+hidden. -/
+opaque anchor_lang.error.Error.with_values.strings {T0 : Type _} {T1 : Type _} :
+    T0 × T1 → Array Str 2#usize :=
+  fun _ => Array.make 2#usize [toStr "", toStr ""]
+
+/-- `Error::with_values`. -/
 @[simp, step_simps]
 def anchor_lang.error.Error.with_values {T0 : Type _} {T1 : Type _}
-    (self : anchor_lang.error.Error) (_values : T0 × T1) : Result anchor_lang.error.Error :=
-  .ok (self.withCompared (.Values (Array.make 2#usize [toStr "", toStr ""])))
+    (self : anchor_lang.error.Error) (values : T0 × T1) : Result anchor_lang.error.Error :=
+  .ok (self.withCompared (.Values (anchor_lang.error.Error.with_values.strings values)))

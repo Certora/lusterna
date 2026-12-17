@@ -11,10 +11,25 @@ members = [
     "lusterna-stubs/anchor/anchor-lang",
     "lusterna-stubs/fixed",
     "lusterna-stubs/fixed-macro-impl",
+    "lusterna-stubs/solana-account-info",
+    "lusterna-stubs/solana-clock",
+    "lusterna-stubs/solana-cpi",
+    "lusterna-stubs/solana-hash",
+    "lusterna-stubs/solana-instruction",
+    "lusterna-stubs/solana-msg",
+    "lusterna-stubs/solana-native-token",
     "lusterna-stubs/solana-program",
+    "lusterna-stubs/solana-program-entrypoint",
+    "lusterna-stubs/solana-program-error",
+    "lusterna-stubs/solana-pubkey",
+    "lusterna-stubs/solana-rent",
+    "lusterna-stubs/solana-sdk-ids",
+    "lusterna-stubs/solana-sha256-hasher",
+    "lusterna-stubs/solana-system-interface",
+    "lusterna-stubs/solana-sysvar",
     "lusterna-stubs/uint",
 ]
-exclude = ["deps"]
+exclude = ["deps", "lusterna-stubs/solana-program-2"]
 
 [package]
 name = "lusterna"

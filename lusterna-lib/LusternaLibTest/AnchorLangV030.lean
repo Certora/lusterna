@@ -21,8 +21,8 @@ example (e : core.num.error.TryFromIntError) :
       = .ok (.ofCode 4102#u32) ∧
     anchor_lang.error.Error.Insts.CoreConvertFromTryFromIntError.from e
       = .ok (.ofCode 4102#u32) := by
-  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
-  scalar_tac
+  have h : IScalar.hcast .U32 4102#isize = 4102#u32 := by scalar_tac
+  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant, h]
 
 /-- The codes that the `load` methods of `AccountLoader` return are those of
 `AccountDiscriminatorAlreadySet`, `AccountDiscriminatorMismatch` and
@@ -34,8 +34,10 @@ example :
       = .ok (.ofCode 3002#u32) ∧
     anchor_lang.error.Error.Insts.CoreConvertFromErrorCode.from .AccountNotMutable
       = .ok (.ofCode 3006#u32) := by
-  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant]
-  scalar_tac
+  have h0 : IScalar.hcast .U32 3000#isize = 3000#u32 := by scalar_tac
+  have h2 : IScalar.hcast .U32 3002#isize = 3002#u32 := by scalar_tac
+  have h6 : IScalar.hcast .U32 3006#isize = 3006#u32 := by scalar_tac
+  simp [read_discriminant, anchor_lang.error.ErrorCode.read_discriminant, h0, h2, h6]
 
 /-- The default `sub_lamports` returns `ArithmeticOverflow` when the amount
 is more than the lamports, and the account otherwise. -/

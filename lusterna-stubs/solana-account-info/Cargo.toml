@@ -1,0 +1,18 @@
+[package]
+name = "solana-account-info"
+version = "2.3.0"
+edition = "2021"
+description = "Stub of solana-account-info, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+bincode = []
+
+# Path dependencies, so the stub always builds against the sibling stubs.
+# `stubs::copy` keeps the folder layout, so the paths also hold in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+solana-program-error = { path = "../solana-program-error" }
+solana-pubkey = { path = "../solana-pubkey" }

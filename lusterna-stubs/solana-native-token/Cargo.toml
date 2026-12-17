@@ -1,0 +1,8 @@
+[package]
+name = "solana-native-token"
+version = "2.3.0"
+edition = "2021"
+description = "Stub of solana-native-token, from lusterna-stubs"
+
+[lib]
+doctest = false

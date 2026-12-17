@@ -111,11 +111,11 @@ This list is just a heuristic and neither a ground truth nor exhaustive, it depe
 
 ## Logging macros
 
-Logging macros such as `println!`, `log::info!` or the `msg!` of Solana programs bring `alloc::fmt::format` and the opaque `Display` and `Debug` impls into the translation. You can replace a macro whose only effect is to write log output. Do not replace a macro with another effect, such as `require!`, `assert!` or `panic!`. Replace the macro once, where the crate defines or imports it, so that the call sites do not change. Under `#[cfg(feature = "lusterna")]`, define a macro with the same name that evaluates each argument and does nothing else. For example:
+Logging macros such as `println!` or `log::info!` bring `alloc::fmt::format` and the opaque `Display` and `Debug` impls into the translation. You can replace a macro whose only effect is to write log output. Do not replace a macro with another effect, such as `require!`, `assert!` or `panic!`. Replace the macro once, where the crate defines or imports it, so that the call sites do not change. Under `#[cfg(feature = "lusterna")]`, define a macro with the same name that evaluates each argument and does nothing else. For example:
 
 ```rust
 #[cfg(feature = "lusterna")]
-macro_rules! msg {
+macro_rules! info {
     ($($arg:expr),* $(,)?) => {{ $(let _ = $arg;)* }};
 }
 ```

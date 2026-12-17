@@ -1,0 +1,13 @@
+[package]
+name = "solana-rent"
+version = "2.2.1"
+edition = "2021"
+description = "Stub of solana-rent, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+frozen-abi = []
+serde = []
+sysvar = []

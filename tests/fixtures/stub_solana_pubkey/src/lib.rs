@@ -1,0 +1,111 @@
+//! Fixture of `tests/stubbing.rs` for the `solana-pubkey` stub in
+//! `lusterna-stubs`.
+//!
+//! The test runs translate setup on this crate, runs `lusterna/extract.sh`
+//! and builds the Lean code.  This is the exact same workflow Lusterna uses in
+//! a run, but without spawning any agent.
+//!
+//! `extract.sh` builds the crate with the stub in place of `solana-pubkey`
+//! and deletes the types of the stub from `Types.lean`, so the Lean code builds
+//! only if `LusternaLib` defines every `solana_pubkey` item that this crate
+//! uses, with the type that Aeneas expects.
+//!
+//! The crate also checks that the types in `LusternaLib` match the types of
+//! the stub. For that, it matches each enum that is in `transparent` of
+//! `lusterna-stubs/stubs.toml` on all variants without a wildcard arm. A
+//! variant that `LusternaLib` lacks or has in addition then fails the Lean
+//! build. A new type in `transparent` needs such a function here.
+//!
+//! Note: This needs to be kept in sync with the solana_pubkey stub and the
+//! corresponding Lean models in LusternaLib.
+
+use std::str::FromStr;
+
+use solana_pubkey::{ParsePubkeyError, Pubkey, PubkeyError};
+
+solana_pubkey::declare_id!("US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx");
+
+pub fn program_id() -> Pubkey {
+    id()
+}
+
+pub fn is_program_id(key: &Pubkey) -> bool {
+    check_id(key)
+}
+
+pub fn from_bytes(bytes: [u8; 32]) -> Pubkey {
+    Pubkey::new_from_array(bytes)
+}
+
+pub fn from_array(bytes: [u8; 32]) -> Pubkey {
+    Pubkey::from(bytes)
+}
+
+pub fn from_const_str() -> Pubkey {
+    Pubkey::from_str_const("US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx")
+}
+
+pub fn key_bytes(key: &Pubkey) -> [u8; 32] {
+    key.to_bytes()
+}
+
+pub fn parse(s: &str) -> Result<Pubkey, ParsePubkeyError> {
+    Pubkey::from_str(s)
+}
+
+/// Matches every variant of `ParsePubkeyError`.
+pub fn parse_error_index(error: &ParsePubkeyError) -> u32 {
+    match error {
+        ParsePubkeyError::WrongSize => 0,
+        ParsePubkeyError::Invalid => 1,
+    }
+}
+
+/// Matches every variant of `PubkeyError`.
+pub fn variant_index(error: &PubkeyError) -> u32 {
+    match error {
+        PubkeyError::MaxSeedLengthExceeded => 0,
+        PubkeyError::InvalidSeeds => 1,
+        PubkeyError::IllegalOwner => 2,
+    }
+}
+
+pub const TREASURY: Pubkey = solana_pubkey::pubkey!("US517G5965aydkZ46HS38QLi7UQiSojurfbQfKCELFx");
+
+pub const TREASURY_BYTES: [u8; 32] = TREASURY.to_bytes();
+
+pub fn treasury_bytes() -> [u8; 32] {
+    TREASURY_BYTES
+}
+
+pub fn is_treasury(key: &Pubkey) -> bool {
+    *key == TREASURY
+}
+
+pub fn is_owner(owner: &Pubkey, signer: &Pubkey) -> bool {
+    owner == signer
+}
+
+pub fn default_key() -> Pubkey {
+    Pubkey::default()
+}
+
+pub fn copy_key(key: &Pubkey) -> Pubkey {
+    key.clone()
+}
+
+pub fn vault_address(owner: &Pubkey, program_id: &Pubkey) -> (Pubkey, u8) {
+    Pubkey::find_program_address(&[b"vault", owner.as_ref()], program_id)
+}
+
+pub fn try_vault_address(owner: &Pubkey, program_id: &Pubkey) -> Option<(Pubkey, u8)> {
+    Pubkey::try_find_program_address(&[b"vault", owner.as_ref()], program_id)
+}
+
+pub fn vault_address_with_bump(
+    owner: &Pubkey,
+    bump: u8,
+    program_id: &Pubkey,
+) -> Result<Pubkey, PubkeyError> {
+    Pubkey::create_program_address(&[b"vault", owner.as_ref(), &[bump]], program_id)
+}

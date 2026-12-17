@@ -132,6 +132,104 @@ versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-derive-serde"
 
 [[stub]]
+crate = "solana-pubkey"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaPubkey"
+transparent = [
+  "solana_pubkey::PubkeyError",
+  "solana_pubkey::ParsePubkeyError",
+]
+
+[[stub]]
+crate = "solana-program-error"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaProgramError"
+transparent = [
+  "solana_program_error::ProgramError",
+]
+
+[[stub]]
+crate = "solana-account-info"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaAccountInfo"
+transparent = [
+  "solana_account_info::AccountInfo",
+  "solana_account_info::Lamports",
+  "solana_account_info::Data",
+]
+
+[[stub]]
+crate = "solana-instruction"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaInstruction"
+transparent = [
+  "solana_instruction::Instruction",
+  "solana_instruction::account_meta::AccountMeta",
+]
+
+[[stub]]
+crate = "solana-clock"
+versions = ">=2.1.0, <3.2.1"
+lean = "LusternaLib.SolanaClock"
+transparent = [
+  "solana_clock::Clock",
+]
+
+[[stub]]
+crate = "solana-rent"
+versions = ">=2.1.0, <4.0.0"
+lean = "LusternaLib.SolanaRent"
+
+[[stub]]
+crate = "solana-sysvar"
+versions = ">=2.2.0, <3.0.0"
+lean = "LusternaLib.SolanaSysvar"
+
+[[stub]]
+crate = "solana-sdk-ids"
+versions = ">=2.2.0, <3.0.0"
+lean = "LusternaLib.SolanaSdkIds"
+
+[[stub]]
+crate = "solana-system-interface"
+versions = ">=1.0.0, <2.0.0"
+lean = "LusternaLib.SolanaSystemInterface"
+
+[[stub]]
+crate = "solana-native-token"
+versions = ">=2.1.0, <4.0.0"
+lean = "LusternaLib.SolanaNativeToken"
+transparent = [
+  "solana_native_token::Sol",
+]
+
+[[stub]]
+crate = "solana-hash"
+versions = ">=2.1.0, <3.1.0"
+lean = "LusternaLib.SolanaHash"
+transparent = [
+  "solana_hash::ParseHashError",
+]
+
+[[stub]]
+crate = "solana-sha256-hasher"
+versions = ">=2.1.0, <3.1.0"
+lean = "LusternaLib.SolanaSha256Hasher"
+
+[[stub]]
+crate = "solana-cpi"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaCpi"
+
+[[stub]]
+crate = "solana-msg"
+versions = ">=2.1.0, <4.0.0"
+
+[[stub]]
+crate = "solana-program-entrypoint"
+versions = ">=2.1.0, <3.0.0"
+
+[[stub]]
 crate = "solana-program"
 versions = ">=1.17.3, <1.19.0"
 lean = "LusternaLib.SolanaProgram"
@@ -146,3 +244,8 @@ transparent = [
   "solana_program::instruction::Instruction",
   "solana_program::instruction::AccountMeta",
 ]
+
+[[stub]]
+crate = "solana-program"
+versions = ">=2.2.0, <3.0.0"
+folder = "solana-program-2"

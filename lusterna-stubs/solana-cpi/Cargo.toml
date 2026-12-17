@@ -1,0 +1,17 @@
+[package]
+name = "solana-cpi"
+version = "2.2.1"
+edition = "2021"
+description = "Stub of solana-cpi, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+# Path dependencies, so the stub always builds against the sibling stubs.
+# `stubs::copy` keeps the folder layout, so the paths also hold in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+solana-account-info = { path = "../solana-account-info" }
+solana-instruction = { path = "../solana-instruction" }
+solana-program-error = { path = "../solana-program-error" }
+solana-pubkey = { path = "../solana-pubkey" }

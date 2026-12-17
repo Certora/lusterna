@@ -1,0 +1,9 @@
+[package]
+name = "stub_solana_msg"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-msg = "=2.2.1"
+
+[workspace]

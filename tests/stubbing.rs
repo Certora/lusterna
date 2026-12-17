@@ -18,6 +18,86 @@ fn stub_solana_program() {
 }
 
 #[test]
+fn stub_solana_pubkey() {
+    stub_fixture("stub_solana_pubkey");
+}
+
+#[test]
+fn stub_solana_program_error() {
+    stub_fixture("stub_solana_program_error");
+}
+
+#[test]
+fn stub_solana_account_info() {
+    stub_fixture("stub_solana_account_info");
+}
+
+#[test]
+fn stub_solana_instruction() {
+    stub_fixture("stub_solana_instruction");
+}
+
+#[test]
+fn stub_solana_clock() {
+    stub_fixture("stub_solana_clock");
+}
+
+#[test]
+fn stub_solana_rent() {
+    stub_fixture("stub_solana_rent");
+}
+
+#[test]
+fn stub_solana_sysvar() {
+    stub_fixture("stub_solana_sysvar");
+}
+
+#[test]
+fn stub_solana_sdk_ids() {
+    stub_fixture("stub_solana_sdk_ids");
+}
+
+#[test]
+fn stub_solana_system_interface() {
+    stub_fixture("stub_solana_system_interface");
+}
+
+#[test]
+fn stub_solana_native_token() {
+    stub_fixture("stub_solana_native_token");
+}
+
+#[test]
+fn stub_solana_hash() {
+    stub_fixture("stub_solana_hash");
+}
+
+#[test]
+fn stub_solana_sha256_hasher() {
+    stub_fixture("stub_solana_sha256_hasher");
+}
+
+#[test]
+fn stub_solana_cpi() {
+    stub_fixture("stub_solana_cpi");
+}
+
+#[test]
+fn stub_solana_msg() {
+    stub_fixture("stub_solana_msg");
+}
+
+#[test]
+fn stub_solana_program_entrypoint() {
+    stub_fixture("stub_solana_program_entrypoint");
+}
+
+#[test]
+fn stub_solana_program_2() {
+    stub_fixture("stub_solana_program_2");
+}
+
+#[test]
 fn stub_anchor_lang() {
     stub_fixture("stub_anchor_lang");
 }
@@ -39,9 +119,13 @@ fn check_against_stubs(crate_root: &Path) {
     let mut cargo = Command::new("cargo");
     cargo.arg("check").current_dir(crate_root);
     for stub in stub_dirs(&crate_root.join("lusterna/stubs")) {
+        let manifest: toml_edit::DocumentMut = fs::read_to_string(stub.join("Cargo.toml"))
+            .unwrap()
+            .parse()
+            .unwrap();
         cargo.arg("--config").arg(format!(
             "patch.crates-io.{}.path=\"{}\"",
-            stub.file_name().unwrap().to_str().unwrap(),
+            manifest["package"]["name"].as_str().unwrap(),
             stub.display()
         ));
     }
@@ -56,7 +140,7 @@ fn check_against_stubs(crate_root: &Path) {
 }
 
 /// The stub crate folders under `dir`: the folders with a `Cargo.toml`, at
-/// any depth. Each is named after its crate.
+/// any depth.
 fn stub_dirs(dir: &Path) -> Vec<PathBuf> {
     let mut dirs = Vec::new();
     for entry in fs::read_dir(dir).unwrap() {

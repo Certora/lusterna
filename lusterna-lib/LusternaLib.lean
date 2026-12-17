@@ -20,6 +20,19 @@ public import LusternaLib.SolanaProgram.Sysvar.Clock
 public import LusternaLib.SolanaProgram.Program
 public import LusternaLib.SolanaProgram.SystemInstruction
 public import LusternaLib.SolanaProgram.SystemProgram
+public import LusternaLib.SolanaPubkey
+public import LusternaLib.SolanaProgramError
+public import LusternaLib.SolanaAccountInfo
+public import LusternaLib.SolanaInstruction
+public import LusternaLib.SolanaClock
+public import LusternaLib.SolanaRent
+public import LusternaLib.SolanaSysvar
+public import LusternaLib.SolanaSdkIds
+public import LusternaLib.SolanaSystemInterface
+public import LusternaLib.SolanaNativeToken
+public import LusternaLib.SolanaHash
+public import LusternaLib.SolanaSha256Hasher
+public import LusternaLib.SolanaCpi
 
 /-!
 # LusternaLib
@@ -42,4 +55,27 @@ of the item.
   `solana_program::sysvar::Sysvar` and its impl for `Clock`,
   `solana_program::program::{invoke, invoke_signed}`, the id of the System
   program, and the functions of `solana_program::system_instruction`.
+* `LusternaLib.SolanaPubkey`: `solana_pubkey::{Pubkey, PubkeyError, ParsePubkeyError}`.
+* `LusternaLib.SolanaProgramError`: `solana_program_error::ProgramError`.
+* `LusternaLib.SolanaAccountInfo`:
+  `solana_account_info::{AccountInfo, Lamports, Data, Ref, RefMut}` and
+  `solana_account_info::next_account_info`.
+* `LusternaLib.SolanaInstruction`:
+  `solana_instruction::{AccountMeta, Instruction}`.
+* `LusternaLib.SolanaClock`: `solana_clock::Clock`.
+* `LusternaLib.SolanaRent`: `solana_rent::Rent`.
+* `LusternaLib.SolanaSysvar`: `solana_sysvar::Sysvar` and its impls for
+  `Clock` and `Rent`.
+* `LusternaLib.SolanaSdkIds`: `ID`, `id` and `check_id` of every module of
+  `solana_sdk_ids`.
+* `LusternaLib.SolanaSystemInterface`:
+  `solana_system_interface::instruction::{create_account, assign, transfer, allocate}`,
+  `solana_system_interface::program` and the two constants of the crate.
+* `LusternaLib.SolanaNativeToken`:
+  `solana_native_token::{LAMPORTS_PER_SOL, Sol, sol_str_to_lamports}`.
+* `LusternaLib.SolanaHash`: `solana_hash::{Hash, ParseHashError}`.
+* `LusternaLib.SolanaSha256Hasher`:
+  `solana_sha256_hasher::{hash, hashv, extend_and_hash, Hasher}`.
+* `LusternaLib.SolanaCpi`: `solana_cpi::{invoke, invoke_signed}`, their
+  unchecked forms, `MAX_RETURN_DATA` and `set_return_data`.
 -/

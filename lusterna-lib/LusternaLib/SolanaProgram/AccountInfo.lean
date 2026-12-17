@@ -140,12 +140,19 @@ def assign (_a : solana_program.account_info.AccountInfo)
   have _ := LusternaLib.refMutWriteDropped
   .ok ()
 
-/-- `AccountInfo::realloc`. It never fails, and the new length is dropped. -/
-def realloc (_a : solana_program.account_info.AccountInfo) (_new_len : Usize)
-    (_zero_init : Bool) :
+/-- The result of `AccountInfo::realloc`. The value is hidden, so a proof
+cannot know whether the call succeeds, except that calls with the same
+arguments return the same result. -/
+opaque realloc.result : solana_program.account_info.AccountInfo → Usize → Bool →
+    core.result.Result Unit solana_program.program_error.ProgramError :=
+  fun _ _ _ => .Ok ()
+
+/-- `AccountInfo::realloc`. The new length is dropped. -/
+def realloc (a : solana_program.account_info.AccountInfo) (new_len : Usize)
+    (zero_init : Bool) :
     Result (core.result.Result Unit solana_program.program_error.ProgramError) :=
   have _ := LusternaLib.refMutWriteDropped
-  .ok (.Ok ())
+  .ok (realloc.result a new_len zero_init)
 
 @[step] theorem data_len_spec (a : solana_program.account_info.AccountInfo) :
     data_len a ⦃ n => n.val = a.data.val.val.length ⦄ := by
@@ -170,7 +177,7 @@ def realloc (_a : solana_program.account_info.AccountInfo) (_new_len : Usize)
 
 @[step] theorem realloc_spec (a : solana_program.account_info.AccountInfo) (new_len : Usize)
     (zero_init : Bool) :
-    realloc a new_len zero_init ⦃ r => r = .Ok () ⦄ := by
+    realloc a new_len zero_init ⦃ r => r = realloc.result a new_len zero_init ⦄ := by
   simp [realloc]
 
 /-- `<AccountInfo as AsRef<AccountInfo>>::as_ref`. -/

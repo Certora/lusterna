@@ -25,6 +25,15 @@ Stubs must live this directory (one crate per stub) and must additionally be dec
 
 ## Lean Models
 
-### Supplying Glue Code
+A Lean model does not have to match the stubbed item exactly: it can leave out detail that no property needs, and sometimes it has to, because Aeneas cannot express what the item does. [Preferred Model Behavior](#preferred-model-behavior) says how a model should differ.
+
+### Preferred Model Behavior
+
+A model that does not reproduce the stubbed item exactly must overapproximate it: whatever the real item can return, including an error or a panic, the model can return as well. A result that the model cannot determine is an `opaque` value, so a theorem holds for every possible result, and a theorem that needs a specific one states it as a hypothesis. A model must never underapproximate, for example by always succeeding where the real item can fail, because theorems would then assume the missing case away without saying so.
+
+There are two exceptions, both for interior mutability (`RefCell`), which the pure functions that Aeneas produces cannot express:
+
+- A write through a shared reference is dropped. Such a model uses the axiom `LusternaLib.refMutWriteDropped`, and the *Prove* stage reports every theorem that depends on it.
+- A borrow always succeeds, because the models do not track which `RefCell` is borrowed.
 
 ## Testing Stubs

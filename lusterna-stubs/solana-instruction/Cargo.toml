@@ -1,0 +1,23 @@
+[package]
+name = "solana-instruction"
+version = "2.3.3"
+edition = "2021"
+description = "Stub of solana-instruction, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+bincode = []
+borsh = []
+default = ["std"]
+frozen-abi = []
+serde = []
+std = []
+syscalls = []
+
+# Path dependencies, so the stub always builds against the sibling stubs.
+# `stubs::copy` keeps the folder layout, so the paths also hold in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+solana-pubkey = { path = "../solana-pubkey" }

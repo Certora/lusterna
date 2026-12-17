@@ -1,0 +1,9 @@
+[package]
+name = "stub_solana_native_token"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-native-token = "=2.3.0"
+
+[workspace]

@@ -427,6 +427,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
+name = "five8_const"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "26dec3da8bc3ef08f2c04f61eab298c3ab334523e55f076354d6d6f613799a7b"
+dependencies = [
+ "five8_core",
+]
+
+[[package]]
+name = "five8_core"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2551bf44bc5f776c15044b9b94153a00198be06743e262afaaa61f11ac7523a5"
+
+[[package]]
 name = "fixed"
 version = "1.23.1"
 dependencies = [
@@ -1014,10 +1029,83 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5"
 
 [[package]]
+name = "solana-account-info"
+version = "2.3.0"
+dependencies = [
+ "solana-program-error",
+ "solana-pubkey",
+]
+
+[[package]]
+name = "solana-clock"
+version = "2.2.3"
+
+[[package]]
+name = "solana-cpi"
+version = "2.2.1"
+dependencies = [
+ "solana-account-info",
+ "solana-instruction",
+ "solana-program-error",
+ "solana-pubkey",
+]
+
+[[package]]
+name = "solana-hash"
+version = "2.3.0"
+
+[[package]]
+name = "solana-instruction"
+version = "2.3.3"
+dependencies = [
+ "solana-pubkey",
+]
+
+[[package]]
+name = "solana-msg"
+version = "2.2.1"
+
+[[package]]
+name = "solana-native-token"
+version = "2.3.0"
+
+[[package]]
 name = "solana-program"
 version = "1.17.18"
 dependencies = [
  "solana-sdk-macro",
+]
+
+[[package]]
+name = "solana-program-entrypoint"
+version = "2.3.0"
+dependencies = [
+ "solana-program-error",
+]
+
+[[package]]
+name = "solana-program-error"
+version = "2.2.2"
+dependencies = [
+ "solana-pubkey",
+]
+
+[[package]]
+name = "solana-pubkey"
+version = "2.2.1"
+dependencies = [
+ "five8_const",
+]
+
+[[package]]
+name = "solana-rent"
+version = "2.2.1"
+
+[[package]]
+name = "solana-sdk-ids"
+version = "2.2.1"
+dependencies = [
+ "solana-pubkey",
 ]
 
 [[package]]
@@ -1031,6 +1119,30 @@ dependencies = [
  "quote",
  "rustversion",
  "syn 2.0.119",
+]
+
+[[package]]
+name = "solana-sha256-hasher"
+version = "2.3.0"
+dependencies = [
+ "solana-hash",
+]
+
+[[package]]
+name = "solana-system-interface"
+version = "1.0.0"
+dependencies = [
+ "solana-instruction",
+ "solana-pubkey",
+]
+
+[[package]]
+name = "solana-sysvar"
+version = "2.3.0"
+dependencies = [
+ "solana-clock",
+ "solana-program-error",
+ "solana-rent",
 ]
 
 [[package]]
