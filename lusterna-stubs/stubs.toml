@@ -217,6 +217,11 @@ versions = ">=2.1.0, <3.1.0"
 lean = "LusternaLib.SolanaSha256Hasher"
 
 [[stub]]
+crate = "solana-cpi"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaCpi"
+
+[[stub]]
 crate = "solana-msg"
 versions = ">=2.1.0, <4.0.0"
 

@@ -1041,6 +1041,16 @@ name = "solana-clock"
 version = "2.2.3"
 
 [[package]]
+name = "solana-cpi"
+version = "2.2.1"
+dependencies = [
+ "solana-account-info",
+ "solana-instruction",
+ "solana-program-error",
+ "solana-pubkey",
+]
+
+[[package]]
 name = "solana-hash"
 version = "2.3.0"
 

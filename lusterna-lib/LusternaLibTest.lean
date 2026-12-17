@@ -443,6 +443,34 @@ example (id : solana_hash.Hash) (val : Slice U8) :
 
 end SolanaSha256Hasher
 
+section SolanaCpi
+open Aeneas Aeneas.Std
+
+/-- `step*` rewrites `invoke` and `invoke_signed` to their hidden results. -/
+example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_info.AccountInfo)
+    (seeds : Slice (Slice (Slice U8))) :
+    (do
+      let r ← solana_cpi.invoke ix accounts
+      let r1 ← solana_cpi.invoke_signed ix accounts seeds
+      Result.ok (r, r1))
+      ⦃ r => r = (solana_cpi.invoke.result ix accounts,
+        solana_cpi.invoke_signed.result ix accounts seeds) ⦄ := by
+  step*
+
+/-- Under the hypothesis that the CPI of `invoke_unchecked` succeeds, code
+after the call runs. -/
+example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_info.AccountInfo)
+    (h : solana_cpi.invoke_unchecked.result ix accounts = .Ok ()) :
+    (do
+      let r ← solana_cpi.invoke_unchecked ix accounts
+      match r with
+      | .Ok () => solana_cpi.MAX_RETURN_DATA
+      | .Err _ => Result.fail .panic)
+      ⦃ n => n = 1024#usize ⦄ := by
+  simp [h]
+
+end SolanaCpi
+
 section AnchorLang
 open Aeneas
 

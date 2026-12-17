@@ -13,6 +13,7 @@ members = [
     "lusterna-stubs/fixed-macro-impl",
     "lusterna-stubs/solana-account-info",
     "lusterna-stubs/solana-clock",
+    "lusterna-stubs/solana-cpi",
     "lusterna-stubs/solana-hash",
     "lusterna-stubs/solana-instruction",
     "lusterna-stubs/solana-msg",
