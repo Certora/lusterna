@@ -105,7 +105,7 @@ extraction-test:
 
 # Runs translate setup on each `stub_*` fixture in `tests/fixtures`, without agents, checks it with `cargo check` against the stubs, runs `extract.sh` and builds the extraction
 stubbing-test:
-    PATH="{{ justfile_directory() }}/deps/aeneas/bin:{{ justfile_directory() }}/deps/aeneas/charon/bin:$PATH" cargo test --features test-extraction --test stubbing -- --nocapture
+    PATH="{{ justfile_directory() }}/deps/aeneas/bin:{{ justfile_directory() }}/deps/aeneas/charon/bin:$PATH" cargo test --features test-extraction --test stubbing -- --nocapture --test-threads=1
 
 # Runs `integration-test-run` and `integration-test-continue`
 # To bill the subscription instead of an approved API key: `env -u ANTHROPIC_API_KEY just integration-test`
