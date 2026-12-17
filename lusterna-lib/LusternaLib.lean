@@ -27,6 +27,7 @@ public import LusternaLib.SolanaInstruction
 public import LusternaLib.SolanaClock
 public import LusternaLib.SolanaRent
 public import LusternaLib.SolanaSysvar
+public import LusternaLib.SolanaSdkIds
 
 /-!
 # LusternaLib
@@ -60,4 +61,6 @@ of the item.
 * `LusternaLib.SolanaRent`: `solana_rent::Rent`.
 * `LusternaLib.SolanaSysvar`: `solana_sysvar::Sysvar` and its impls for
   `Clock` and `Rent`.
+* `LusternaLib.SolanaSdkIds`: `ID`, `id` and `check_id` of every module of
+  `solana_sdk_ids`.
 -/

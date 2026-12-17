@@ -1084,6 +1084,13 @@ name = "solana-rent"
 version = "2.2.1"
 
 [[package]]
+name = "solana-sdk-ids"
+version = "2.2.1"
+dependencies = [
+ "solana-pubkey",
+]
+
+[[package]]
 name = "solana-sdk-macro"
 version = "1.17.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"

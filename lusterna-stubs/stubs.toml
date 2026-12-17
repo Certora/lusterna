@@ -186,6 +186,11 @@ versions = ">=2.2.0, <3.0.0"
 lean = "LusternaLib.SolanaSysvar"
 
 [[stub]]
+crate = "solana-sdk-ids"
+versions = ">=2.2.0, <3.0.0"
+lean = "LusternaLib.SolanaSdkIds"
+
+[[stub]]
 crate = "solana-msg"
 versions = ">=2.1.0, <4.0.0"
 

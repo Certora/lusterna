@@ -279,6 +279,45 @@ example (c : solana_clock.Clock)
 
 end SolanaSysvar
 
+section SolanaSdkIds
+open Aeneas
+
+/-- `step*` proves that `check_id` of a module accepts the `ID` and the `id`
+of that module. -/
+example :
+    (do
+      let k ← solana_sdk_ids.sysvar.clock.ID
+      let k1 ← solana_sdk_ids.sysvar.clock.id
+      let b ← solana_sdk_ids.sysvar.clock.check_id k
+      let b1 ← solana_sdk_ids.sysvar.clock.check_id k1
+      Result.ok (b, b1))
+      ⦃ r => r = (true, true) ⦄ := by
+  step*
+
+/-- The key of `sysvar::rent::ID` is the address of
+`Solanalib.Runtime.Ids`. -/
+example :
+    solana_sdk_ids.sysvar.rent.ID ⦃ k => k.key = Solanalib.Runtime.Ids.sysvarRent ⦄ := by
+  step*
+
+/-- `step*` proves that the id of the System program is the zero key. -/
+example :
+    (do
+      let k ← solana_sdk_ids.system_program.id
+      solana_sdk_ids.system_program.check_id k)
+      ⦃ b => b = true ⦄ := by
+  step*
+
+/-- `sysvar::clock::check_id` rejects `sysvar::rent::ID`. -/
+example :
+    (do
+      let k ← solana_sdk_ids.sysvar.rent.ID
+      solana_sdk_ids.sysvar.clock.check_id k)
+      ⦃ b => b = false ⦄ := by
+  simp; decide
+
+end SolanaSdkIds
+
 section AnchorLang
 open Aeneas
 
