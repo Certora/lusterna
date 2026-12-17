@@ -20,6 +20,7 @@ public import LusternaLib.SolanaProgram.Sysvar.Clock
 public import LusternaLib.SolanaProgram.Program
 public import LusternaLib.SolanaProgram.SystemInstruction
 public import LusternaLib.SolanaProgram.SystemProgram
+public import LusternaLib.SolanaPubkey
 
 /-!
 # LusternaLib
@@ -42,4 +43,5 @@ of the item.
   `solana_program::sysvar::Sysvar` and its impl for `Clock`,
   `solana_program::program::{invoke, invoke_signed}`, the id of the System
   program, and the functions of `solana_program::system_instruction`.
+* `LusternaLib.SolanaPubkey`: `solana_pubkey::{Pubkey, PubkeyError, ParsePubkeyError}`.
 -/

@@ -1,0 +1,23 @@
+[package]
+name = "solana-pubkey"
+version = "2.2.1"
+edition = "2021"
+description = "Stub of solana-pubkey, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+borsh = []
+bytemuck = []
+curve25519 = []
+default = ["std"]
+dev-context-only-utils = []
+frozen-abi = []
+rand = []
+serde = []
+sha2 = []
+std = []
+
+[dependencies]
+five8_const = "0.1.3"

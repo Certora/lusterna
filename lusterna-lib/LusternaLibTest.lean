@@ -136,6 +136,32 @@ example (a : solana_program.account_info.AccountInfo)
 
 end SolanaProgram
 
+section SolanaPubkey
+open Aeneas
+
+/-- Two calls of `from_str_const` with the same string return equal keys, if
+the call returns a key. -/
+example (s : Str) (key : solana_pubkey.Pubkey)
+    (h : solana_pubkey.Pubkey.from_str_const s = .ok key) :
+    (do
+      let a ← solana_pubkey.Pubkey.from_str_const s
+      let b ← solana_pubkey.Pubkey.from_str_const s
+      solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq a b)
+      ⦃ r => r = true ⦄ := by
+  simp only [h]
+  step*
+
+/-- A match on the variants of `PubkeyError` under their `solana_pubkey`
+names. -/
+example (e : solana_pubkey.PubkeyError) :
+    (match e with
+      | solana_pubkey.PubkeyError.MaxSeedLengthExceeded => 0
+      | solana_pubkey.PubkeyError.InvalidSeeds => 1
+      | solana_pubkey.PubkeyError.IllegalOwner => 2) < 3 := by
+  cases e <;> decide
+
+end SolanaPubkey
+
 section AnchorLang
 open Aeneas
 

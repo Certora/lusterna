@@ -132,6 +132,15 @@ versions = ">=0.29.0, <0.31.0"
 folder = "anchor/anchor-derive-serde"
 
 [[stub]]
+crate = "solana-pubkey"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaPubkey"
+transparent = [
+  "solana_pubkey::PubkeyError",
+  "solana_pubkey::ParsePubkeyError",
+]
+
+[[stub]]
 crate = "solana-program"
 versions = ">=1.17.3, <1.19.0"
 lean = "LusternaLib.SolanaProgram"

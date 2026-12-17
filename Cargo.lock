@@ -427,6 +427,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223"
 
 [[package]]
+name = "five8_const"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "26dec3da8bc3ef08f2c04f61eab298c3ab334523e55f076354d6d6f613799a7b"
+dependencies = [
+ "five8_core",
+]
+
+[[package]]
+name = "five8_core"
+version = "0.1.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2551bf44bc5f776c15044b9b94153a00198be06743e262afaaa61f11ac7523a5"
+
+[[package]]
 name = "fixed"
 version = "1.23.1"
 dependencies = [
@@ -1018,6 +1033,13 @@ name = "solana-program"
 version = "1.17.18"
 dependencies = [
  "solana-sdk-macro",
+]
+
+[[package]]
+name = "solana-pubkey"
+version = "2.2.1"
+dependencies = [
+ "five8_const",
 ]
 
 [[package]]

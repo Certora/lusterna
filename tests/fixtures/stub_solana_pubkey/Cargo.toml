@@ -1,0 +1,9 @@
+[package]
+name = "stub_solana_pubkey"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-pubkey = { version = "=2.2.1", features = ["curve25519"] }
+
+[workspace]
