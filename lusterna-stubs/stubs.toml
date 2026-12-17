@@ -149,6 +149,16 @@ transparent = [
 ]
 
 [[stub]]
+crate = "solana-account-info"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaAccountInfo"
+transparent = [
+  "solana_account_info::AccountInfo",
+  "solana_account_info::Lamports",
+  "solana_account_info::Data",
+]
+
+[[stub]]
 crate = "solana-program"
 versions = ">=1.17.3, <1.19.0"
 lean = "LusternaLib.SolanaProgram"

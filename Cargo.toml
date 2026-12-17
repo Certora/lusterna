@@ -11,6 +11,7 @@ members = [
     "lusterna-stubs/anchor/anchor-lang",
     "lusterna-stubs/fixed",
     "lusterna-stubs/fixed-macro-impl",
+    "lusterna-stubs/solana-account-info",
     "lusterna-stubs/solana-program",
     "lusterna-stubs/solana-program-error",
     "lusterna-stubs/solana-pubkey",

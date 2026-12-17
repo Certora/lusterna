@@ -178,6 +178,34 @@ example :
 
 end SolanaProgramError
 
+section SolanaAccountInfo
+open Aeneas
+
+/-- `step*` rewrites `lamports`, `data_len`, `try_borrow_mut_lamports` and
+`resize` inside a `do` block. -/
+example (a : solana_account_info.AccountInfo) (n : Usize) :
+    (do
+      let lamports ← solana_account_info.AccountInfo.impl.lamports a
+      let len ← solana_account_info.AccountInfo.data_len a
+      let guard ← solana_account_info.AccountInfo.try_borrow_mut_lamports a
+      let resized ← solana_account_info.AccountInfo.resize a n
+      Result.ok (lamports, len.val, guard, resized))
+      ⦃ r => r = (a.lamports.val.val, a.data.val.val.length,
+        .Ok ⟨a.lamports.val.val⟩, solana_account_info.AccountInfo.resize.result a n) ⦄ := by
+  step*
+
+/-- `next_account_info` on an empty slice returns `NotEnoughAccountKeys`. -/
+example (it : core.slice.iter.Iter solana_account_info.AccountInfo)
+    (h : ¬ it.i < it.slice.len) :
+    (do
+      let (r, _) ← solana_account_info.next_account_info
+        (core.iter.traits.iterator.IteratorSliceIter solana_account_info.AccountInfo) it
+      Result.ok r)
+      ⦃ r => r = .Err solana_program_error.ProgramError.NotEnoughAccountKeys ⦄ := by
+  step*
+
+end SolanaAccountInfo
+
 section AnchorLang
 open Aeneas
 

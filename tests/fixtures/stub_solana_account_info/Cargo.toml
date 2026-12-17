@@ -1,0 +1,11 @@
+[package]
+name = "stub_solana_account_info"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-account-info = "=2.3.0"
+solana-program-error = "=2.2.2"
+solana-pubkey = "=2.2.1"
+
+[workspace]

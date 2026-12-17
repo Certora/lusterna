@@ -22,6 +22,7 @@ public import LusternaLib.SolanaProgram.SystemInstruction
 public import LusternaLib.SolanaProgram.SystemProgram
 public import LusternaLib.SolanaPubkey
 public import LusternaLib.SolanaProgramError
+public import LusternaLib.SolanaAccountInfo
 
 /-!
 # LusternaLib
@@ -46,4 +47,7 @@ of the item.
   program, and the functions of `solana_program::system_instruction`.
 * `LusternaLib.SolanaPubkey`: `solana_pubkey::{Pubkey, PubkeyError, ParsePubkeyError}`.
 * `LusternaLib.SolanaProgramError`: `solana_program_error::ProgramError`.
+* `LusternaLib.SolanaAccountInfo`:
+  `solana_account_info::{AccountInfo, Lamports, Data, Ref, RefMut}` and
+  `solana_account_info::next_account_info`.
 -/
