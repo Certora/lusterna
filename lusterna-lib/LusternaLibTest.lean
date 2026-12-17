@@ -206,6 +206,22 @@ example (it : core.slice.iter.Iter solana_account_info.AccountInfo)
 
 end SolanaAccountInfo
 
+section SolanaInstruction
+open Aeneas
+
+/-- `step*` proves that `AccountMeta::new` gives a writable account and
+`AccountMeta::new_readonly` one that is not writable. -/
+example (key : solana_pubkey.Pubkey) (is_signer : Bool) :
+    (do
+      let w ← solana_instruction.account_meta.AccountMeta.new key is_signer
+      let r ← solana_instruction.account_meta.AccountMeta.new_readonly key is_signer
+      Result.ok (w, r))
+      ⦃ p => p = ({ pubkey := key, is_signer, is_writable := true },
+        { pubkey := key, is_signer, is_writable := false }) ⦄ := by
+  step*
+
+end SolanaInstruction
+
 section AnchorLang
 open Aeneas
 

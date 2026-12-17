@@ -23,6 +23,7 @@ public import LusternaLib.SolanaProgram.SystemProgram
 public import LusternaLib.SolanaPubkey
 public import LusternaLib.SolanaProgramError
 public import LusternaLib.SolanaAccountInfo
+public import LusternaLib.SolanaInstruction
 
 /-!
 # LusternaLib
@@ -50,4 +51,6 @@ of the item.
 * `LusternaLib.SolanaAccountInfo`:
   `solana_account_info::{AccountInfo, Lamports, Data, Ref, RefMut}` and
   `solana_account_info::next_account_info`.
+* `LusternaLib.SolanaInstruction`:
+  `solana_instruction::{AccountMeta, Instruction}`.
 -/

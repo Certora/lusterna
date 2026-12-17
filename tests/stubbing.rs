@@ -33,6 +33,11 @@ fn stub_solana_account_info() {
 }
 
 #[test]
+fn stub_solana_instruction() {
+    stub_fixture("stub_solana_instruction");
+}
+
+#[test]
 fn stub_anchor_lang() {
     stub_fixture("stub_anchor_lang");
 }

@@ -1037,6 +1037,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "solana-instruction"
+version = "2.3.3"
+dependencies = [
+ "solana-pubkey",
+]
+
+[[package]]
 name = "solana-program"
 version = "1.17.18"
 dependencies = [
