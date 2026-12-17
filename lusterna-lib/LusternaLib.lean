@@ -30,6 +30,7 @@ public import LusternaLib.SolanaSysvar
 public import LusternaLib.SolanaSdkIds
 public import LusternaLib.SolanaSystemInterface
 public import LusternaLib.SolanaNativeToken
+public import LusternaLib.SolanaHash
 
 /-!
 # LusternaLib
@@ -70,4 +71,5 @@ of the item.
   `solana_system_interface::program` and the two constants of the crate.
 * `LusternaLib.SolanaNativeToken`:
   `solana_native_token::{LAMPORTS_PER_SOL, Sol, sol_str_to_lamports}`.
+* `LusternaLib.SolanaHash`: `solana_hash::{Hash, ParseHashError}`.
 -/

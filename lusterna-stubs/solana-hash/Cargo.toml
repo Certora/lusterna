@@ -1,0 +1,17 @@
+[package]
+name = "solana-hash"
+version = "2.3.0"
+edition = "2021"
+description = "Stub of solana-hash, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+borsh = []
+bytemuck = []
+default = ["std"]
+dev-context-only-utils = []
+frozen-abi = []
+serde = []
+std = []

@@ -204,6 +204,14 @@ transparent = [
 ]
 
 [[stub]]
+crate = "solana-hash"
+versions = ">=2.1.0, <3.1.0"
+lean = "LusternaLib.SolanaHash"
+transparent = [
+  "solana_hash::ParseHashError",
+]
+
+[[stub]]
 crate = "solana-msg"
 versions = ">=2.1.0, <4.0.0"
 

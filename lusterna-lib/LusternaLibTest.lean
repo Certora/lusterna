@@ -363,6 +363,55 @@ example :
 
 end SolanaNativeToken
 
+section SolanaHash
+open Aeneas Aeneas.Std
+
+/-- `step*` proves that a `Hash` built from an array is equal to its clone
+and has the bytes of the array. -/
+example (a : Array U8 32#usize) :
+    (do
+      let h ← solana_hash.Hash.new_from_array a
+      let h1 ← solana_hash.Hash.Insts.CoreCloneClone.clone h
+      let b ← solana_hash.Hash.Insts.CoreCmpPartialEqHash.eq h h1
+      let bytes ← solana_hash.Hash.to_bytes h
+      Result.ok (b, bytes))
+      ⦃ r => r = (true, a) ⦄ := by
+  step*
+
+/-- `step*` proves that `Hash::new` of a slice of 32 bytes has these bytes. -/
+example (s : Slice U8) (h : s.val.length = 32) :
+    (do
+      let hash ← solana_hash.Hash.new s
+      solana_hash.Hash.Insts.CoreConvertAsRefSliceU8.as_ref hash)
+      ⦃ r => r.val = s.val ⦄ := by
+  step*
+
+/-- `Hash::new` panics on a slice of another length. -/
+example (s : Slice U8) (h : s.val.length ≠ 32) :
+    solana_hash.Hash.new s = .fail .panic := by
+  simp [solana_hash.Hash.new, h]
+
+/-- Under the hypothesis that `from_str` succeeds, the bytes it returns are
+the bytes of the hidden `Hash`. -/
+example (s : Str) (hash : solana_hash.Hash)
+    (h : solana_hash.Hash.Insts.CoreStrTraitsFromStrParseHashError.from_str.result s
+      = .Ok hash) :
+    (do
+      let r ← solana_hash.Hash.Insts.CoreStrTraitsFromStrParseHashError.from_str s
+      match r with
+      | .Ok x => solana_hash.Hash.to_bytes x
+      | .Err _ => Result.fail .panic)
+      ⦃ bytes => bytes = hash.bytes ⦄ := by
+  simp [h]
+
+/-- The two variants of `ParseHashError` are not equal. -/
+example :
+    solana_hash.ParseHashError.Insts.CoreCmpPartialEqParseHashError.eq .WrongSize .Invalid
+      ⦃ b => b = false ⦄ := by
+  simp
+
+end SolanaHash
+
 section AnchorLang
 open Aeneas
 
