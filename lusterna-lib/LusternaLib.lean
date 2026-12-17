@@ -24,6 +24,7 @@ public import LusternaLib.SolanaPubkey
 public import LusternaLib.SolanaProgramError
 public import LusternaLib.SolanaAccountInfo
 public import LusternaLib.SolanaInstruction
+public import LusternaLib.SolanaClock
 
 /-!
 # LusternaLib
@@ -53,4 +54,5 @@ of the item.
   `solana_account_info::next_account_info`.
 * `LusternaLib.SolanaInstruction`:
   `solana_instruction::{AccountMeta, Instruction}`.
+* `LusternaLib.SolanaClock`: `solana_clock::Clock`.
 -/

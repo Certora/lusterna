@@ -168,6 +168,14 @@ transparent = [
 ]
 
 [[stub]]
+crate = "solana-clock"
+versions = ">=2.1.0, <3.2.1"
+lean = "LusternaLib.SolanaClock"
+transparent = [
+  "solana_clock::Clock",
+]
+
+[[stub]]
 crate = "solana-program"
 versions = ">=1.17.3, <1.19.0"
 lean = "LusternaLib.SolanaProgram"

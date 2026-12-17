@@ -1037,6 +1037,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "solana-clock"
+version = "2.2.3"
+
+[[package]]
 name = "solana-instruction"
 version = "2.3.3"
 dependencies = [

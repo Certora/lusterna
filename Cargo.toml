@@ -12,6 +12,7 @@ members = [
     "lusterna-stubs/fixed",
     "lusterna-stubs/fixed-macro-impl",
     "lusterna-stubs/solana-account-info",
+    "lusterna-stubs/solana-clock",
     "lusterna-stubs/solana-instruction",
     "lusterna-stubs/solana-program",
     "lusterna-stubs/solana-program-error",

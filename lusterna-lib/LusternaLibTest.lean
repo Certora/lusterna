@@ -222,6 +222,23 @@ example (key : solana_pubkey.Pubkey) (is_signer : Bool) :
 
 end SolanaInstruction
 
+section SolanaClock
+open Aeneas
+
+/-- `step*` proves that a clone of a `Clock` is equal to it. -/
+example (c : solana_clock.Clock) :
+    (do
+      let c1 ← solana_clock.Clock.Insts.CoreCloneClone.clone c
+      solana_clock.Clock.Insts.CoreCmpPartialEqClock.eq c c1)
+      ⦃ b => b = true ⦄ := by
+  step*
+
+/-- The default `Clock` has the slot 0. -/
+example : solana_clock.Clock.Insts.CoreDefaultDefault.default ⦃ c => c.slot = 0#u64 ⦄ := by
+  step*
+
+end SolanaClock
+
 section AnchorLang
 open Aeneas
 

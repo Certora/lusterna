@@ -1,0 +1,13 @@
+[package]
+name = "solana-clock"
+version = "2.2.3"
+edition = "2021"
+description = "Stub of solana-clock, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+serde = []
+sysvar = []
+wincode = []
