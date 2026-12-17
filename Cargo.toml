@@ -18,6 +18,7 @@ members = [
     "lusterna-stubs/solana-program-error",
     "lusterna-stubs/solana-pubkey",
     "lusterna-stubs/solana-rent",
+    "lusterna-stubs/solana-sysvar",
     "lusterna-stubs/uint",
 ]
 exclude = ["deps"]

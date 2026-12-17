@@ -26,6 +26,7 @@ public import LusternaLib.SolanaAccountInfo
 public import LusternaLib.SolanaInstruction
 public import LusternaLib.SolanaClock
 public import LusternaLib.SolanaRent
+public import LusternaLib.SolanaSysvar
 
 /-!
 # LusternaLib
@@ -57,4 +58,6 @@ of the item.
   `solana_instruction::{AccountMeta, Instruction}`.
 * `LusternaLib.SolanaClock`: `solana_clock::Clock`.
 * `LusternaLib.SolanaRent`: `solana_rent::Rent`.
+* `LusternaLib.SolanaSysvar`: `solana_sysvar::Sysvar` and its impls for
+  `Clock` and `Rent`.
 -/

@@ -1,0 +1,12 @@
+[package]
+name = "stub_solana_sysvar"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-clock = "=2.2.3"
+solana-program-error = "=2.2.2"
+solana-rent = "=2.2.1"
+solana-sysvar = { version = "=2.3.0", features = ["bincode"] }
+
+[workspace]

@@ -1,0 +1,23 @@
+[package]
+name = "solana-sysvar"
+version = "2.3.0"
+edition = "2021"
+description = "Stub of solana-sysvar, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+bincode = []
+bytemuck = []
+dev-context-only-utils = []
+frozen-abi = []
+serde = []
+
+# Path dependencies, so the stub always builds against the sibling stubs.
+# `stubs::copy` keeps the folder layout, so the paths also hold in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+solana-clock = { path = "../solana-clock" }
+solana-program-error = { path = "../solana-program-error" }
+solana-rent = { path = "../solana-rent" }

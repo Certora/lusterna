@@ -252,6 +252,33 @@ example (r : solana_rent.Rent) (n : Usize) :
 
 end SolanaRent
 
+section SolanaSysvar
+open Aeneas
+
+/-- `step*` rewrites `Clock::get` and `Rent::get` to their hidden results. -/
+example :
+    (do
+      let clock ← solana_clock.Clock.Insts.Solana_sysvarSysvar.get
+      let rent ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
+      Result.ok (clock, rent))
+      ⦃ r => r = (solana_clock.Clock.Insts.Solana_sysvarSysvar.get.result,
+        solana_rent.Rent.Insts.Solana_sysvarSysvar.get.result) ⦄ := by
+  step*
+
+/-- Under the hypothesis that `Clock::get` succeeds, the slot it returns is
+the slot of the hidden `Clock`. -/
+example (c : solana_clock.Clock)
+    (h : solana_clock.Clock.Insts.Solana_sysvarSysvar.get.result = .Ok c) :
+    (do
+      let r ← solana_clock.Clock.Insts.Solana_sysvarSysvar.get
+      match r with
+      | .Ok clock => Result.ok clock.slot
+      | .Err _ => Result.ok 0#u64)
+      ⦃ slot => slot = c.slot ⦄ := by
+  simp [h]
+
+end SolanaSysvar
+
 section AnchorLang
 open Aeneas
 

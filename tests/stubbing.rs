@@ -48,6 +48,11 @@ fn stub_solana_rent() {
 }
 
 #[test]
+fn stub_solana_sysvar() {
+    stub_fixture("stub_solana_sysvar");
+}
+
+#[test]
 fn stub_anchor_lang() {
     stub_fixture("stub_anchor_lang");
 }
