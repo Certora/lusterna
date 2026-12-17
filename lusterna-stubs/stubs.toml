@@ -141,6 +141,14 @@ transparent = [
 ]
 
 [[stub]]
+crate = "solana-program-error"
+versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaProgramError"
+transparent = [
+  "solana_program_error::ProgramError",
+]
+
+[[stub]]
 crate = "solana-program"
 versions = ">=1.17.3, <1.19.0"
 lean = "LusternaLib.SolanaProgram"

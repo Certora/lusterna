@@ -1,0 +1,18 @@
+[package]
+name = "solana-program-error"
+version = "2.2.2"
+edition = "2021"
+description = "Stub of solana-program-error, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+borsh = []
+serde = []
+
+# Path dependency, so the stub always builds against the sibling stub.
+# `stubs::copy` keeps the folder layout, so the path also holds in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+solana-pubkey = { path = "../solana-pubkey" }

@@ -162,6 +162,22 @@ example (e : solana_pubkey.PubkeyError) :
 
 end SolanaPubkey
 
+section SolanaProgramError
+open Aeneas
+
+/-- `step*` rewrites the conversion from `PubkeyError` and `eq` inside a `do`
+block. -/
+example :
+    (do
+      let e ← solana_program_error.ProgramError.Insts.CoreConvertFromPubkeyError.from
+        solana_pubkey.PubkeyError.InvalidSeeds
+      solana_program_error.ProgramError.Insts.CoreCmpPartialEqProgramError.eq e
+        solana_program_error.ProgramError.InvalidSeeds)
+      ⦃ r => r = true ⦄ := by
+  step*
+
+end SolanaProgramError
+
 section AnchorLang
 open Aeneas
 

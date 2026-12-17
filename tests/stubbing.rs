@@ -23,6 +23,11 @@ fn stub_solana_pubkey() {
 }
 
 #[test]
+fn stub_solana_program_error() {
+    stub_fixture("stub_solana_program_error");
+}
+
+#[test]
 fn stub_anchor_lang() {
     stub_fixture("stub_anchor_lang");
 }
