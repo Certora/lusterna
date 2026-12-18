@@ -92,6 +92,27 @@ transparent = [
 ]
 
 [[stub]]
+crate = "anchor-lang"
+versions = ">=0.31.0, <0.32.0"
+folder = "anchor/anchor-lang-0.31"
+lean = "LusternaLib.AnchorLang.V031"
+transparent = [
+  "anchor_lang::context::Context",
+  "anchor_lang::context::CpiContext",
+  "anchor_lang::error::ErrorCode",
+  "anchor_lang::error::Error",
+  "anchor_lang::error::AnchorError",
+  "anchor_lang::error::ProgramErrorWithOrigin",
+  "anchor_lang::error::ErrorOrigin",
+  "anchor_lang::error::Source",
+  "anchor_lang::error::ComparedValues",
+  "anchor_lang::system_program::Allocate",
+  "anchor_lang::system_program::Assign",
+  "anchor_lang::system_program::CreateAccount",
+  "anchor_lang::system_program::Transfer",
+]
+
+[[stub]]
 crate = "anchor-attribute-access-control"
 versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-attribute-access-control"

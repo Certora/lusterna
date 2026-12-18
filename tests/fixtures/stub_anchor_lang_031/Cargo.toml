@@ -1,0 +1,10 @@
+[package]
+name = "stub_anchor_lang_031"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anchor-lang = "=0.31.1"
+bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
+
+[workspace]

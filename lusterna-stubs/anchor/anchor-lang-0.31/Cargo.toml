@@ -1,0 +1,23 @@
+[package]
+name = "anchor-lang"
+version = "0.31.1"
+edition = "2021"
+description = "Stub of anchor-lang, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+# Path dependencies, so the stub always builds against the sibling stubs.
+# `stubs::copy` keeps the folder layout, so the paths also hold in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+anchor-attribute-access-control = { path = "../anchor-attribute-access-control" }
+anchor-attribute-account = { path = "../anchor-attribute-account" }
+anchor-attribute-constant = { path = "../anchor-attribute-constant" }
+anchor-attribute-error = { path = "../anchor-attribute-error" }
+anchor-attribute-event = { path = "../anchor-attribute-event" }
+anchor-attribute-program = { path = "../anchor-attribute-program" }
+anchor-derive-accounts = { path = "../anchor-derive-accounts" }
+anchor-derive-serde = { path = "../anchor-derive-serde" }
+bytemuck = "1"
+solana-program = { path = "../../solana-program-2" }

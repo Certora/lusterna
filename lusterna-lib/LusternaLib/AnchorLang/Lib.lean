@@ -67,8 +67,8 @@ structure anchor_lang.Owners (Self : Type _) where
 /-- The body of the default `Lamports::get_lamports`, with the `AsRef`
 supertrait instance of `Lamports`. Not a Rust item: the default of the field
 `get_lamports` and `get_lamports.default` are defined from it.
-`anchor_lang.Lamports` is in `LusternaLib.AnchorLang.V029.Lib` and
-`LusternaLib.AnchorLang.V030.Lib`. -/
+`anchor_lang.Lamports` is in `LusternaLib.AnchorLang.V029.Lib`,
+`LusternaLib.AnchorLang.V030.Lib` and `LusternaLib.AnchorLang.V031.Lib`. -/
 @[step_simps]
 def anchor_lang.Lamports.getLamportsDefault {Self : Type _}
     (asRefInst : core.convert.AsRef Self solana_program.account_info.AccountInfo)
