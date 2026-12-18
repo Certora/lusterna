@@ -6,3 +6,7 @@ description = "Stub of anchor-attribute-constant, from lusterna-stubs"
 
 [lib]
 proc-macro = true
+
+[features]
+anchor-debug = []
+idl-build = []

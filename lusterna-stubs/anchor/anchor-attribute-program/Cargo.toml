@@ -6,3 +6,8 @@ description = "Stub of anchor-attribute-program, from lusterna-stubs"
 
 [lib]
 proc-macro = true
+
+[features]
+anchor-debug = []
+idl-build = []
+interface-instructions = []

@@ -7,6 +7,10 @@ description = "Stub of anchor-derive-serde, from lusterna-stubs"
 [lib]
 proc-macro = true
 
+[features]
+idl-build = []
+lazy-account = []
+
 [dependencies]
 quote = "1"
 syn = { version = "2", features = ["full"] }

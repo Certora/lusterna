@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-anchor-lang = "=0.29.0"
+anchor-lang = { version = "=0.29.0", features = ["init-if-needed"] }
 bytemuck = { version = "1", features = ["derive", "min_const_generics"] }
 
 [workspace]

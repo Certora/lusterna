@@ -7,6 +7,15 @@ description = "Stub of anchor-lang, from lusterna-stubs"
 [lib]
 doctest = false
 
+[features]
+allow-missing-optionals = []
+anchor-debug = []
+derive = []
+event-cpi = []
+idl-build = []
+init-if-needed = []
+interface-instructions = []
+
 # Path dependencies, so the stub always builds against the sibling stubs.
 # `stubs::copy` keeps the folder layout, so the paths also hold in the copy
 # under `lusterna/stubs/`.
