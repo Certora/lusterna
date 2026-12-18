@@ -22,6 +22,7 @@ members = [
     "lusterna-stubs/solana-program",
     "lusterna-stubs/solana-program-entrypoint",
     "lusterna-stubs/solana-program-error",
+    "lusterna-stubs/solana-program-option",
     "lusterna-stubs/solana-pubkey",
     "lusterna-stubs/solana-rent",
     "lusterna-stubs/solana-sdk-ids",

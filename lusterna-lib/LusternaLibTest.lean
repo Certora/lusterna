@@ -239,6 +239,30 @@ example : solana_clock.Clock.Insts.CoreDefaultDefault.default ⦃ c => c.slot = 
 
 end SolanaClock
 
+section SolanaProgramOption
+open Aeneas
+
+/-- A clone of `COption::Some` of a `u64` is equal to it. -/
+example (x : U64) :
+    (do
+      let o ← solana_program_option.COption.Insts.CoreCloneClone.clone
+        core.clone.CloneU64 (.Some x)
+      solana_program_option.COption.Insts.CoreCmpPartialEqCOption.eq
+        core.cmp.PartialEqU64 (.Some x) o)
+      ⦃ b => b = true ⦄ := by
+  simp [core.clone.CloneU64, core.cmp.PartialEqU64]
+
+/-- `COption::Some` differs from the default, which is `COption::None`. -/
+example (x : U64) :
+    (do
+      let o ← solana_program_option.COption.Insts.CoreDefaultDefault.default U64
+      solana_program_option.COption.Insts.CoreCmpPartialEqCOption.eq
+        core.cmp.PartialEqU64 (.Some x) o)
+      ⦃ b => b = false ⦄ := by
+  simp
+
+end SolanaProgramOption
+
 section SolanaRent
 open Aeneas
 

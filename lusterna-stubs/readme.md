@@ -65,3 +65,12 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 ### solana-invoke
 
 [`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.
+
+### solana-program-option
+
+[`solana-program-option`](solana-program-option) covers 0.0.2 to 3.1.0. It is stubbed because the token account and mint types of the SPL stubs have `COption` fields, and a Lean model in `LusternaLib` can only name types of stub crates.
+
+The following parts of `solana-program-option` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- Every method of `COption`.
+- The `From` impls of `COption`, and its `PartialOrd`, `Ord` and `Hash` impls.

@@ -68,6 +68,11 @@ fn stub_solana_native_token() {
 }
 
 #[test]
+fn stub_solana_program_option() {
+    stub_fixture("stub_solana_program_option");
+}
+
+#[test]
 fn stub_solana_hash() {
     stub_fixture("stub_solana_hash");
 }

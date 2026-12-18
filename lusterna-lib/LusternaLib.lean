@@ -25,6 +25,7 @@ public import LusternaLib.SolanaProgramError
 public import LusternaLib.SolanaAccountInfo
 public import LusternaLib.SolanaInstruction
 public import LusternaLib.SolanaClock
+public import LusternaLib.SolanaProgramOption
 public import LusternaLib.SolanaRent
 public import LusternaLib.SolanaSysvar
 public import LusternaLib.SolanaSdkIds
@@ -64,6 +65,7 @@ of the item.
 * `LusternaLib.SolanaInstruction`:
   `solana_instruction::{AccountMeta, Instruction}`.
 * `LusternaLib.SolanaClock`: `solana_clock::Clock`.
+* `LusternaLib.SolanaProgramOption`: `solana_program_option::COption`.
 * `LusternaLib.SolanaRent`: `solana_rent::Rent`.
 * `LusternaLib.SolanaSysvar`: `solana_sysvar::Sysvar` and its impls for
   `Clock` and `Rent`.

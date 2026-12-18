@@ -1,0 +1,11 @@
+[package]
+name = "solana-program-option"
+version = "2.2.1"
+edition = "2021"
+description = "Stub of solana-program-option, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+nullable = []

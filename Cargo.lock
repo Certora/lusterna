@@ -1100,6 +1100,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "solana-program-option"
+version = "2.2.1"
+
+[[package]]
 name = "solana-pubkey"
 version = "2.2.1"
 dependencies = [

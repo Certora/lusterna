@@ -246,6 +246,14 @@ transparent = [
 ]
 
 [[stub]]
+crate = "solana-program-option"
+versions = ">=0.0.2, <3.1.1"
+lean = "LusternaLib.SolanaProgramOption"
+transparent = [
+  "solana_program_option::COption",
+]
+
+[[stub]]
 crate = "solana-hash"
 versions = ">=2.1.0, <3.1.0"
 lean = "LusternaLib.SolanaHash"
