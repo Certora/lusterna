@@ -91,9 +91,6 @@
 //! - `ErrorCode` and the error types have no `Display` and no `name`.
 //! - `prelude` has only the items that the stubs have.
 //! - `Context::new` does not bound `T` by `Accounts`.
-//! - `solana_program::program::{invoke, invoke_signed, invoke_unchecked,
-//!   invoke_signed_unchecked}` are those of the `solana-cpi` stub, not of
-//!   `solana-invoke`.
 //! - `prelude` re-exports all of `solana_program`, which the real crate does
 //!   from 0.32.1. A program on 0.32.0 that names a module of `solana_program`
 //!   through the prelude compiles against the stub only.
@@ -128,6 +125,7 @@ pub mod solana_program {
     }
     pub mod program {
         pub use solana_cpi::*;
+        pub use solana_invoke::{invoke, invoke_signed, invoke_signed_unchecked, invoke_unchecked};
     }
     pub mod log {
         pub use solana_msg::msg;

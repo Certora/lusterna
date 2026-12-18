@@ -1062,6 +1062,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "solana-invoke"
+version = "0.4.0"
+dependencies = [
+ "solana-account-info",
+ "solana-instruction",
+ "solana-program-entrypoint",
+]
+
+[[package]]
 name = "solana-msg"
 version = "2.2.1"
 

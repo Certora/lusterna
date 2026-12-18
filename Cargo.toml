@@ -16,6 +16,7 @@ members = [
     "lusterna-stubs/solana-cpi",
     "lusterna-stubs/solana-hash",
     "lusterna-stubs/solana-instruction",
+    "lusterna-stubs/solana-invoke",
     "lusterna-stubs/solana-msg",
     "lusterna-stubs/solana-native-token",
     "lusterna-stubs/solana-program",

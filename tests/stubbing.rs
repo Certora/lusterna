@@ -83,6 +83,11 @@ fn stub_solana_cpi() {
 }
 
 #[test]
+fn stub_solana_invoke() {
+    stub_fixture("stub_solana_invoke");
+}
+
+#[test]
 fn stub_solana_msg() {
     stub_fixture("stub_solana_msg");
 }

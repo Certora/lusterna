@@ -60,3 +60,7 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 - `ProgramData` and `UpgradeableLoaderState`.
 - `LazyAccount` and `#[derive(Lazy)]` (from 0.31).
 - In 0.32, the modules `feature`, `program_memory`, `program_option`, `program_pack` and `bpf_loader_upgradeable` of `anchor_lang::solana_program`, `log::sol_log`, `log::sol_log_data`, `instruction::get_stack_height`, and every module of `sysvar` except `clock` and `rent`.
+
+### solana-invoke
+
+[`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.

@@ -33,6 +33,7 @@ public import LusternaLib.SolanaNativeToken
 public import LusternaLib.SolanaHash
 public import LusternaLib.SolanaSha256Hasher
 public import LusternaLib.SolanaCpi
+public import LusternaLib.SolanaInvoke
 
 /-!
 # LusternaLib
@@ -78,4 +79,6 @@ of the item.
   `solana_sha256_hasher::{hash, hashv, extend_and_hash, Hasher}`.
 * `LusternaLib.SolanaCpi`: `solana_cpi::{invoke, invoke_signed}`, their
   unchecked forms, `MAX_RETURN_DATA` and `set_return_data`.
+* `LusternaLib.SolanaInvoke`: `solana_invoke::{invoke, invoke_signed}` and
+  their unchecked forms.
 -/

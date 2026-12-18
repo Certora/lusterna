@@ -471,6 +471,19 @@ example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_i
 
 end SolanaCpi
 
+section SolanaInvoke
+open Aeneas Aeneas.Std
+
+/-- `invoke_signed` of `solana_invoke` returns the result of `invoke_signed`
+of `solana_cpi` on the same arguments. -/
+example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_info.AccountInfo)
+    (seeds : Slice (Slice (Slice U8))) :
+    solana_invoke.invoke_signed ix accounts seeds
+      ⦃ r => r = solana_cpi.invoke_signed.result ix accounts seeds ⦄ := by
+  step*
+
+end SolanaInvoke
+
 section AnchorLang
 open Aeneas
 

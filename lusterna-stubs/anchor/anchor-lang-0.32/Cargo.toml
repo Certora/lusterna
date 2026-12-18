@@ -34,6 +34,7 @@ solana-account-info = { path = "../../solana-account-info" }
 solana-clock = { path = "../../solana-clock" }
 solana-cpi = { path = "../../solana-cpi" }
 solana-instruction = { path = "../../solana-instruction" }
+solana-invoke = { path = "../../solana-invoke" }
 solana-msg = { path = "../../solana-msg" }
 solana-program-entrypoint = { path = "../../solana-program-entrypoint" }
 solana-program-error = { path = "../../solana-program-error" }
