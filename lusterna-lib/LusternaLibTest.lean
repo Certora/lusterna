@@ -250,7 +250,7 @@ example (x : U64) :
       solana_program_option.COption.Insts.CoreCmpPartialEqCOption.eq
         core.cmp.PartialEqU64 (.Some x) o)
       ⦃ b => b = true ⦄ := by
-  simp [core.clone.CloneU64, core.cmp.PartialEqU64]
+  simp
 
 /-- `COption::Some` differs from the default, which is `COption::None`. -/
 example (x : U64) :

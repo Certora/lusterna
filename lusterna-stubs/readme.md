@@ -88,7 +88,7 @@ The stub has the program id and `state::{Mint, Account, AccountState}`. The foll
 
 ### spl-token-2022
 
-[`spl-token-2022`](spl-token-2022) covers 8.0.0 to 9.0.0, the versions that define the token account and the mint on `solana-pubkey` and `solana-program-option` 2.x. The versions before 8.0.0 define them on `solana-program`, and the versions from 10.0.0 on re-export them from `spl-token-2022-interface`; they have no stub.
+[`spl-token-2022`](spl-token-2022) covers 4.0.0 to 9.0.0. The versions up to 3.0.5 depend on `solana-program` 1.x, and the versions from 10.0.0 on re-export the types from `spl-token-2022-interface`; they have no stub. A crate on 4.0.0 to 7.0.0 must lock `solana-program` 2.2 or later, the versions the `solana-program` stub covers.
 
 The stub has the program id and `state::{Mint, Account, AccountState}`. The following parts of `spl-token-2022` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 

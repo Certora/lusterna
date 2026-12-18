@@ -1,4 +1,4 @@
-//! Stub of the `spl-token-2022` crate, versions 8.0.0 to 9.0.0, in the Charon
+//! Stub of the `spl-token-2022` crate, versions 4.0.0 to 9.0.0, in the Charon
 //! build of a target crate.
 //!
 //! Charon builds the target crate with this crate in place of
@@ -20,7 +20,14 @@
 //!
 //! # Changes
 //!
-//! No item differs from `spl_token_2022` in more than its body.
+//! These items differ from `spl_token_2022` in more than their bodies:
+//!
+//! - `Pubkey` and `COption` in the types are those of the `solana-pubkey` and
+//!   `solana-program-option` stubs in every version. The real crate takes
+//!   them from `solana-program` before 8.0.0. They are the same types from
+//!   `solana-program` 2.1 on.
+//! - The features `confidential-hook` and `token-group` exist in every
+//!   version, where the real crate has them only in 4.0.0.
 
 pub mod state;
 

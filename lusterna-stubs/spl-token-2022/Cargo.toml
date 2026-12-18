@@ -8,10 +8,12 @@ description = "Stub of spl-token-2022, from lusterna-stubs"
 doctest = false
 
 [features]
+confidential-hook = []
 default = ["zk-ops"]
 no-entrypoint = []
 serde-traits = []
 test-sbf = []
+token-group = []
 zk-ops = []
 
 [dependencies]
