@@ -1570,6 +1570,7 @@ name = "stub_anchor_lang"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
+ "bytemuck",
 ]
 
 [[package]]

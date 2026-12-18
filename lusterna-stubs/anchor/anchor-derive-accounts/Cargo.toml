@@ -7,6 +7,12 @@ description = "Stub of anchor-derive-accounts, from lusterna-stubs"
 [lib]
 proc-macro = true
 
+[features]
+allow-missing-optionals = []
+anchor-debug = []
+idl-build = []
+init-if-needed = []
+
 [dependencies]
 proc-macro2 = "1"
 quote = "1"

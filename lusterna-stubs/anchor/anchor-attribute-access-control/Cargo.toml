@@ -7,6 +7,9 @@ description = "Stub of anchor-attribute-access-control, from lusterna-stubs"
 [lib]
 proc-macro = true
 
+[features]
+anchor-debug = []
+
 [dependencies]
 quote = "1"
 syn = { version = "2", features = ["full"] }

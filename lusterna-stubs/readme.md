@@ -53,7 +53,6 @@ The crate doc comment in the `lib.rs` of each stub lists the stubbed items under
 
 The following parts of `anchor-lang` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
-- Cargo features. The stubs declare none, so a dependency on `anchor-lang` with a `features` list is rejected, e.g. `features = ["init-if-needed"]`.
 - `#[derive(InitSpace)]` and the trait `Space` with `INIT_SPACE`.
 - The trait `Event`.
 - `declare_program!` (0.30 and 0.31) and the `#[interface]` attribute.
