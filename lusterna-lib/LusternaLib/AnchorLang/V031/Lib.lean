@@ -3,7 +3,7 @@ public import LusternaLib.AnchorLang.Lib
 public import LusternaLib.AnchorLang.V031.Error
 
 /-!
-# `anchor_lang` of `anchor-lang` 0.31
+# `anchor_lang` of `anchor-lang` 0.31 and 0.32
 
 The items of the root module of `anchor_lang` that differ in other versions of
 `anchor-lang`: `AccountsExit`, `AccountsClose`, `Discriminator`, `ZeroCopy`,

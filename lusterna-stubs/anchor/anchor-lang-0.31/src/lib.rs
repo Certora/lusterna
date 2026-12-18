@@ -23,7 +23,7 @@
 //! - `__private::bytemuck`, the `bytemuck` crate
 //! - `accounts::account_loader::AccountLoader` with `load`, `load_mut`,
 //!   `load_init`, `Key` and `AsRef<AccountInfo>`
-//! - `context::Context`, and `context::CpiContext` with `new`,
+//! - `context::Context` with `new`, and `context::CpiContext` with `new`,
 //!   `new_with_signer`, `with_signer` and `with_remaining_accounts`
 //! - `accounts::signer::Signer`,
 //!   `accounts::system_account::SystemAccount` and
@@ -85,6 +85,7 @@
 //!   `AnchorError` it builds itself, does not compile against the stub.
 //! - `ErrorCode` and the error types have no `Display` and no `name`.
 //! - `prelude` has only the items that the stubs have.
+//! - `Context::new` does not bound `T` by `Accounts`.
 
 extern crate self as anchor_lang;
 

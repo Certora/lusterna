@@ -3,7 +3,7 @@ public import LusternaLib.SolanaProgramError
 public import LusternaLib.AnchorLang.Error
 
 /-!
-# `anchor_lang::error` of `anchor-lang` 0.31
+# `anchor_lang::error` of `anchor-lang` 0.31 and 0.32
 
 The items of `anchor_lang::error` that differ in other versions of
 `anchor-lang`: `ProgramErrorWithOrigin` and `Error` with their `From` impls

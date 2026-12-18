@@ -3,7 +3,7 @@ public import LusternaLib.AnchorLang.Accounts.InterfaceAccount
 public import LusternaLib.AnchorLang.V031.Lib
 
 /-!
-# `anchor_lang::accounts::interface_account::InterfaceAccount` of `anchor-lang` 0.31
+# `anchor_lang::accounts::interface_account::InterfaceAccount` of `anchor-lang` 0.31 and 0.32
 
 The items of `InterfaceAccount` that differ in other versions of
 `anchor-lang`: its `AccountsClose` impl.
