@@ -339,6 +339,61 @@ example (a : spl_token.state.Account) (h : a.state = .Frozen) :
 
 end SplToken
 
+section AnchorSpl
+open Aeneas
+
+/-- The id of `Token2022` passes `spl_token_2022::check_id`. -/
+example :
+    (do
+      let id ← anchor_spl.token_2022.Token2022.Insts.Anchor_langId.id
+      spl_token_2022.check_id id)
+      ⦃ b => b = true ⦄ := by
+  simp
+
+/-- `step*` reads the amount of a `TokenAccount` through `deref`. -/
+example (a : anchor_spl.token_interface.TokenAccount) :
+    (do
+      let account ←
+        anchor_spl.token_interface.TokenAccount.Insts.CoreOpsDerefDerefAccount.deref a
+      Result.ok account.amount)
+      ⦃ r => r = a.account.amount ⦄ := by
+  step*
+
+/-- `step*` reads the decimals of a `Mint` through `deref`. -/
+example (m : anchor_spl.token_interface.Mint) :
+    (do
+      let mint ← anchor_spl.token_interface.Mint.Insts.CoreOpsDerefDerefMint.deref m
+      Result.ok mint.decimals)
+      ⦃ r => r = m.mint.decimals ⦄ := by
+  step*
+
+/-- A clone of a `TokenAccount` is equal to it. -/
+example (a : anchor_spl.token_interface.TokenAccount) :
+    (do
+      let b ← anchor_spl.token_interface.TokenAccount.Insts.CoreCloneClone.clone a
+      anchor_spl.token_interface.TokenAccount.Insts.CoreCmpPartialEqTokenAccount.eq a b)
+      ⦃ r => r = true ⦄ := by
+  simp
+
+/-- The ids of `TokenInterface` are the ids of the Token program and of the
+Token-2022 program, in this order. -/
+example :
+    (do
+      let ids ← anchor_spl.token_interface.TokenInterface.Insts.Anchor_langIds.ids
+      let token ← spl_token.ID
+      let token_2022 ← spl_token_2022.ID
+      Result.ok (ids.val = [token, token_2022]))
+      ⦃ r => r ⦄ := by
+  simp [anchor_spl.token_interface.ids]
+
+/-- The owners of a `Mint` are the ids of `TokenInterface`. -/
+example :
+    anchor_spl.token_interface.Mint.Insts.Anchor_langOwners.owners =
+      anchor_spl.token_interface.TokenInterface.Insts.Anchor_langIds.ids := by
+  simp
+
+end AnchorSpl
+
 section SolanaRent
 open Aeneas
 

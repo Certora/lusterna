@@ -134,6 +134,12 @@ transparent = [
 ]
 
 [[stub]]
+crate = "anchor-spl"
+versions = ">=0.32.0, <0.33.0"
+folder = "anchor/anchor-spl-0.32"
+lean = "LusternaLib.AnchorSpl"
+
+[[stub]]
 crate = "anchor-attribute-access-control"
 versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-attribute-access-control"

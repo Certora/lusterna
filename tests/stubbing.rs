@@ -137,6 +137,11 @@ fn stub_anchor_lang_032() {
     stub_fixture("stub_anchor_lang_032");
 }
 
+#[test]
+fn stub_anchor_spl_032() {
+    stub_fixture("stub_anchor_spl_032");
+}
+
 /// Tests the fixture `name`.
 fn stub_fixture(name: &str) {
     let fixture = setup_fixture(name);

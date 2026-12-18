@@ -62,6 +62,18 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 - `prelude::borsh`, before 0.32.
 - In 0.32, the modules `feature`, `program_memory`, `program_option`, `program_pack` and `bpf_loader_upgradeable` of `anchor_lang::solana_program`, `log::sol_log`, `log::sol_log_data`, `instruction::get_stack_height`, and every module of `sysvar` except `clock` and `rent`.
 
+### anchor-spl
+
+[`anchor/anchor-spl-0.32`](anchor/anchor-spl-0.32) covers 0.32, on top of the `anchor-lang` 0.32 stub and the `spl-token-2022` stub. The versions before 0.32 have no stub.
+
+The following parts of `anchor-spl` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- The modules `associated_token`, `governance`, `memo`, `metadata`, `mint`, `stake`, `token` and `token_2022_extensions`.
+- Every function of `token_2022` and its accounts structs.
+- `token_interface::{ExtensionsVec, find_mint_account_size, get_mint_extension_data}`.
+- `try_deserialize` and `try_deserialize_unchecked` of `token_interface::{TokenAccount, Mint}`.
+- A build without the default features `token_2022` and `token_2022_extensions`: the stub needs `spl-token-2022` in the `Cargo.lock`.
+
 ### solana-invoke
 
 [`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.
