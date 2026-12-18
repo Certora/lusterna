@@ -1,12 +1,11 @@
 module
 public import LusternaLib.SolanaProgram.Pubkey
 public import LusternaLib.SolanaProgram.AccountInfo
-public import LusternaLib.AnchorLang.Lib
-public import LusternaLib.AnchorLang.Error
+public import LusternaLib.AnchorLang.V029.Lib
 public import LusternaLib.Core.Cell
 
 /-!
-# `anchor_lang::accounts::account_loader::AccountLoader`
+# `anchor_lang::accounts::account_loader::AccountLoader` of `anchor-lang` 0.29
 
 `AccountLoader` of the `anchor-lang` stub of `lusterna-stubs`, with the name
 Aeneas gives it, as the value that the data of the account holds, the first 8
