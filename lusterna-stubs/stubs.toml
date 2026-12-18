@@ -93,42 +93,42 @@ transparent = [
 
 [[stub]]
 crate = "anchor-attribute-access-control"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-attribute-access-control"
 
 [[stub]]
 crate = "anchor-attribute-account"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-attribute-account"
 
 [[stub]]
 crate = "anchor-attribute-constant"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-attribute-constant"
 
 [[stub]]
 crate = "anchor-attribute-error"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-attribute-error"
 
 [[stub]]
 crate = "anchor-attribute-event"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-attribute-event"
 
 [[stub]]
 crate = "anchor-attribute-program"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-attribute-program"
 
 [[stub]]
 crate = "anchor-derive-accounts"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-derive-accounts"
 
 [[stub]]
 crate = "anchor-derive-serde"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.32.0"
 folder = "anchor/anchor-derive-serde"
 
 [[stub]]
