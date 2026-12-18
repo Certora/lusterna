@@ -13,7 +13,7 @@
 //! - `#[account]` adds `Clone`, the serde derives and impls of `Owner`
 //!   (returning `crate::ID`), `Discriminator` (the real value, the first 8
 //!   bytes of the sha256 of `account:<Name>`), `AccountSerialize` and
-//!   `AccountDeserialize`. If the version of this crate is 0.31,
+//!   `AccountDeserialize`. If the version of this crate is not 0.29 or 0.30,
 //!   `DISCRIMINATOR` is a `&'static [u8]`, and the argument
 //!   `discriminator = <expr>` sets it.
 //! - `#[account(zero_copy)]` adds `Copy`, `ZeroCopy` and the unsafe `Pod` and
@@ -82,7 +82,8 @@ impl Parse for DiscriminatorArg {
 }
 
 /// The impls of `#[account]` and `#[account(zero_copy)]` for the struct `s`.
-/// `discriminator` is the `discriminator` argument, which 0.31 has.
+/// `discriminator` is the `discriminator` argument, which the real macro has
+/// from 0.31.0.
 fn account_impls(
     s: &syn::ItemStruct,
     zero_copy: bool,
@@ -91,7 +92,8 @@ fn account_impls(
     let name = &s.ident;
     let (impl_g, ty_g, wh) = s.generics.split_for_impl();
     let hash = Sha256::digest(format!("account:{name}"))[..8].to_vec();
-    let discriminator_const = if env!("CARGO_PKG_VERSION").starts_with("0.31.") {
+    let version = env!("CARGO_PKG_VERSION");
+    let discriminator_const = if !version.starts_with("0.29.") && !version.starts_with("0.30.") {
         let discriminator = discriminator.unwrap_or(quote!(&[#(#hash),*]));
         quote!(const DISCRIMINATOR: &'static [u8] = #discriminator;)
     } else {
@@ -131,7 +133,8 @@ fn account_impls(
 #[proc_macro_attribute]
 pub fn account(attr: TokenStream, item: TokenStream) -> TokenStream {
     let zero_copy = attr.to_string().contains("zero_copy");
-    let discriminator = if env!("CARGO_PKG_VERSION").starts_with("0.31.") {
+    let version = env!("CARGO_PKG_VERSION");
+    let discriminator = if !version.starts_with("0.29.") && !version.starts_with("0.30.") {
         parse_macro_input!(attr as DiscriminatorArg).0
     } else {
         None
