@@ -13,13 +13,15 @@
 //! - `#[account]` adds `Clone`, the serde derives and impls of `Owner`
 //!   (returning `crate::ID`), `Discriminator` (the real value, the first 8
 //!   bytes of the sha256 of `account:<Name>`), `AccountSerialize` and
-//!   `AccountDeserialize`.
+//!   `AccountDeserialize`. If the version of this crate is 0.31,
+//!   `DISCRIMINATOR` is a `&'static [u8]`, and the argument
+//!   `discriminator = <expr>` sets it.
 //! - `#[account(zero_copy)]` adds `Copy`, `ZeroCopy` and the unsafe `Pod` and
 //!   `Zeroable` impls in place of the serde derives.
 //! - `#[zero_copy]` adds `Copy`, `Clone` and the unsafe `Pod` and `Zeroable`
 //!   impls.
 //! - `declare_id!` decodes the base58 id and emits `ID`, `id` and `check_id`.
-//!   If the version of this crate is 0.30, it also emits `ID_CONST` and
+//!   If the version of this crate is not 0.29, it also emits `ID_CONST` and
 //!   `id_const`, which the real macro emits from 0.30.1. lusterna writes the
 //!   version of the crate in the `Cargo.lock` of the target crate into the
 //!   `Cargo.toml` of its copy of this crate.
@@ -36,13 +38,65 @@
 use proc_macro::TokenStream;
 use quote::quote;
 use sha2::{Digest, Sha256};
+use syn::parse::{Parse, ParseStream};
 use syn::parse_macro_input;
 
+/// The `discriminator` argument of `#[account]`, as the expression that the
+/// real macro puts into `DISCRIMINATOR`.
+struct DiscriminatorArg(Option<proc_macro2::TokenStream>);
+
+impl Parse for DiscriminatorArg {
+    fn parse(input: ParseStream) -> syn::Result<Self> {
+        let mut discriminator = None;
+        while !input.is_empty() {
+            if input.peek(syn::LitStr) {
+                // The namespace.
+                input.parse::<syn::LitStr>()?;
+            } else {
+                let name: syn::Ident = input.parse()?;
+                if input.peek(syn::token::Paren) {
+                    // `zero_copy(unsafe)`.
+                    let content;
+                    syn::parenthesized!(content in input);
+                    content.parse::<proc_macro2::TokenStream>()?;
+                } else if input.peek(syn::Token![=]) {
+                    input.parse::<syn::Token![=]>()?;
+                    let value: syn::Expr = input.parse()?;
+                    if name == "discriminator" {
+                        discriminator = Some(match &value {
+                            syn::Expr::Lit(lit) if matches!(lit.lit, syn::Lit::Int(_)) => {
+                                quote!(&[#lit])
+                            }
+                            syn::Expr::Array(array) => quote!(&#array),
+                            expr => quote!(#expr),
+                        });
+                    }
+                }
+            }
+            if !input.is_empty() {
+                input.parse::<syn::Token![,]>()?;
+            }
+        }
+        Ok(Self(discriminator))
+    }
+}
+
 /// The impls of `#[account]` and `#[account(zero_copy)]` for the struct `s`.
-fn account_impls(s: &syn::ItemStruct, zero_copy: bool) -> proc_macro2::TokenStream {
+/// `discriminator` is the `discriminator` argument, which 0.31 has.
+fn account_impls(
+    s: &syn::ItemStruct,
+    zero_copy: bool,
+    discriminator: Option<proc_macro2::TokenStream>,
+) -> proc_macro2::TokenStream {
     let name = &s.ident;
     let (impl_g, ty_g, wh) = s.generics.split_for_impl();
-    let discriminator = Sha256::digest(format!("account:{name}"))[..8].to_vec();
+    let hash = Sha256::digest(format!("account:{name}"))[..8].to_vec();
+    let discriminator_const = if env!("CARGO_PKG_VERSION").starts_with("0.31.") {
+        let discriminator = discriminator.unwrap_or(quote!(&[#(#hash),*]));
+        quote!(const DISCRIMINATOR: &'static [u8] = #discriminator;)
+    } else {
+        quote!(const DISCRIMINATOR: [u8; 8] = [#(#hash),*];)
+    };
     let derive = if zero_copy {
         quote!(#[derive(Clone, Copy)])
     } else {
@@ -66,7 +120,7 @@ fn account_impls(s: &syn::ItemStruct, zero_copy: bool) -> proc_macro2::TokenStre
             }
         }
         impl #impl_g anchor_lang::Discriminator for #name #ty_g #wh {
-            const DISCRIMINATOR: [u8; 8] = [#(#discriminator),*];
+            #discriminator_const
         }
         impl #impl_g anchor_lang::AccountSerialize for #name #ty_g #wh {}
         impl #impl_g anchor_lang::AccountDeserialize for #name #ty_g #wh {}
@@ -77,8 +131,13 @@ fn account_impls(s: &syn::ItemStruct, zero_copy: bool) -> proc_macro2::TokenStre
 #[proc_macro_attribute]
 pub fn account(attr: TokenStream, item: TokenStream) -> TokenStream {
     let zero_copy = attr.to_string().contains("zero_copy");
+    let discriminator = if env!("CARGO_PKG_VERSION").starts_with("0.31.") {
+        parse_macro_input!(attr as DiscriminatorArg).0
+    } else {
+        None
+    };
     let s = parse_macro_input!(item as syn::ItemStruct);
-    account_impls(&s, zero_copy).into()
+    account_impls(&s, zero_copy, discriminator).into()
 }
 
 #[proc_macro_attribute]
@@ -101,7 +160,7 @@ pub fn declare_id(item: TokenStream) -> TokenStream {
     let bytes = bs58::decode(s.value())
         .into_vec()
         .expect("`declare_id!` takes a base58 program id");
-    let id_const = if env!("CARGO_PKG_VERSION").starts_with("0.30.") {
+    let id_const = if !env!("CARGO_PKG_VERSION").starts_with("0.29.") {
         quote! {
             pub const ID_CONST: anchor_lang::solana_program::pubkey::Pubkey =
                 anchor_lang::solana_program::pubkey::Pubkey::new_from_array([#(#bytes),*]);

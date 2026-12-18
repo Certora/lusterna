@@ -10,6 +10,8 @@
 //!
 //! - `#[program]` returns its input. Nothing it could emit is observable by the
 //!   program itself, so the stub emits nothing.
+//! - `#[instruction]` returns its input, like the real macro. The real crate
+//!   has it from 0.31.0.
 //!
 //! # Changes
 //!
@@ -28,5 +30,10 @@ use proc_macro::TokenStream;
 
 #[proc_macro_attribute]
 pub fn program(_attr: TokenStream, item: TokenStream) -> TokenStream {
+    item
+}
+
+#[proc_macro_attribute]
+pub fn instruction(_attr: TokenStream, item: TokenStream) -> TokenStream {
     item
 }

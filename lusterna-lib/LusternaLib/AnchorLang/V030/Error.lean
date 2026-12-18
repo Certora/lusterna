@@ -1,17 +1,137 @@
 module
+public import LusternaLib.SolanaProgram.ProgramError
 public import LusternaLib.AnchorLang.Error
 
 /-!
 # `anchor_lang::error` of `anchor-lang` 0.30
 
 The items of `anchor_lang::error` that differ in other versions of
-`anchor-lang`: `ErrorCode` and its `From` impls, and
+`anchor-lang`: `ProgramErrorWithOrigin` and `Error` with their `From` impls
+and the `with_*` methods of `Error`, `ErrorCode` and its `From` impls, and
 `From<TryFromIntError> for Error`.
 -/
 
 @[expose] public section
 
 open Aeneas Aeneas.Std
+
+/-- `anchor_lang::error::ProgramErrorWithOrigin`. -/
+structure anchor_lang.error.ProgramErrorWithOrigin where
+  program_error : solana_program.program_error.ProgramError
+  error_origin : Option anchor_lang.error.ErrorOrigin
+  compared_values : Option anchor_lang.error.ComparedValues
+
+/-- `anchor_lang::error::Error`. -/
+@[discriminant isize]
+inductive anchor_lang.error.Error where
+| AnchorError : anchor_lang.error.AnchorError → anchor_lang.error.Error
+| ProgramError :
+  anchor_lang.error.ProgramErrorWithOrigin →
+  anchor_lang.error.Error
+
+/-- `<Error as From<AnchorError>>::from`. -/
+@[simp, step_simps]
+def anchor_lang.error.Error.Insts.CoreConvertFromAnchorError.from
+    (ae : anchor_lang.error.AnchorError) : Result anchor_lang.error.Error :=
+  .ok (.AnchorError ae)
+
+/-- `<ProgramErrorWithOrigin as From<ProgramError>>::from`. -/
+@[simp, step_simps]
+def anchor_lang.error.ProgramErrorWithOrigin.Insts.CoreConvertFromProgramError.from
+    (program_error : solana_program.program_error.ProgramError) :
+    Result anchor_lang.error.ProgramErrorWithOrigin :=
+  .ok { program_error, error_origin := none, compared_values := none }
+
+/-- `<Error as From<ProgramError>>::from`. -/
+@[simp, step_simps]
+def anchor_lang.error.Error.Insts.CoreConvertFromProgramError.from
+    (e : solana_program.program_error.ProgramError) : Result anchor_lang.error.Error :=
+  .ok (.ProgramError { program_error := e, error_origin := none, compared_values := none })
+
+/-- `<Error as From<ProgramErrorWithOrigin>>::from`. -/
+@[simp, step_simps]
+def anchor_lang.error.Error.Insts.CoreConvertFromProgramErrorWithOrigin.from
+    (pe : anchor_lang.error.ProgramErrorWithOrigin) : Result anchor_lang.error.Error :=
+  .ok (.ProgramError pe)
+
+/-- `<ProgramError as From<Error>>::from`. -/
+@[simp, step_simps]
+def solana_program.program_error.ProgramError.Insts.CoreConvertFromError.from
+    (e : anchor_lang.error.Error) : Result solana_program.program_error.ProgramError :=
+  match e with
+  | .AnchorError error => .ok (.Custom error.error_code_number)
+  | .ProgramError program_error => .ok program_error.program_error
+
+/-- The name of the `ErrorCode` with the code `code`. The value is hidden. -/
+opaque anchor_lang.error.Error.ofCode.name : Std.U32 → Str := fun _ => toStr ""
+
+/-- The message of the `ErrorCode` with the code `code`. The value is hidden. -/
+opaque anchor_lang.error.Error.ofCode.msg : Std.U32 → Str := fun _ => toStr ""
+
+/-- The `AnchorError` of the `ErrorCode` with the code `code`. Not a Rust item:
+the conversion of an `ErrorCode` and the `load` methods of `AccountLoader` are
+defined from it. -/
+@[simp]
+def anchor_lang.error.Error.ofCode (code : Std.U32) : anchor_lang.error.Error :=
+  .AnchorError {
+    error_name := anchor_lang.error.Error.ofCode.name code,
+    error_code_number := code,
+    error_msg := anchor_lang.error.Error.ofCode.msg code,
+    error_origin := none,
+    compared_values := none }
+
+/-- `self` with `error_origin` set to `origin`. Not a Rust item:
+`with_account_name` and `with_source` are defined from it. -/
+def anchor_lang.error.Error.withOrigin (self : anchor_lang.error.Error)
+    (origin : anchor_lang.error.ErrorOrigin) : anchor_lang.error.Error :=
+  match self with
+  | .AnchorError ae => .AnchorError { ae with error_origin := some origin }
+  | .ProgramError pe => .ProgramError { pe with error_origin := some origin }
+
+/-- `self` with `compared_values` set to `values`. Not a Rust item:
+`with_pubkeys` and `with_values` are defined from it. -/
+def anchor_lang.error.Error.withCompared (self : anchor_lang.error.Error)
+    (values : anchor_lang.error.ComparedValues) : anchor_lang.error.Error :=
+  match self with
+  | .AnchorError ae => .AnchorError { ae with compared_values := some values }
+  | .ProgramError pe => .ProgramError { pe with compared_values := some values }
+
+/-- The account name that `Error::with_account_name` stores for `account_name`.
+The value is hidden. -/
+opaque anchor_lang.error.Error.with_account_name.name {T0 : Type _} : T0 → Str :=
+  fun _ => toStr ""
+
+/-- `Error::with_account_name`. -/
+@[simp, step_simps]
+def anchor_lang.error.Error.with_account_name {T0 : Type _}
+    (self : anchor_lang.error.Error) (account_name : T0) : Result anchor_lang.error.Error :=
+  .ok (self.withOrigin
+    (.AccountName (anchor_lang.error.Error.with_account_name.name account_name)))
+
+/-- `Error::with_source`. -/
+@[simp, step_simps]
+def anchor_lang.error.Error.with_source (self : anchor_lang.error.Error)
+    (source : anchor_lang.error.Source) : Result anchor_lang.error.Error :=
+  .ok (self.withOrigin (.Source source))
+
+/-- `Error::with_pubkeys`. -/
+@[simp, step_simps]
+def anchor_lang.error.Error.with_pubkeys (self : anchor_lang.error.Error)
+    (pubkeys : solana_program.pubkey.Pubkey × solana_program.pubkey.Pubkey) :
+    Result anchor_lang.error.Error :=
+  .ok (self.withCompared (.Pubkeys (Array.make 2#usize [pubkeys.1, pubkeys.2])))
+
+/-- The two strings that `Error::with_values` stores for `values`. The value is
+hidden. -/
+opaque anchor_lang.error.Error.with_values.strings {T0 : Type _} {T1 : Type _} :
+    T0 × T1 → Array Str 2#usize :=
+  fun _ => Array.make 2#usize [toStr "", toStr ""]
+
+/-- `Error::with_values`. -/
+@[simp, step_simps]
+def anchor_lang.error.Error.with_values {T0 : Type _} {T1 : Type _}
+    (self : anchor_lang.error.Error) (values : T0 × T1) : Result anchor_lang.error.Error :=
+  .ok (self.withCompared (.Values (anchor_lang.error.Error.with_values.strings values)))
 
 /-- `anchor_lang::error::ErrorCode`. -/
 @[discriminant isize [100,101,102,103,1000,1001,1002,1500,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014,2015,2016,2017,2018,2019,2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2500,2501,2502,2503,2504,2505,2506,3000,3001,3002,3003,3004,3005,3006,3007,3008,3009,3010,3011,3012,3013,3014,3015,3016,3017,4100,4101,4102,5000]]

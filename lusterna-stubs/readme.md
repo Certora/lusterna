@@ -37,3 +37,25 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 - A borrow always succeeds, because the models do not track which `RefCell` is borrowed.
 
 ## Testing Stubs
+
+## Stub Details
+
+### Anchor
+
+`anchor-lang` has two stub crates, both in [`anchor/`](anchor):
+
+- [`anchor/anchor-lang`](anchor/anchor-lang) for 0.29 and 0.30, on top of the `solana-program` 1.x stub.
+- [`anchor/anchor-lang-0.31`](anchor/anchor-lang-0.31) for 0.31, on top of the `solana-program` 2.x stub.
+
+The `anchor-attribute-*` and `anchor-derive-*` stubs are shared by all three versions.
+
+The crate doc comment in the `lib.rs` of each stub lists the stubbed items under `# Items`, and the items that differ from the real crate in more than their body under `# Changes`.
+
+The following parts of `anchor-lang` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- Cargo features. The stubs declare none, so a dependency on `anchor-lang` with a `features` list is rejected, e.g. `features = ["init-if-needed"]`.
+- `#[derive(InitSpace)]` and the trait `Space` with `INIT_SPACE`.
+- The trait `Event`.
+- `declare_program!` (0.30 and 0.31) and the `#[interface]` attribute.
+- `ProgramData` and `UpgradeableLoaderState`.
+- `LazyAccount` and `#[derive(Lazy)]` (0.31).

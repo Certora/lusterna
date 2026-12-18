@@ -14,7 +14,7 @@
 //!   constraint, and the bumps struct of the inner struct per
 //!   field that is another accounts struct. It is kept as implementation
 //!   because the handler reads it through `ctx.bumps`. If the version of
-//!   this crate is 0.30, the bump of an `Option` account is an `Option<u8>`,
+//!   this crate is not 0.29, the bump of an `Option` account is an `Option<u8>`,
 //!   as in the real crate. lusterna writes the version of the crate in the
 //!   `Cargo.lock` of the target crate into the `Cargo.toml` of its copy of
 //!   this crate.
@@ -96,7 +96,7 @@ pub fn derive_accounts(item: TokenStream) -> TokenStream {
                         syn::Type::Path(p)
                             if p.path.segments.last().is_some_and(|s| s.ident == "Option")
                     );
-                    if option && env!("CARGO_PKG_VERSION").starts_with("0.30.") {
+                    if option && !env!("CARGO_PKG_VERSION").starts_with("0.29.") {
                         fields.push(quote!(pub #ident: Option<u8>));
                     } else {
                         fields.push(quote!(pub #ident: u8));
