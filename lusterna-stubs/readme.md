@@ -46,7 +46,7 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 
 - [`anchor/anchor-lang`](anchor/anchor-lang) for 0.29 and 0.30, on top of the `solana-program` 1.x stub.
 - [`anchor/anchor-lang-0.31`](anchor/anchor-lang-0.31) for 0.31, on top of the `solana-program` 2.x stub.
-- [`anchor/anchor-lang-0.32`](anchor/anchor-lang-0.32) for 0.32, on top of the stubs of the split `solana-*` crates. It uses the Lean models of 0.31.
+- [`anchor/anchor-lang-0.32`](anchor/anchor-lang-0.32) for 0.32, on top of the stubs of the split `solana-*` crates. It uses the Lean models of 0.31. Its `prelude::borsh` is the real `borsh` crate, which has no Lean models yet. Lean models for `borsh` are planned.
 
 The `anchor-attribute-*` and `anchor-derive-*` stubs are shared by all four versions.
 
@@ -59,6 +59,7 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 - `declare_program!` (from 0.30) and the `#[interface]` attribute.
 - `ProgramData` and `UpgradeableLoaderState`.
 - `LazyAccount` and `#[derive(Lazy)]` (from 0.31).
+- `prelude::borsh`, before 0.32.
 - In 0.32, the modules `feature`, `program_memory`, `program_option`, `program_pack` and `bpf_loader_upgradeable` of `anchor_lang::solana_program`, `log::sol_log`, `log::sol_log_data`, `instruction::get_stack_height`, and every module of `sysvar` except `clock` and `rent`.
 
 ### solana-invoke

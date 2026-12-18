@@ -60,7 +60,7 @@
 //!   `rent`, `system_instruction`, `system_program` and
 //!   `sysvar::{clock, rent, Sysvar}`, re-exported from the stubs of the split
 //!   `solana-*` crates
-//! - `prelude`, with the items above
+//! - `prelude`, with the items above and `borsh`, the real crate
 //!
 //! # Changes
 //!
@@ -405,4 +405,5 @@ pub mod prelude {
         sysvar::{clock::Clock, rent::Rent, Sysvar as SolanaSysvar},
         *,
     };
+    pub use borsh;
 }

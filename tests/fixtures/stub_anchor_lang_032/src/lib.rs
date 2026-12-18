@@ -4,7 +4,9 @@
 //! The test runs translate setup on this crate, runs `lusterna/extract.sh`
 //! and builds the Lean code. The Lean code builds only if
 //! `LusternaLib.AnchorLang.V031` defines every `anchor_lang` item that this
-//! crate uses, with the type that Aeneas expects.
+//! crate uses, with the type that Aeneas expects. `lean/FunsExternal.lean`
+//! and `lean/TypesExternal.lean` declare the items of the real `borsh` and of
+//! `std::io` that this crate uses through `prelude::borsh`.
 //!
 //! Each module has the path of a module of the stub and uses the items of
 //! that module. This file uses the items that the stub defines in its
@@ -273,4 +275,65 @@ where
 /// Returns the vault, through `serializable`.
 pub fn serializable_vault(vault: Vault) -> Vault {
     serializable(vault)
+}
+
+/// A struct with the derives of `prelude::borsh`.
+#[derive(borsh::BorshSerialize, borsh::BorshDeserialize)]
+pub struct Point {
+    pub x: u64,
+    pub tag: Option<u8>,
+    pub items: Vec<u32>,
+}
+
+/// An enum with the derives of `prelude::borsh`.
+#[derive(borsh::BorshSerialize, borsh::BorshDeserialize)]
+pub enum Shape {
+    Empty,
+    Circle(u64),
+    Rect { w: u32, h: u32 },
+}
+
+/// A type that implements the traits of `prelude::borsh` by hand.
+pub struct Wide(pub u16);
+
+impl borsh::BorshSerialize for Wide {
+    fn serialize<W: borsh::maybestd::io::Write>(&self, writer: &mut W) -> borsh::maybestd::io::Result<()> {
+        self.0.serialize(writer)
+    }
+}
+
+impl borsh::BorshDeserialize for Wide {
+    fn deserialize_reader<R: borsh::maybestd::io::Read>(reader: &mut R) -> borsh::maybestd::io::Result<Self> {
+        Ok(Wide(u16::deserialize_reader(reader)?))
+    }
+}
+
+/// Decodes a point from all of the bytes.
+pub fn decode_point(data: &[u8]) -> Option<Point> {
+    borsh::BorshDeserialize::try_from_slice(data).ok()
+}
+
+/// Decodes a shape from the start of the bytes.
+pub fn decode_shape(mut data: &[u8]) -> Option<Shape> {
+    borsh::BorshDeserialize::deserialize(&mut data).ok()
+}
+
+/// Decodes a `Wide` from the start of the bytes.
+pub fn decode_wide(mut data: &[u8]) -> Option<Wide> {
+    borsh::BorshDeserialize::deserialize(&mut data).ok()
+}
+
+/// Encodes the point into a new vector.
+pub fn encode_point(point: &Point) -> Option<Vec<u8>> {
+    borsh::BorshSerialize::try_to_vec(point).ok()
+}
+
+/// Appends the encoded shape to the vector.
+pub fn encode_shape(shape: &Shape, out: &mut Vec<u8>) -> bool {
+    borsh::BorshSerialize::serialize(shape, out).is_ok()
+}
+
+/// Appends the encoded `Wide` to the vector.
+pub fn encode_wide(wide: &Wide, out: &mut Vec<u8>) -> bool {
+    borsh::BorshSerialize::serialize(wide, out).is_ok()
 }
