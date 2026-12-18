@@ -32,6 +32,7 @@ members = [
 exclude = [
     "deps",
     "lusterna-stubs/anchor/anchor-lang-0.31",
+    "lusterna-stubs/anchor/anchor-lang-0.32",
     "lusterna-stubs/solana-program-2",
 ]
 

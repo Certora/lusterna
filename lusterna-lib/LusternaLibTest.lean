@@ -516,6 +516,17 @@ example :
   step*
   simp [anchor_lang.error.Error.withCompared]
 
+/-- `Context::new` builds the context from its arguments, and its back function
+returns the accounts of the context it is given. -/
+example {T B : Type} (bumpsInst : anchor_lang.Bumps T B)
+    (program_id : solana_program.pubkey.Pubkey) (accounts accounts' : T)
+    (ra : Slice solana_program.account_info.AccountInfo) (bumps : B) :
+    (do
+      let (c, back) ← anchor_lang.context.Context.new bumpsInst program_id accounts ra bumps
+      Result.ok (c, back { c with accounts := accounts' }))
+      = .ok ({ program_id, accounts, remaining_accounts := ra, bumps }, accounts') := by
+  simp
+
 /-- `step*` proves that `CpiContext::new` sets no signer seeds and that
 `with_signer` and `with_remaining_accounts` set their field only. -/
 example {T : Type} (metas : anchor_lang.ToAccountMetas T) (infos : anchor_lang.ToAccountInfos T)

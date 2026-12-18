@@ -5,9 +5,9 @@
 //! The types are written out. The functions have no body, and the Lean model
 //! gives them their meaning.
 //!
-//! The stub of 0.29 and 0.30 is `lusterna-stubs/anchor/anchor-lang`. This
-//! crate depends on the `solana-program` stub of 2.x, that one on the stub of
-//! 1.x.
+//! The stub of 0.29 and 0.30 is `lusterna-stubs/anchor/anchor-lang`, that of
+//! 0.32 is `lusterna-stubs/anchor/anchor-lang-0.32`. This crate depends on
+//! the `solana-program` stub of 2.x, that one on the stub of 1.x.
 //!
 //! # Items
 //!
