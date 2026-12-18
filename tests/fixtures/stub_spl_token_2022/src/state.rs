@@ -70,7 +70,16 @@ pub fn account(
 #[allow(clippy::type_complexity)]
 pub fn account_fields(
     account: &Account,
-) -> (Pubkey, Pubkey, u64, COption<Pubkey>, AccountState, COption<u64>, u64, COption<Pubkey>) {
+) -> (
+    Pubkey,
+    Pubkey,
+    u64,
+    COption<Pubkey>,
+    AccountState,
+    COption<u64>,
+    u64,
+    COption<Pubkey>,
+) {
     (
         account.mint,
         account.owner,

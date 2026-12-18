@@ -66,7 +66,11 @@ pub fn transfer_tokens<'info>(
     authority: AccountInfo<'info>,
     amount: u64,
 ) -> Result<()> {
-    let accounts = token::Transfer { from, to, authority };
+    let accounts = token::Transfer {
+        from,
+        to,
+        authority,
+    };
     token::transfer(CpiContext::new(program, accounts), amount)
 }
 
@@ -102,7 +106,11 @@ pub fn mint_tokens<'info>(
     authority: AccountInfo<'info>,
     amount: u64,
 ) -> Result<()> {
-    let accounts = token::MintTo { mint, to, authority };
+    let accounts = token::MintTo {
+        mint,
+        to,
+        authority,
+    };
     token::mint_to(CpiContext::new(program, accounts), amount)
 }
 
@@ -114,7 +122,11 @@ pub fn burn_tokens<'info>(
     authority: AccountInfo<'info>,
     amount: u64,
 ) -> Result<()> {
-    let accounts = token::Burn { mint, from, authority };
+    let accounts = token::Burn {
+        mint,
+        from,
+        authority,
+    };
     token::burn(CpiContext::new(program, accounts), amount)
 }
 
