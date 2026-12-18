@@ -8,6 +8,7 @@ use solana_program::{
     msg,
     native_token::LAMPORTS_PER_SOL,
     program_error::ProgramError,
+    program_option::COption,
     pubkey::Pubkey,
     rent::Rent,
     secp256k1_program, system_instruction, system_program,
@@ -55,6 +56,13 @@ pub fn instruction(program_id: Pubkey, account: Pubkey, data: Vec<u8>) -> Instru
         program_id,
         accounts: vec![AccountMeta::new(account, true)],
         data,
+    }
+}
+
+pub fn delegate_or(delegate: COption<Pubkey>, owner: Pubkey) -> Pubkey {
+    match delegate {
+        COption::Some(key) => key,
+        COption::None => owner,
     }
 }
 

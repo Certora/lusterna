@@ -26,6 +26,7 @@ solana-msg = { path = "../solana-msg" }
 solana-native-token = { path = "../solana-native-token" }
 solana-program-entrypoint = { path = "../solana-program-entrypoint" }
 solana-program-error = { path = "../solana-program-error" }
+solana-program-option = { path = "../solana-program-option" }
 solana-pubkey = { path = "../solana-pubkey" }
 solana-rent = { path = "../solana-rent" }
 solana-sdk-ids = { path = "../solana-sdk-ids" }
