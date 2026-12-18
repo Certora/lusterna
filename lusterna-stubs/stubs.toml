@@ -137,7 +137,13 @@ transparent = [
 crate = "anchor-spl"
 versions = ">=0.32.0, <0.33.0"
 folder = "anchor/anchor-spl-0.32"
-lean = "LusternaLib.AnchorSpl"
+lean = "LusternaLib.AnchorSpl.V032"
+transparent = [
+  "anchor_spl::token::Transfer",
+  "anchor_spl::token::TransferChecked",
+  "anchor_spl::token::MintTo",
+  "anchor_spl::token::Burn",
+]
 
 [[stub]]
 crate = "anchor-attribute-access-control"
