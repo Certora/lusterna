@@ -1,0 +1,11 @@
+[package]
+name = "stub_spl_token"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+solana-program-option = "=2.2.1"
+solana-pubkey = "=2.2.1"
+spl-token = { version = "=8.0.0", features = ["no-entrypoint"] }
+
+[workspace]

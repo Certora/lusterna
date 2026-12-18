@@ -73,6 +73,11 @@ fn stub_solana_program_option() {
 }
 
 #[test]
+fn stub_spl_token() {
+    stub_fixture("stub_spl_token");
+}
+
+#[test]
 fn stub_spl_token_2022() {
     stub_fixture("stub_spl_token_2022");
 }

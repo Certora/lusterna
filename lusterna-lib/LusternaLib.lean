@@ -27,6 +27,7 @@ public import LusternaLib.SolanaInstruction
 public import LusternaLib.SolanaClock
 public import LusternaLib.SolanaProgramOption
 public import LusternaLib.SplToken2022
+public import LusternaLib.SplToken
 public import LusternaLib.SolanaRent
 public import LusternaLib.SolanaSysvar
 public import LusternaLib.SolanaSdkIds
@@ -69,6 +70,8 @@ of the item.
 * `LusternaLib.SolanaProgramOption`: `solana_program_option::COption`.
 * `LusternaLib.SplToken2022`: `spl_token_2022::{ID, id, check_id}` and
   `spl_token_2022::state::{Mint, Account, AccountState}`.
+* `LusternaLib.SplToken`: `spl_token::{ID, id, check_id}` and
+  `spl_token::state::{Mint, Account, AccountState}`.
 * `LusternaLib.SolanaRent`: `solana_rent::Rent`.
 * `LusternaLib.SolanaSysvar`: `solana_sysvar::Sysvar` and its impls for
   `Clock` and `Rent`.

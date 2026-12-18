@@ -320,6 +320,25 @@ example (m : spl_token_2022.state.Mint) :
 
 end SplToken2022
 
+section SplToken
+open Aeneas
+
+/-- The id of the Token-2022 program does not pass `spl_token::check_id`. -/
+example :
+    (do
+      let id ← spl_token_2022.id
+      spl_token.check_id id)
+      ⦃ b => b = false ⦄ := by
+  simp
+  decide
+
+/-- A token account in the state `Frozen` passes `is_frozen`. -/
+example (a : spl_token.state.Account) (h : a.state = .Frozen) :
+    spl_token.state.Account.is_frozen a ⦃ b => b = true ⦄ := by
+  simp [h]
+
+end SplToken
+
 section SolanaRent
 open Aeneas
 

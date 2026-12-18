@@ -1,0 +1,16 @@
+[package]
+name = "spl-token"
+version = "8.0.0"
+edition = "2021"
+description = "Stub of spl-token, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+no-entrypoint = []
+test-sbf = []
+
+[dependencies]
+solana-program-option = { path = "../solana-program-option" }
+solana-pubkey = { path = "../solana-pubkey" }
