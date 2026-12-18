@@ -64,15 +64,15 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 
 ### anchor-spl
 
-[`anchor/anchor-spl-0.32`](anchor/anchor-spl-0.32) covers 0.32, on top of the `anchor-lang` 0.32 stub and the `spl-token-2022` stub. The versions before 0.32 have no stub.
+[`anchor/anchor-spl-0.32`](anchor/anchor-spl-0.32) covers 0.32, on top of the `anchor-lang` 0.32 stub and the `spl-token` and `spl-token-2022` stubs. The versions before 0.32 have no stub.
 
 The following parts of `anchor-spl` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
-- The modules `associated_token`, `governance`, `memo`, `metadata`, `mint`, `stake`, `token` and `token_2022_extensions`.
-- Every function of `token_2022` and its accounts structs.
+- The modules `associated_token`, `governance`, `memo`, `metadata`, `mint`, `stake` and `token_2022_extensions`.
+- Every function of `token` and of `token_2022`, their accounts structs, and the module `token::accessor`.
 - `token_interface::{ExtensionsVec, find_mint_account_size, get_mint_extension_data}`.
-- `try_deserialize` and `try_deserialize_unchecked` of `token_interface::{TokenAccount, Mint}`.
-- A build without the default features `token_2022` and `token_2022_extensions`: the stub needs `spl-token-2022` in the `Cargo.lock`.
+- `try_deserialize` and `try_deserialize_unchecked` of `TokenAccount` and `Mint`, in `token` and in `token_interface`.
+- A build without the default feature `token`, or without both `token_2022` and `token_2022_extensions`: the stub needs `spl-token` and `spl-token-2022` in the `Cargo.lock`.
 
 ### solana-invoke
 

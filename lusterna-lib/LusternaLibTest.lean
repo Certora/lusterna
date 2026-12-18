@@ -342,6 +342,36 @@ end SplToken
 section AnchorSpl
 open Aeneas
 
+/-- The owner of a `token::TokenAccount` passes `spl_token::check_id`. -/
+example :
+    (do
+      let id ← anchor_spl.token.TokenAccount.Insts.Anchor_langOwner.owner
+      spl_token.check_id id)
+      ⦃ b => b = true ⦄ := by
+  simp
+
+/-- The id of `Token` is the owner of a `token::Mint`. -/
+example :
+    anchor_spl.token.Token.Insts.Anchor_langId.id =
+      anchor_spl.token.Mint.Insts.Anchor_langOwner.owner := by
+  simp
+
+/-- `step*` reads the amount of a `token::TokenAccount` through `deref`. -/
+example (a : anchor_spl.token.TokenAccount) :
+    (do
+      let account ← anchor_spl.token.TokenAccount.Insts.CoreOpsDerefDerefAccount.deref a
+      Result.ok account.amount)
+      ⦃ r => r = a.account.amount ⦄ := by
+  step*
+
+/-- A clone of a `token::Mint` is equal to it. -/
+example (m : anchor_spl.token.Mint) :
+    (do
+      let n ← anchor_spl.token.Mint.Insts.CoreCloneClone.clone m
+      anchor_spl.token.Mint.Insts.CoreCmpPartialEqMint.eq m n)
+      ⦃ r => r = true ⦄ := by
+  simp
+
 /-- The id of `Token2022` passes `spl_token_2022::check_id`. -/
 example :
     (do

@@ -9,5 +9,6 @@
 //! Each module has the path of a module of the stub and uses the items of
 //! that module.
 
+pub mod token;
 pub mod token_2022;
 pub mod token_interface;
