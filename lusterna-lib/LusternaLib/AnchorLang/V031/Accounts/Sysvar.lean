@@ -3,7 +3,7 @@ public import LusternaLib.SolanaSysvar.Lib
 public import LusternaLib.AnchorLang.Accounts.Sysvar
 
 /-!
-# `anchor_lang::accounts::sysvar::Sysvar` of `anchor-lang` 0.31
+# `anchor_lang::accounts::sysvar::Sysvar` of `anchor-lang` 0.31 and 0.32
 
 The items of `Sysvar` that differ in other versions of `anchor-lang`: its
 `Clone`, `AsRef<AccountInfo>`, `Deref`, `DerefMut` and `Key` impls.

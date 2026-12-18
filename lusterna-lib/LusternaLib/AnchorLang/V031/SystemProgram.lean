@@ -5,7 +5,7 @@ public import LusternaLib.AnchorLang.SystemProgram
 public import LusternaLib.AnchorLang.V031.Error
 
 /-!
-# `anchor_lang::system_program` of `anchor-lang` 0.31
+# `anchor_lang::system_program` of `anchor-lang` 0.31 and 0.32
 
 The items of `anchor_lang::system_program` that differ in other versions of
 `anchor-lang`: the CPIs into the System program.

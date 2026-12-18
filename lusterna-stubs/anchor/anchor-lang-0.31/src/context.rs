@@ -14,6 +14,17 @@ pub struct Context<'a, 'b, 'c, 'info, T: Bumps> {
     pub bumps: T::Bumps,
 }
 
+impl<'a, 'b, 'c, 'info, T: Bumps> Context<'a, 'b, 'c, 'info, T> {
+    pub fn new(
+        _program_id: &'a Pubkey,
+        _accounts: &'b mut T,
+        _remaining_accounts: &'c [AccountInfo<'info>],
+        _bumps: T::Bumps,
+    ) -> Self {
+        unimplemented!()
+    }
+}
+
 /// The context of a CPI.
 pub struct CpiContext<'a, 'b, 'c, 'info, T>
 where

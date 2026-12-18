@@ -5,13 +5,13 @@ public import LusternaLib.AnchorLang.V031.Lib
 public import LusternaLib.Core.Cell
 
 /-!
-# `anchor_lang::accounts::account_loader::AccountLoader` of `anchor-lang` 0.31
+# `anchor_lang::accounts::account_loader::AccountLoader` of `anchor-lang` 0.31 and 0.32
 
-`AccountLoader` of the `anchor-lang` 0.31 stub of `lusterna-stubs`, with the
-name Aeneas gives it, as the value that the data of the account holds, the
-bytes of the data before that value and the `AccountInfo` of the account, with
-`load`, `load_mut`, `load_init` and its `Clone`, `AsRef<AccountInfo>` and `Key`
-impls.
+`AccountLoader` of the `anchor-lang` 0.31 and 0.32 stubs of `lusterna-stubs`,
+with the name Aeneas gives it, as the value that the data of the account
+holds, the bytes of the data before that value and the `AccountInfo` of the
+account, with `load`, `load_mut`, `load_init` and its `Clone`,
+`AsRef<AccountInfo>` and `Key` impls.
 
 `load`, `load_mut` and `load_init` return the value that the loader holds,
 in a `Ref` or a `RefMut` of `LusternaLib.Core.Cell`. Writes through the

@@ -18,6 +18,16 @@ pub fn context<'a, 'b, 'c, 'info>(
     }
 }
 
+/// Builds a `Context` with `Context::new`.
+pub fn context_new<'a, 'b, 'c, 'info>(
+    program_id: &'a Pubkey,
+    accounts: &'b mut Initialize,
+    remaining_accounts: &'c [AccountInfo<'info>],
+    bumps: InitializeBumps,
+) -> Context<'a, 'b, 'c, 'info, Initialize> {
+    Context::new(program_id, accounts, remaining_accounts, bumps)
+}
+
 /// Builds a `CpiContext` from its fields.
 pub fn cpi_context_fields<'a, 'b, 'c, 'info, T>(
     accounts: T,

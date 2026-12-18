@@ -6,7 +6,7 @@ meta import Aeneas.Extract.Extract
 /-!
 # Tests of `LusternaLib.AnchorLang.V031`
 
-Regression tests for the Lean models of `anchor-lang` 0.31. They are not in
+Regression tests for the Lean models of `anchor-lang` 0.31 and 0.32. They are not in
 `LusternaLibTest.lean`, because that file imports
 `LusternaLib.AnchorLang.V029`, which defines the same names. Each `example`
 passes iff the file type-checks.

@@ -16,11 +16,13 @@ members = [
     "lusterna-stubs/solana-cpi",
     "lusterna-stubs/solana-hash",
     "lusterna-stubs/solana-instruction",
+    "lusterna-stubs/solana-invoke",
     "lusterna-stubs/solana-msg",
     "lusterna-stubs/solana-native-token",
     "lusterna-stubs/solana-program",
     "lusterna-stubs/solana-program-entrypoint",
     "lusterna-stubs/solana-program-error",
+    "lusterna-stubs/solana-program-option",
     "lusterna-stubs/solana-pubkey",
     "lusterna-stubs/solana-rent",
     "lusterna-stubs/solana-sdk-ids",
@@ -32,6 +34,7 @@ members = [
 exclude = [
     "deps",
     "lusterna-stubs/anchor/anchor-lang-0.31",
+    "lusterna-stubs/anchor/anchor-lang-0.32",
     "lusterna-stubs/solana-program-2",
 ]
 

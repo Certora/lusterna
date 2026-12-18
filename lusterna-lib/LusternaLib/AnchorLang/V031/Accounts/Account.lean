@@ -3,7 +3,7 @@ public import LusternaLib.AnchorLang.Accounts.Account
 public import LusternaLib.AnchorLang.V031.Lib
 
 /-!
-# `anchor_lang::accounts::account::Account` of `anchor-lang` 0.31
+# `anchor_lang::accounts::account::Account` of `anchor-lang` 0.31 and 0.32
 
 The items of `Account` that differ in other versions of `anchor-lang`:
 `reload`, `try_from` and its `AccountsClose` impl.

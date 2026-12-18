@@ -7,7 +7,8 @@ public import LusternaLib.AnchorLang.Lib
 # `anchor_lang::context`
 
 `Context` and `CpiContext` of the `anchor-lang` stub of `lusterna-stubs`, with
-the names and the fields Aeneas gives them, and the functions of `CpiContext`.
+the names and the fields Aeneas gives them, `Context::new` and the functions of
+`CpiContext`.
 -/
 
 @[expose] public section
@@ -28,6 +29,17 @@ structure anchor_lang.context.CpiContext (T : Type _) where
   remaining_accounts : alloc.vec.Vec solana_program.account_info.AccountInfo
   program : solana_program.account_info.AccountInfo
   signer_seeds : Slice (Slice (Slice Std.U8))
+
+/-- `Context::new`. The back function returns the accounts of the context. -/
+@[simp, step_simps]
+def anchor_lang.context.Context.new {T : Type _} {Clause0_Bumps : Type _}
+    (_BumpsInst : anchor_lang.Bumps T Clause0_Bumps)
+    (program_id : solana_program.pubkey.Pubkey) (accounts : T)
+    (remaining_accounts : Slice solana_program.account_info.AccountInfo)
+    (bumps : Clause0_Bumps) :
+    Result ((anchor_lang.context.Context T Clause0_Bumps) ×
+      (anchor_lang.context.Context T Clause0_Bumps → T)) :=
+  .ok ({ program_id, accounts, remaining_accounts, bumps }, fun c => c.accounts)
 
 /-- `CpiContext::new`. -/
 @[simp, step_simps]

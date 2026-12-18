@@ -239,6 +239,48 @@ example : solana_clock.Clock.Insts.CoreDefaultDefault.default ⦃ c => c.slot = 
 
 end SolanaClock
 
+section SolanaProgramOption
+open Aeneas
+
+/-- A clone of `COption::Some` of a `u64` is equal to it. -/
+example (x : U64) :
+    (do
+      let o ← solana_program_option.COption.Insts.CoreCloneClone.clone
+        core.clone.CloneU64 (.Some x)
+      solana_program_option.COption.Insts.CoreCmpPartialEqCOption.eq
+        core.cmp.PartialEqU64 (.Some x) o)
+      ⦃ b => b = true ⦄ := by
+  simp [core.clone.CloneU64, core.cmp.PartialEqU64]
+
+/-- `COption::Some` differs from the default, which is `COption::None`. -/
+example (x : U64) :
+    (do
+      let o ← solana_program_option.COption.Insts.CoreDefaultDefault.default U64
+      solana_program_option.COption.Insts.CoreCmpPartialEqCOption.eq
+        core.cmp.PartialEqU64 (.Some x) o)
+      ⦃ b => b = false ⦄ := by
+  simp
+
+/-- `unwrap` panics on `COption::None`. -/
+example : solana_program_option.COption.unwrap (.None : solana_program_option.COption U64)
+    = .fail .panic := by
+  simp
+
+/-- A `COption` built from an `Option` converts back to the same `Option`. -/
+example (o : Option U64) :
+    (do
+      let c ← solana_program_option.COption.Insts.CoreConvertFromOption.from o
+      core.option.Option.Insts.CoreConvertFromCOption.from c)
+      ⦃ r => r = o ⦄ := by
+  cases o <;> simp
+
+/-- `replace` returns the old option and stores the new value. -/
+example (c : solana_program_option.COption U64) (x : U64) :
+    solana_program_option.COption.replace c x ⦃ r => r = (c, .Some x) ⦄ := by
+  simp
+
+end SolanaProgramOption
+
 section SolanaRent
 open Aeneas
 
@@ -471,6 +513,19 @@ example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_i
 
 end SolanaCpi
 
+section SolanaInvoke
+open Aeneas Aeneas.Std
+
+/-- `invoke_signed` of `solana_invoke` returns the result of `invoke_signed`
+of `solana_cpi` on the same arguments. -/
+example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_info.AccountInfo)
+    (seeds : Slice (Slice (Slice U8))) :
+    solana_invoke.invoke_signed ix accounts seeds
+      ⦃ r => r = solana_cpi.invoke_signed.result ix accounts seeds ⦄ := by
+  step*
+
+end SolanaInvoke
+
 section AnchorLang
 open Aeneas
 
@@ -515,6 +570,17 @@ example :
       ⦃ r => ∃ ae, r = .AnchorError ae ∧ ae.compared_values.isSome ⦄ := by
   step*
   simp [anchor_lang.error.Error.withCompared]
+
+/-- `Context::new` builds the context from its arguments, and its back function
+returns the accounts of the context it is given. -/
+example {T B : Type} (bumpsInst : anchor_lang.Bumps T B)
+    (program_id : solana_program.pubkey.Pubkey) (accounts accounts' : T)
+    (ra : Slice solana_program.account_info.AccountInfo) (bumps : B) :
+    (do
+      let (c, back) ← anchor_lang.context.Context.new bumpsInst program_id accounts ra bumps
+      Result.ok (c, back { c with accounts := accounts' }))
+      = .ok ({ program_id, accounts, remaining_accounts := ra, bumps }, accounts') := by
+  simp
 
 /-- `step*` proves that `CpiContext::new` sets no signer seeds and that
 `with_signer` and `with_remaining_accounts` set their field only. -/

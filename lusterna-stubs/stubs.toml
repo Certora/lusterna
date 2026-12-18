@@ -113,43 +113,64 @@ transparent = [
 ]
 
 [[stub]]
+crate = "anchor-lang"
+versions = ">=0.32.0, <0.33.0"
+folder = "anchor/anchor-lang-0.32"
+lean = "LusternaLib.AnchorLang.V031"
+transparent = [
+  "anchor_lang::context::Context",
+  "anchor_lang::context::CpiContext",
+  "anchor_lang::error::ErrorCode",
+  "anchor_lang::error::Error",
+  "anchor_lang::error::AnchorError",
+  "anchor_lang::error::ProgramErrorWithOrigin",
+  "anchor_lang::error::ErrorOrigin",
+  "anchor_lang::error::Source",
+  "anchor_lang::error::ComparedValues",
+  "anchor_lang::system_program::Allocate",
+  "anchor_lang::system_program::Assign",
+  "anchor_lang::system_program::CreateAccount",
+  "anchor_lang::system_program::Transfer",
+]
+
+[[stub]]
 crate = "anchor-attribute-access-control"
-versions = ">=0.29.0, <0.32.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-attribute-access-control"
 
 [[stub]]
 crate = "anchor-attribute-account"
-versions = ">=0.29.0, <0.32.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-attribute-account"
 
 [[stub]]
 crate = "anchor-attribute-constant"
-versions = ">=0.29.0, <0.32.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-attribute-constant"
 
 [[stub]]
 crate = "anchor-attribute-error"
-versions = ">=0.29.0, <0.32.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-attribute-error"
 
 [[stub]]
 crate = "anchor-attribute-event"
-versions = ">=0.29.0, <0.32.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-attribute-event"
 
 [[stub]]
 crate = "anchor-attribute-program"
-versions = ">=0.29.0, <0.32.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-attribute-program"
 
 [[stub]]
 crate = "anchor-derive-accounts"
-versions = ">=0.29.0, <0.32.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-derive-accounts"
 
 [[stub]]
 crate = "anchor-derive-serde"
-versions = ">=0.29.0, <0.32.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-derive-serde"
 
 [[stub]]
@@ -225,6 +246,14 @@ transparent = [
 ]
 
 [[stub]]
+crate = "solana-program-option"
+versions = ">=0.0.2, <3.1.1"
+lean = "LusternaLib.SolanaProgramOption"
+transparent = [
+  "solana_program_option::COption",
+]
+
+[[stub]]
 crate = "solana-hash"
 versions = ">=2.1.0, <3.1.0"
 lean = "LusternaLib.SolanaHash"
@@ -241,6 +270,11 @@ lean = "LusternaLib.SolanaSha256Hasher"
 crate = "solana-cpi"
 versions = ">=2.1.0, <3.0.0"
 lean = "LusternaLib.SolanaCpi"
+
+[[stub]]
+crate = "solana-invoke"
+versions = "=0.4.0"
+lean = "LusternaLib.SolanaInvoke"
 
 [[stub]]
 crate = "solana-msg"

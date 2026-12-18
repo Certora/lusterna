@@ -1,0 +1,45 @@
+[package]
+name = "anchor-lang"
+version = "0.32.1"
+edition = "2021"
+description = "Stub of anchor-lang, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+allow-missing-optionals = []
+anchor-debug = []
+derive = []
+event-cpi = []
+idl-build = []
+init-if-needed = []
+interface-instructions = []
+lazy-account = []
+
+# Path dependencies, so the stub always builds against the sibling stubs.
+# `stubs::copy` keeps the folder layout, so the paths also hold in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+anchor-attribute-access-control = { path = "../anchor-attribute-access-control" }
+anchor-attribute-account = { path = "../anchor-attribute-account" }
+anchor-attribute-constant = { path = "../anchor-attribute-constant" }
+anchor-attribute-error = { path = "../anchor-attribute-error" }
+anchor-attribute-event = { path = "../anchor-attribute-event" }
+anchor-attribute-program = { path = "../anchor-attribute-program" }
+anchor-derive-accounts = { path = "../anchor-derive-accounts" }
+anchor-derive-serde = { path = "../anchor-derive-serde" }
+borsh = "0.10.3"
+bytemuck = "1"
+solana-account-info = { path = "../../solana-account-info" }
+solana-clock = { path = "../../solana-clock" }
+solana-cpi = { path = "../../solana-cpi" }
+solana-instruction = { path = "../../solana-instruction" }
+solana-invoke = { path = "../../solana-invoke" }
+solana-msg = { path = "../../solana-msg" }
+solana-program-entrypoint = { path = "../../solana-program-entrypoint" }
+solana-program-error = { path = "../../solana-program-error" }
+solana-pubkey = { path = "../../solana-pubkey" }
+solana-sdk-ids = { path = "../../solana-sdk-ids" }
+solana-system-interface = { path = "../../solana-system-interface" }
+solana-sysvar = { path = "../../solana-sysvar" }

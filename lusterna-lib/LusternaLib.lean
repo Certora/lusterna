@@ -25,6 +25,7 @@ public import LusternaLib.SolanaProgramError
 public import LusternaLib.SolanaAccountInfo
 public import LusternaLib.SolanaInstruction
 public import LusternaLib.SolanaClock
+public import LusternaLib.SolanaProgramOption
 public import LusternaLib.SolanaRent
 public import LusternaLib.SolanaSysvar
 public import LusternaLib.SolanaSdkIds
@@ -33,6 +34,7 @@ public import LusternaLib.SolanaNativeToken
 public import LusternaLib.SolanaHash
 public import LusternaLib.SolanaSha256Hasher
 public import LusternaLib.SolanaCpi
+public import LusternaLib.SolanaInvoke
 
 /-!
 # LusternaLib
@@ -63,6 +65,7 @@ of the item.
 * `LusternaLib.SolanaInstruction`:
   `solana_instruction::{AccountMeta, Instruction}`.
 * `LusternaLib.SolanaClock`: `solana_clock::Clock`.
+* `LusternaLib.SolanaProgramOption`: `solana_program_option::COption`.
 * `LusternaLib.SolanaRent`: `solana_rent::Rent`.
 * `LusternaLib.SolanaSysvar`: `solana_sysvar::Sysvar` and its impls for
   `Clock` and `Rent`.
@@ -78,4 +81,6 @@ of the item.
   `solana_sha256_hasher::{hash, hashv, extend_and_hash, Hasher}`.
 * `LusternaLib.SolanaCpi`: `solana_cpi::{invoke, invoke_signed}`, their
   unchecked forms, `MAX_RETURN_DATA` and `set_return_data`.
+* `LusternaLib.SolanaInvoke`: `solana_invoke::{invoke, invoke_signed}` and
+  their unchecked forms.
 -/

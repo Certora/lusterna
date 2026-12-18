@@ -42,12 +42,13 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 
 ### Anchor
 
-`anchor-lang` has two stub crates, both in [`anchor/`](anchor):
+`anchor-lang` has three stub crates, all in [`anchor/`](anchor):
 
 - [`anchor/anchor-lang`](anchor/anchor-lang) for 0.29 and 0.30, on top of the `solana-program` 1.x stub.
 - [`anchor/anchor-lang-0.31`](anchor/anchor-lang-0.31) for 0.31, on top of the `solana-program` 2.x stub.
+- [`anchor/anchor-lang-0.32`](anchor/anchor-lang-0.32) for 0.32, on top of the stubs of the split `solana-*` crates. It uses the Lean models of 0.31. Its `prelude::borsh` is the real `borsh` crate, which has no Lean models yet. Lean models for `borsh` are planned.
 
-The `anchor-attribute-*` and `anchor-derive-*` stubs are shared by all three versions.
+The `anchor-attribute-*` and `anchor-derive-*` stubs are shared by all four versions.
 
 The crate doc comment in the `lib.rs` of each stub lists the stubbed items under `# Items`, and the items that differ from the real crate in more than their body under `# Changes`.
 
@@ -55,6 +56,22 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 
 - `#[derive(InitSpace)]` and the trait `Space` with `INIT_SPACE`.
 - The trait `Event`.
-- `declare_program!` (0.30 and 0.31) and the `#[interface]` attribute.
+- `declare_program!` (from 0.30) and the `#[interface]` attribute.
 - `ProgramData` and `UpgradeableLoaderState`.
-- `LazyAccount` and `#[derive(Lazy)]` (0.31).
+- `LazyAccount` and `#[derive(Lazy)]` (from 0.31).
+- `prelude::borsh`, before 0.32.
+- In 0.32, the modules `feature`, `program_memory`, `program_option`, `program_pack` and `bpf_loader_upgradeable` of `anchor_lang::solana_program`, `log::sol_log`, `log::sol_log_data`, `instruction::get_stack_height`, and every module of `sysvar` except `clock` and `rent`.
+
+### solana-invoke
+
+[`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.
+
+### solana-program-option
+
+[`solana-program-option`](solana-program-option) covers 0.0.2 to 3.1.0. It is stubbed because the token account and mint types of the SPL stubs have `COption` fields, and a Lean model in `LusternaLib` can only name types of stub crates.
+
+The following parts of `solana-program-option` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- The methods of `COption` that take a closure, such as `map` and `and_then`.
+- The methods of `COption` with a reference inside a `COption` or a returned reference: `as_ref`, `as_mut`, `as_deref`, `as_deref_mut`, `copied`, `cloned` and `get_or_insert`, and the two `From` impls for `COption<&T>` and `COption<&mut T>`.
+- The `PartialOrd`, `Ord` and `Hash` impls of `COption`.
