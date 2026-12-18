@@ -72,5 +72,6 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 
 The following parts of `solana-program-option` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
-- Every method of `COption`.
-- The `From` impls of `COption`, and its `PartialOrd`, `Ord` and `Hash` impls.
+- The methods of `COption` that take a closure, such as `map` and `and_then`.
+- The methods of `COption` with a reference inside a `COption` or a returned reference: `as_ref`, `as_mut`, `as_deref`, `as_deref_mut`, `copied`, `cloned` and `get_or_insert`, and the two `From` impls for `COption<&T>` and `COption<&mut T>`.
+- The `PartialOrd`, `Ord` and `Hash` impls of `COption`.

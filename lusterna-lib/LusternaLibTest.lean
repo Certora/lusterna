@@ -261,6 +261,24 @@ example (x : U64) :
       ⦃ b => b = false ⦄ := by
   simp
 
+/-- `unwrap` panics on `COption::None`. -/
+example : solana_program_option.COption.unwrap (.None : solana_program_option.COption U64)
+    = .fail .panic := by
+  simp
+
+/-- A `COption` built from an `Option` converts back to the same `Option`. -/
+example (o : Option U64) :
+    (do
+      let c ← solana_program_option.COption.Insts.CoreConvertFromOption.from o
+      core.option.Option.Insts.CoreConvertFromCOption.from c)
+      ⦃ r => r = o ⦄ := by
+  cases o <;> simp
+
+/-- `replace` returns the old option and stores the new value. -/
+example (c : solana_program_option.COption U64) (x : U64) :
+    solana_program_option.COption.replace c x ⦃ r => r = (c, .Some x) ⦄ := by
+  simp
+
 end SolanaProgramOption
 
 section SolanaRent

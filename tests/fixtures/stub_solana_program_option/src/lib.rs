@@ -23,12 +23,12 @@
 use solana_program_option::COption;
 
 /// Builds `COption::Some`.
-pub fn some(value: u64) -> COption<u64> {
+pub fn build_some(value: u64) -> COption<u64> {
     COption::Some(value)
 }
 
 /// Builds `COption::None`.
-pub fn none() -> COption<u64> {
+pub fn build_none() -> COption<u64> {
     COption::None
 }
 
@@ -54,4 +54,73 @@ pub fn same_option(a: &COption<u64>, b: &COption<u64>) -> bool {
 
 pub fn default_option() -> COption<u64> {
     COption::default()
+}
+
+pub fn is_some(option: &COption<u64>) -> bool {
+    option.is_some()
+}
+
+pub fn is_none(option: &COption<u64>) -> bool {
+    option.is_none()
+}
+
+pub fn contains(option: &COption<u64>, value: &u64) -> bool {
+    option.contains(value)
+}
+
+pub fn expect(option: COption<u64>) -> u64 {
+    option.expect("no value")
+}
+
+pub fn unwrap(option: COption<u64>) -> u64 {
+    option.unwrap()
+}
+
+pub fn unwrap_or(option: COption<u64>, default: u64) -> u64 {
+    option.unwrap_or(default)
+}
+
+pub fn unwrap_or_default(option: COption<u64>) -> u64 {
+    option.unwrap_or_default()
+}
+
+pub fn ok_or(option: COption<u64>, error: u8) -> Result<u64, u8> {
+    option.ok_or(error)
+}
+
+pub fn and(a: COption<u64>, b: COption<u8>) -> COption<u8> {
+    a.and(b)
+}
+
+pub fn or(a: COption<u64>, b: COption<u64>) -> COption<u64> {
+    a.or(b)
+}
+
+pub fn xor(a: COption<u64>, b: COption<u64>) -> COption<u64> {
+    a.xor(b)
+}
+
+/// Puts the value into the option and returns the old option.
+pub fn replace(option: &mut COption<u64>, value: u64) -> COption<u64> {
+    option.replace(value)
+}
+
+pub fn transpose(option: COption<Result<u64, u8>>) -> Result<COption<u64>, u8> {
+    option.transpose()
+}
+
+pub fn flatten(option: COption<COption<u64>>) -> COption<u64> {
+    option.flatten()
+}
+
+pub fn from_value(value: u64) -> COption<u64> {
+    COption::from(value)
+}
+
+pub fn from_option(option: Option<u64>) -> COption<u64> {
+    COption::from(option)
+}
+
+pub fn into_option(option: COption<u64>) -> Option<u64> {
+    option.into()
 }
