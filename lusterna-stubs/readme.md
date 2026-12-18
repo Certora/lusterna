@@ -75,3 +75,13 @@ The following parts of `solana-program-option` are not stubbed. A crate that use
 - The methods of `COption` that take a closure, such as `map` and `and_then`.
 - The methods of `COption` with a reference inside a `COption` or a returned reference: `as_ref`, `as_mut`, `as_deref`, `as_deref_mut`, `copied`, `cloned` and `get_or_insert`, and the two `From` impls for `COption<&T>` and `COption<&mut T>`.
 - The `PartialOrd`, `Ord` and `Hash` impls of `COption`.
+
+### spl-token-2022
+
+[`spl-token-2022`](spl-token-2022) covers 8.0.0 to 9.0.0, the versions that define the token account and the mint on `solana-pubkey` and `solana-program-option` 2.x. The versions before 8.0.0 define them on `solana-program`, and the versions from 10.0.0 on re-export them from `spl-token-2022-interface`; they have no stub.
+
+The stub has the program id and `state::{Mint, Account, AccountState}`. The following parts of `spl-token-2022` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- The `Pack`, `IsInitialized`, `GenericTokenAccount` and `PackedSizeOf` impls of `Mint` and `Account`, and the conversions between `AccountState` and `u8`.
+- `state::Multisig`.
+- Every module other than `state`, among them `instruction`, `extension`, `error` and `native_mint`.

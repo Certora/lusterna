@@ -254,6 +254,16 @@ transparent = [
 ]
 
 [[stub]]
+crate = "spl-token-2022"
+versions = ">=8.0.0, <10.0.0"
+lean = "LusternaLib.SplToken2022"
+transparent = [
+  "spl_token_2022::state::Mint",
+  "spl_token_2022::state::Account",
+  "spl_token_2022::state::AccountState",
+]
+
+[[stub]]
 crate = "solana-hash"
 versions = ">=2.1.0, <3.1.0"
 lean = "LusternaLib.SolanaHash"

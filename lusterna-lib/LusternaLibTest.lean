@@ -281,6 +281,45 @@ example (c : solana_program_option.COption U64) (x : U64) :
 
 end SolanaProgramOption
 
+section SplToken2022
+open Aeneas
+
+/-- The program id passes `check_id`. -/
+example :
+    (do
+      let id ← spl_token_2022.id
+      spl_token_2022.check_id id)
+      ⦃ b => b = true ⦄ := by
+  simp
+
+/-- The default token account is not frozen and not native. -/
+example :
+    (do
+      let a ← spl_token_2022.state.Account.Insts.CoreDefaultDefault.default
+      let frozen ← spl_token_2022.state.Account.is_frozen a
+      let native ← spl_token_2022.state.Account.impl.is_native a
+      .ok (frozen, native))
+      ⦃ r => r = (false, false) ⦄ := by
+  simp
+
+/-- A token account owned by the System program passes
+`is_owned_by_system_program_or_incinerator`. -/
+example (a : spl_token_2022.state.Account)
+    (h : a.owner.key = Solanalib.Runtime.Pubkey.zero) :
+    spl_token_2022.state.Account.is_owned_by_system_program_or_incinerator a
+      ⦃ b => b = true ⦄ := by
+  simp [h, solana_program.system_program.check_id]
+
+/-- A clone of a mint is equal to it. -/
+example (m : spl_token_2022.state.Mint) :
+    (do
+      let m1 ← spl_token_2022.state.Mint.Insts.CoreCloneClone.clone m
+      spl_token_2022.state.Mint.Insts.CoreCmpPartialEqMint.eq m m1)
+      ⦃ b => b = true ⦄ := by
+  simp
+
+end SplToken2022
+
 section SolanaRent
 open Aeneas
 

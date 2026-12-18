@@ -18,6 +18,7 @@ namespace solana_program_option
 inductive COption (T : Type _) where
   | None : COption T
   | Some : T → COption T
+deriving DecidableEq
 
 namespace COption
 
