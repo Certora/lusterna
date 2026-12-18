@@ -69,8 +69,7 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 The following parts of `anchor-spl` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
 - The modules `associated_token`, `governance`, `memo`, `metadata`, `mint`, `stake` and `token_2022_extensions`.
-- The functions of `token` other than `transfer`, `transfer_checked`, `mint_to` and `burn`, with their accounts structs, and the module `token::accessor`.
-- Every function of `token_2022` and its accounts structs.
+- The functions of `token` and of `token_2022` other than `transfer`, `transfer_checked`, `mint_to` and `burn`, with their accounts structs, and the module `token::accessor`.
 - `token_interface::{ExtensionsVec, find_mint_account_size, get_mint_extension_data}`.
 - `try_deserialize` and `try_deserialize_unchecked` of `TokenAccount` and `Mint`, in `token` and in `token_interface`.
 - A build without the default feature `token`, or without both `token_2022` and `token_2022_extensions`: the stub needs `spl-token` and `spl-token-2022` in the `Cargo.lock`.

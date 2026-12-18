@@ -80,6 +80,27 @@ pub fn clone_token_interface(program: &TokenInterface) -> TokenInterface {
     program.clone()
 }
 
+/// Transfers the tokens of the token account to `to` with the CPI that
+/// `token_interface` re-exports from `token_2022`.
+pub fn transfer_balance<'info>(
+    ctx: Context<'_, '_, '_, 'info, Balance<'info>>,
+    to: AccountInfo<'info>,
+    amount: u64,
+) -> Result<()> {
+    let accounts = token_interface::TransferChecked {
+        from: ctx.accounts.account.to_account_info(),
+        mint: ctx.accounts.mint.to_account_info(),
+        to,
+        authority: ctx.accounts.authority.to_account_info(),
+    };
+    let program = ctx.accounts.token_program.to_account_info();
+    token_interface::transfer_checked(
+        CpiContext::new(program, accounts),
+        amount,
+        ctx.accounts.mint.decimals,
+    )
+}
+
 /// Returns the id of the Token-2022 program, through the items that
 /// `token_interface` re-exports from `token_2022`.
 pub fn reexported_ids() -> (Pubkey, Pubkey) {

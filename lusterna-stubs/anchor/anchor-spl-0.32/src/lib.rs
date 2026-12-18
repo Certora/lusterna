@@ -25,6 +25,9 @@
 //! - `token_2022::{spl_token_2022, ID}`, re-exported from the
 //!   `spl-token-2022` stub
 //! - `token_2022::Token2022`, with `Clone` and `Id`
+//! - the CPIs `token_2022::{transfer, transfer_checked, mint_to, burn}`,
+//!   with their accounts structs and the `ToAccountMetas` and
+//!   `ToAccountInfos` impls of these structs
 //! - `token_interface::{TokenAccount, Mint}`, each with `Clone`, `Copy`,
 //!   `Debug`, `Default`, `PartialEq`, `AccountSerialize`,
 //!   `AccountDeserialize`, `Owners`, and `Deref` to the type of the same

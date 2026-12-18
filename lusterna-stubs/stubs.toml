@@ -143,6 +143,10 @@ transparent = [
   "anchor_spl::token::TransferChecked",
   "anchor_spl::token::MintTo",
   "anchor_spl::token::Burn",
+  "anchor_spl::token_2022::Transfer",
+  "anchor_spl::token_2022::TransferChecked",
+  "anchor_spl::token_2022::MintTo",
+  "anchor_spl::token_2022::Burn",
 ]
 
 [[stub]]
