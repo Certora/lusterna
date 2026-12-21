@@ -40,20 +40,43 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 
 ## Limitations
 
-A crate with one of the following does not get through the *Translate* stage:
+The stubs cover Solana programs written with `solana-program` or Anchor. The limitations below hold for all stubs together. [Stub Details](#stub-details) has the list for each crate.
 
+### Programs Without a Stub
+
+A crate that depends on one of the following fails in the *Translate* stage:
+
+- `pinocchio`.
+- `solana-program` before 1.17.3, 2.0, 2.1, or 3.0 and later, and the split `solana-*` crates of 3.0 and later.
+- `anchor-lang` before 0.29 or after 0.32.
+- `anchor-spl` before 0.32.
+- `spl-token` before 5.0.0 or from 9.0.0 on, and `spl-token-2022` before 4.0.0 or from 10.0.0 on.
+- An item of a stubbed crate that [Stub Details](#stub-details) lists as not stubbed.
+
+### Code That Does Not Translate
+
+A crate with one of the following fails in the *Translate* stage:
+
+- A call to a `serde` or `bincode` function.
+- A call to `try_serialize`, `try_deserialize` or `try_deserialize_unchecked` on a type with `#[account]`.
 - A generic type with `#[derive(BorshDeserialize)]` or `#[derive(AnchorDeserialize)]`, when a translated function deserializes it.
 - A generic type with a hand-written impl of `BorshDeserialize` or `AnchorDeserialize` that does not define `deserialize`, when a translated function deserializes it.
 - A type with `#[derive(BorshSerialize)]` or `#[derive(BorshDeserialize)]` of `borsh` 0.10, when the verification scope is the whole crate or the module of the type and no translated function serializes or deserializes it. The Anchor derives do not have this limitation.
-- A call to `try_serialize`, `try_deserialize` or `try_deserialize_unchecked` on a type with `#[account]`.
 - `anchor-lang` 0.29 or 0.30 with `borsh` 0.9 in the `Cargo.lock` of the crate.
-- `anchor-spl` before 0.32, and `spl-token` or `spl-token-2022` built on `solana-program` 1.x.
-- A program written with `pinocchio`.
-- An item that the section of its crate in [Stub Details](#stub-details) lists as not stubbed.
 
-A crate that gets through the *Translate* stage has this limitation:
+### Behavior Outside the Models
 
-- No property about serialized data can be proved: `borsh` has no Lean models, so the result of every `borsh` function is unknown.
+A theorem about a crate that uses the stubs does not cover the following:
+
+- The program entrypoint, the decoding of the instruction data and the dispatch to the instruction handler. The verification scope starts at the instruction handlers or below them.
+- The account constraints of `#[derive(Accounts)]`. A handler is verified without them, and a theorem that needs a constraint states it as a hypothesis.
+- The loading of the accounts before a handler runs and the write of the account data after it returns.
+- The effect of a cross-program invocation. Its result is an unknown value and the accounts stay as they were, also for the token instructions of `anchor-spl`.
+- A write to account data or lamports through a `RefCell` borrow, see [Preferred Model Behavior](#preferred-model-behavior).
+- Serialized data: `borsh` has no Lean models, so the result of every `borsh` function is an unknown value.
+- The value of a hash or of a program derived address: the models compute both with an unspecified hash function.
+- Logs, events and the text of errors: `msg!`, `emit!` and `emit_cpi!` write nothing, and the Anchor error types hold no name and no message.
+- `Display` and `Debug` impls.
 
 ## Stub Details
 
