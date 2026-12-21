@@ -17,6 +17,7 @@
 //!   `create_program_address`, `From<[u8; 32]>`, `FromStr` and `AsRef<[u8]>`
 //! - behind the feature `borsh`: `BorshSerialize` and `BorshDeserialize` of
 //!   borsh 1 and of borsh 0.10 for `Pubkey`. They have no Lean model.
+//! - behind the feature `bytemuck`: `Pod` and `Zeroable` for `Pubkey`
 //! - `PubkeyError` and `ParsePubkeyError`
 //! - `declare_id!` and `pubkey!`
 //!
@@ -30,10 +31,15 @@
 //!   feature, which does not compile against `solana_pubkey` for a target
 //!   other than `solana`.
 
+#[repr(transparent)]
 #[cfg_attr(
     feature = "borsh",
     derive(borsh::BorshSerialize, borsh::BorshDeserialize),
     borsh(crate = "borsh")
+)]
+#[cfg_attr(
+    feature = "bytemuck",
+    derive(bytemuck_derive::Pod, bytemuck_derive::Zeroable)
 )]
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Pubkey(pub(crate) [u8; 32]);

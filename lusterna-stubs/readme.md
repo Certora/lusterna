@@ -108,7 +108,7 @@ The following parts of `solana-pubkey` are not stubbed. A crate that uses one of
 
 - The methods `new_unique`, `create_with_seed`, `as_array`, `is_on_curve` and `log` of `Pubkey`.
 - The impls `TryFrom<&[u8]>`, `TryFrom<Vec<u8>>`, `TryFrom<&str>`, `From<&Pubkey>`, `AsMut<[u8]>`, `Display` and `Sanitize` of `Pubkey`.
-- The impls behind the features `bytemuck` and `serde`, and the `BorshSchema` impls behind `borsh`.
+- The impls behind the feature `serde`, and the `BorshSchema` impls behind `borsh`.
 - The impls `From<u64>`, `ToPrimitive`, `FromPrimitive`, `DecodeError`, `Display` and `Error` of `PubkeyError` and `ParsePubkeyError`, and `From<Infallible>` of `ParsePubkeyError`.
 - `declare_deprecated_id!`, `bytes_are_curve_point`, `new_rand`, the constants `PUBKEY_BYTES`, `MAX_SEED_LEN` and `MAX_SEEDS`, and the module `syscalls`.
 

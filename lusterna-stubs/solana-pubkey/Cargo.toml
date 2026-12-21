@@ -9,7 +9,7 @@ doctest = false
 
 [features]
 borsh = ["dep:borsh", "dep:borsh0-10", "std"]
-bytemuck = []
+bytemuck = ["dep:bytemuck", "dep:bytemuck_derive"]
 curve25519 = []
 default = ["std"]
 dev-context-only-utils = []
@@ -22,4 +22,6 @@ std = []
 [dependencies]
 borsh = { version = "1.5.1", features = ["derive"], optional = true }
 borsh0-10 = { package = "borsh", version = "0.10.3", optional = true }
+bytemuck = { version = "1.19.0", optional = true }
+bytemuck_derive = { version = "1.8.0", optional = true }
 five8_const = "0.1.3"

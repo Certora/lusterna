@@ -51,6 +51,19 @@ def borsh_1.de.BorshDeserialize.deserialize.default
 axiom borsh_1.de.BorshDeserialize.ENCODES_TO_ZERO_BYTES.default {Self : Type _}
   (BorshDeserializeInst : borsh_1.de.BorshDeserialize Self) : Result Bool
 
+@[rust_fun "bytemuck::bytes_of"]
+axiom bytemuck.bytes_of
+  {T : Type _} (no_uninitNoUninitInst : bytemuck.no_uninit.NoUninit T) :
+  T → Result (Slice Std.U8)
+
+axiom bytemuck.zeroable.Zeroable.zeroedDefault (Self : Type _) : Result Self
+
+@[trait_default, rust_fun "bytemuck::zeroable::Zeroable::zeroed"]
+def bytemuck.zeroable.Zeroable.zeroed.default
+  {Self : Type _} (_ZeroableInst : bytemuck.zeroable.Zeroable Self) :
+  Result Self :=
+  bytemuck.zeroable.Zeroable.zeroedDefault Self
+
 @[rust_fun
   "solana_pubkey::{borsh#1::ser::BorshSerialize<solana_pubkey::Pubkey>}::serialize"]
 axiom solana_pubkey.Pubkey.Insts.Borsh_1SerBorshSerialize.serialize

@@ -10,7 +10,8 @@
 //! only if `LusternaLib` defines every `solana_pubkey` item that this crate
 //! uses, with the type that Aeneas expects. `lean/FunsExternal.lean` and
 //! `lean/TypesExternal.lean` declare the borsh impls of `Pubkey` and the
-//! items of the real `borsh` crates and of `std::io` that this crate uses.
+//! items of the real `borsh` crates, of `bytemuck` and of `std::io` that this
+//! crate uses.
 //!
 //! The crate also checks that the types in `LusternaLib` match the types of
 //! the stub. For that, it matches each enum that is in `transparent` of
@@ -130,4 +131,14 @@ pub fn write_borsh(key: &Pubkey, out: &mut Vec<u8>) -> bool {
 /// Reads a key from its borsh 1 bytes.
 pub fn read_borsh(mut data: &[u8]) -> Option<Pubkey> {
     borsh::BorshDeserialize::deserialize(&mut data).ok()
+}
+
+/// The bytes of `key`, read through its `Pod` impl.
+pub fn pod_bytes(key: &Pubkey) -> &[u8] {
+    bytemuck::bytes_of(key)
+}
+
+/// The all-zero key of the `Zeroable` impl.
+pub fn zeroed_key() -> Pubkey {
+    bytemuck::Zeroable::zeroed()
 }
