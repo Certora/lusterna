@@ -17,8 +17,10 @@
 //!   `AsRef<AccountInfo>` and `Debug`, and `account_info::next_account_info`
 //! - `pubkey::Pubkey` with `new_from_array`, `to_bytes`,
 //!   `find_program_address`, `try_find_program_address`,
-//!   `create_program_address`, `From<[u8; 32]>`, `FromStr` and
-//!   `AsRef<[u8]>`, and `pubkey::{PubkeyError, ParsePubkeyError}`
+//!   `create_program_address`, `From<[u8; 32]>`, `FromStr`, `AsRef<[u8]>`
+//!   and the impls of `BorshSerialize` and `BorshDeserialize` of `borsh`
+//!   0.9, of `borsh` 0.10 and, from 1.18, of `borsh` 1, and
+//!   `pubkey::{PubkeyError, ParsePubkeyError}`
 //! - `program_error::ProgramError` with `From<PubkeyError>`
 //! - `entrypoint::ProgramResult`
 //! - `clock::{Clock, Slot, Epoch, UnixTimestamp}`

@@ -96,6 +96,8 @@ The following parts of `solana-instruction` are not stubbed. A crate that uses o
 
 ### solana-program
 
+[`solana-program`](solana-program) covers 1.17.3 to 1.18. `Pubkey` has the impls of `BorshSerialize` and `BorshDeserialize` of `borsh` 0.9, of `borsh` 0.10 and, from 1.18, of `borsh` 1. They have no Lean model, as in the `solana-pubkey` stub. The `BorshSchema` impls of `Pubkey` are not stubbed.
+
 [`solana-program-2`](solana-program-2) covers 2.2.0 to 2.3.0. It re-exports the stubs of the `solana-*` crates under the paths of `solana_program`, and the real `solana-address-lookup-table-interface` as `address_lookup_table`.
 
 The following parts of `solana-program` 2.x are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:

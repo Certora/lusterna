@@ -8,7 +8,9 @@
 //! `extract.sh` builds the crate with the stub in place of `solana-program`
 //! and deletes the types of the stub from `Types.lean`, so the Lean code builds
 //! only if `LusternaLib` defines every `solana_program` item that this crate
-//! uses, with the type that Aeneas expects.
+//! uses, with the type that Aeneas expects. `lean/FunsExternal.lean` and
+//! `lean/TypesExternal.lean` declare the borsh impls of `Pubkey` and the
+//! items of the real `borsh` crates and of `std::io` that this crate uses.
 //!
 //! Each module except `processor` has the name of a module of the stub and
 //! uses the items of that module. `processor` uses them together, as a
