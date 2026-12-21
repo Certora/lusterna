@@ -61,4 +61,14 @@ Each entry is a fix that worked once. Apply an entry only when its condition hol
 - If Aeneas fails on a function item passed as an `Fn` value, pass a closure that calls it.
 - An `Iterator` instance in `Funs.lean` can have fields that the Lean model of the trait does not have. If `lake build` fails on these fields, add `-filter-trait-methods` to `EXTRA_AENEAS_ARGS` in `lusterna/extract-args.sh`.
 - If `lake build` fails on the `Iterator` instance for `&mut I`, the code passes `&mut it` to a function that takes an `I: Iterator` by value. Under the feature, add a version of that function that takes `it: &mut I`, and call it at those call sites.
+- If `lake build` fails with "Type mismatch" at `<Type>.Insts.BorshDeBorshDeserialize.deserialize_reader`, between sort `Type` and sort `Type u_1`, then `<Type>` has a type parameter and its hand-written impl of `BorshDeserialize` does not define `deserialize`. Add the default body of `deserialize` from the trait to the impl:
+
+  ```rust
+  #[cfg(feature = "lusterna")]
+  fn deserialize(buf: &mut &[u8]) -> std::io::Result<Self> {
+      Self::deserialize_reader(&mut *buf)
+  }
+  ```
+
+  Change nothing else in the impl. This rewrite needs no equivalence test.
 - If `lake build` fails where a local variable or a parameter has the same name as a module, rename the variable. For example, Lean reads `market.ops.f` as a field of a parameter named `market`.

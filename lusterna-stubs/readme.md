@@ -60,7 +60,6 @@ A crate with one of the following fails in the *Translate* stage:
 - A call to a `serde` or `bincode` function.
 - A hand-written impl of `AccountSerialize` or `AccountDeserialize` that defines `try_serialize`, `try_deserialize` or `try_deserialize_unchecked`, or a call to one of them through a type parameter. A call on a type with `#[account]` translates.
 - A generic type with `#[derive(BorshDeserialize)]` or `#[derive(AnchorDeserialize)]`, when a translated function deserializes it.
-- A generic type with a hand-written impl of `BorshDeserialize` or `AnchorDeserialize` that does not define `deserialize`, when a translated function deserializes it.
 - A type with `#[derive(BorshSerialize)]` or `#[derive(BorshDeserialize)]` of `borsh` 0.10, when the verification scope is the whole crate or the module of the type and no translated function serializes or deserializes it. The Anchor derives do not have this limitation.
 - `anchor-lang` 0.29 or 0.30 with `borsh` 0.9 in the `Cargo.lock` of the crate.
 
