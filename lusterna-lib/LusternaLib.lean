@@ -67,7 +67,8 @@ of the item.
   `solana_account_info::{AccountInfo, Lamports, Data, Ref, RefMut}` and
   `solana_account_info::next_account_info`.
 * `LusternaLib.SolanaInstruction`:
-  `solana_instruction::{AccountMeta, Instruction}`.
+  `solana_instruction::{AccountMeta, Instruction}` and
+  `solana_instruction::error::InstructionError`.
 * `LusternaLib.SolanaClock`: `solana_clock::Clock`.
 * `LusternaLib.SolanaProgramOption`: `solana_program_option::COption`.
 * `LusternaLib.SplToken2022`: `spl_token_2022::{ID, id, check_id}` and

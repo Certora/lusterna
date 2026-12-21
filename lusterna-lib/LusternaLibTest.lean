@@ -220,6 +220,15 @@ example (key : solana_pubkey.Pubkey) (is_signer : Bool) :
         { pubkey := key, is_signer, is_writable := false }) ⦄ := by
   step*
 
+/-- `step*` proves that two `InstructionError::Custom` errors are equal only
+with the same code. -/
+example (a b : Std.U32) :
+    solana_instruction.error.InstructionError.Insts.CoreCmpPartialEqInstructionError.eq
+      (.Custom a) (.Custom b)
+      ⦃ r => r = true ↔ a = b ⦄ := by
+  step*
+  simp_all
+
 end SolanaInstruction
 
 section SolanaClock

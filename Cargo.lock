@@ -1185,6 +1185,8 @@ version = "2.3.0"
 name = "solana-instruction"
 version = "2.3.3"
 dependencies = [
+ "serde",
+ "serde_derive",
  "solana-pubkey",
 ]
 

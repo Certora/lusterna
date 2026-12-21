@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-solana-instruction = "=2.3.3"
+solana-instruction = { version = "=2.3.3", features = ["bincode", "serde"] }
 solana-pubkey = "=2.2.1"
 
 [workspace]

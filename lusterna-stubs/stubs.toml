@@ -223,6 +223,7 @@ lean = "LusternaLib.SolanaInstruction"
 transparent = [
   "solana_instruction::Instruction",
   "solana_instruction::account_meta::AccountMeta",
+  "solana_instruction::error::InstructionError",
 ]
 
 [[stub]]

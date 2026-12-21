@@ -74,6 +74,19 @@ The following parts of `anchor-spl` are not stubbed. A crate that uses one of th
 - `try_deserialize` and `try_deserialize_unchecked` of `TokenAccount` and `Mint`, in `token` and in `token_interface`.
 - A build without the default feature `token`, or without both `token_2022` and `token_2022_extensions`: the stub needs `spl-token` and `spl-token-2022` in the `Cargo.lock`.
 
+### solana-instruction
+
+[`solana-instruction`](solana-instruction) covers 2.1.0 to 2.3.3.
+
+`Instruction::new_with_bincode`, behind the feature `bincode`, and the `serde` impls, behind the feature `serde`, are there for the dependencies of a crate that need them. A crate that calls them itself fails in the *Translate* stage: the Lean code that Aeneas writes for the traits of `serde` does not build.
+
+The following parts of `solana-instruction` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- `Instruction::new_with_borsh` and `Instruction::new_with_bytes`.
+- `ProcessedSiblingInstruction`, `BorrowedAccountMeta`, `BorrowedInstruction`, `TRANSACTION_LEVEL_STACK_HEIGHT` and the module `syscalls`.
+- In `error`: the `u64` constants, `LamportsError`, and the impls `Display`, `Error`, `From<T: ToPrimitive>` and `From<LamportsError>` of `InstructionError`.
+- The derives behind the feature `frozen-abi`.
+
 ### solana-invoke
 
 [`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.

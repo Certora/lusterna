@@ -13,14 +13,21 @@
 //!
 //! The crate also checks that the types in `LusternaLib` match the types of
 //! the stub. For that, it builds each struct that is in `transparent` of
-//! `lusterna-stubs/stubs.toml` with a struct literal. A field that
+//! `lusterna-stubs/stubs.toml` with a struct literal, and matches each enum
+//! in it on all variants without a wildcard arm. A field or variant that
 //! `LusternaLib` lacks, has in addition or has with another type then fails
 //! the Lean build. A new type in `transparent` needs such a function here.
+//!
+//! `Cargo.toml` turns on the features `bincode` and `serde` of
+//! `solana-instruction`, so the stub is built with `new_with_bincode` and
+//! its `serde` impls. No function here uses them: the Lean code that Aeneas
+//! writes for the traits of `serde` does not build.
 //!
 //! Note: This needs to be kept in sync with the solana_instruction stub and
 //! the corresponding Lean models in LusternaLib.
 
 pub mod account_meta;
+pub mod error;
 
 use solana_instruction::{AccountMeta, Instruction};
 use solana_pubkey::Pubkey;

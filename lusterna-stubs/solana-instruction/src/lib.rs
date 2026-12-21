@@ -9,8 +9,12 @@
 //!
 //! The stub has these items of `solana_instruction`:
 //!
-//! - `Instruction`
+//! - `Instruction`, and behind the feature `bincode` its function
+//!   `new_with_bincode`, which has no Lean model
 //! - `account_meta::AccountMeta` with `new` and `new_readonly`
+//! - `error::InstructionError`
+//! - behind the feature `serde`: `Serialize` and `Deserialize` for
+//!   `Instruction`, `AccountMeta` and `InstructionError`
 //!
 //! # Changes
 //!
@@ -25,10 +29,26 @@ use solana_pubkey::Pubkey;
 
 pub mod account_meta;
 pub use account_meta::AccountMeta;
+pub mod error;
 
+#[cfg_attr(
+    feature = "serde",
+    derive(serde_derive::Serialize, serde_derive::Deserialize)
+)]
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Instruction {
     pub program_id: Pubkey,
     pub accounts: Vec<AccountMeta>,
     pub data: Vec<u8>,
+}
+
+impl Instruction {
+    #[cfg(feature = "bincode")]
+    pub fn new_with_bincode<T: serde::Serialize>(
+        _program_id: Pubkey,
+        _data: &T,
+        _accounts: Vec<AccountMeta>,
+    ) -> Self {
+        unimplemented!()
+    }
 }
