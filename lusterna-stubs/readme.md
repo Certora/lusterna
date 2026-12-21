@@ -78,6 +78,16 @@ The following parts of `anchor-spl` are not stubbed. A crate that uses one of th
 
 [`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.
 
+### solana-program-entrypoint
+
+[`solana-program-entrypoint`](solana-program-entrypoint) covers 2.1.0 to 2.3.0.
+
+The following parts of `solana-program-entrypoint` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- The macros `entrypoint_no_alloc!`, `custom_heap_default!` and `custom_panic_default!`.
+- `BumpAllocator`, `ProcessInstruction`, `deserialize` and `deserialize_into`.
+- The constants `SUCCESS`, `NON_DUP_MARKER`, `BPF_ALIGN_OF_U128` and `MAX_PERMITTED_DATA_INCREASE`.
+
 ### solana-program-option
 
 [`solana-program-option`](solana-program-option) covers 0.0.2 to 3.1.0. It is stubbed because the token account and mint types of the SPL stubs have `COption` fields, and a Lean model in `LusternaLib` can only name types of stub crates.

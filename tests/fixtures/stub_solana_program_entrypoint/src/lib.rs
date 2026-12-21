@@ -14,7 +14,7 @@
 //! stub.
 
 use solana_account_info::AccountInfo;
-use solana_program_entrypoint::{entrypoint, ProgramResult};
+use solana_program_entrypoint::{entrypoint, ProgramResult, HEAP_LENGTH, HEAP_START_ADDRESS};
 use solana_program_error::ProgramError;
 use solana_pubkey::Pubkey;
 
@@ -26,6 +26,11 @@ pub fn process_instruction(
     instruction_data: &[u8],
 ) -> ProgramResult {
     require(instruction_data.len() == 1)
+}
+
+/// The first address after the default heap.
+pub fn heap_end() -> u64 {
+    HEAP_START_ADDRESS + HEAP_LENGTH as u64
 }
 
 pub fn require(condition: bool) -> ProgramResult {

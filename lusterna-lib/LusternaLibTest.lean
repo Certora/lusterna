@@ -669,6 +669,20 @@ example (ix : solana_instruction.Instruction) (accounts : Slice solana_account_i
 
 end SolanaInvoke
 
+section SolanaProgramEntrypoint
+open Aeneas Aeneas.Std
+
+/-- `step*` proves that the default heap ends at `0x300008000`. -/
+example :
+    (do
+      let start ← solana_program_entrypoint.HEAP_START_ADDRESS
+      let len ← solana_program_entrypoint.HEAP_LENGTH
+      Result.ok (start.val + len.val))
+      ⦃ r => r = 0x300008000 ⦄ := by
+  step*
+
+end SolanaProgramEntrypoint
+
 section AnchorLang
 open Aeneas
 
