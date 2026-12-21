@@ -38,6 +38,7 @@ public import LusternaLib.SolanaHash
 public import LusternaLib.SolanaSha256Hasher
 public import LusternaLib.SolanaCpi
 public import LusternaLib.SolanaInvoke
+public import LusternaLib.SolanaProgramEntrypoint
 
 /-!
 # LusternaLib
@@ -93,4 +94,6 @@ of the item.
   unchecked forms, `MAX_RETURN_DATA` and `set_return_data`.
 * `LusternaLib.SolanaInvoke`: `solana_invoke::{invoke, invoke_signed}` and
   their unchecked forms.
+* `LusternaLib.SolanaProgramEntrypoint`:
+  `solana_program_entrypoint::{HEAP_START_ADDRESS, HEAP_LENGTH}`.
 -/

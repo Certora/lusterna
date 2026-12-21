@@ -10,6 +10,7 @@
 //!
 //! - `entrypoint!`
 //! - `ProgramResult`
+//! - `HEAP_START_ADDRESS` and `HEAP_LENGTH`
 //!
 //! # Changes
 //!
@@ -19,6 +20,10 @@
 //! - `entrypoint!` expands to nothing.
 
 pub use solana_program_error::ProgramResult;
+
+pub const HEAP_START_ADDRESS: u64 = 0x300000000;
+
+pub const HEAP_LENGTH: usize = 32 * 1024;
 
 #[macro_export]
 macro_rules! entrypoint {

@@ -319,6 +319,7 @@ versions = ">=2.1.0, <4.0.0"
 [[stub]]
 crate = "solana-program-entrypoint"
 versions = ">=2.1.0, <3.0.0"
+lean = "LusternaLib.SolanaProgramEntrypoint"
 
 [[stub]]
 crate = "solana-program"
