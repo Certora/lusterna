@@ -15,9 +15,12 @@
 //!   bytes of the sha256 of `account:<Name>`), `AccountSerialize` and
 //!   `AccountDeserialize`. If the version of this crate is not 0.29 or 0.30,
 //!   `DISCRIMINATOR` is a `&'static [u8]`, and the argument
-//!   `discriminator = <expr>` sets it.
+//!   `discriminator = <expr>` sets it. It also adds the functions
+//!   `try_serialize`, `try_deserialize` and `try_deserialize_unchecked` to
+//!   the struct.
 //! - `#[account(zero_copy)]` adds `Copy`, `ZeroCopy` and the unsafe `Pod` and
-//!   `Zeroable` impls in place of the serde derives.
+//!   `Zeroable` impls in place of the serde derives, and the functions
+//!   `try_deserialize` and `try_deserialize_unchecked`.
 //! - `#[zero_copy]` adds `Copy`, `Clone` and the unsafe `Pod` and `Zeroable`
 //!   impls.
 //! - `declare_id!` decodes the base58 id and emits `ID`, `id` and `check_id`.
@@ -30,8 +33,14 @@
 //!
 //! # Changes
 //!
-//! - The serialize and deserialize impls are the empty stub impls: nothing is
-//!   serialized.
+//! - `try_serialize`, `try_deserialize` and `try_deserialize_unchecked` are
+//!   functions of the struct, where the real macro writes them as methods of
+//!   `AccountSerialize` and `AccountDeserialize`. These traits have no
+//!   methods in the `anchor-lang` stubs, and their impls are empty. A call
+//!   through a type parameter does not compile against the stub.
+//! - `try_deserialize` compares the discriminator as a `&[u8]` in every
+//!   version, where the real macro of 0.29 and 0.30 compares a `&[u8; 8]`
+//!   with a `&[u8]`.
 //! - The `Pod` impls are unsafe, like those of the real `zero_copy(unsafe)`:
 //!   the padding check of the `Pod` derive does not run.
 
@@ -113,6 +122,7 @@ fn account_impls(
     } else {
         quote!()
     };
+    let fns = account_fns(s, zero_copy);
     quote! {
         #derive
         #s
@@ -127,6 +137,74 @@ fn account_impls(
         impl #impl_g anchor_lang::AccountSerialize for #name #ty_g #wh {}
         impl #impl_g anchor_lang::AccountDeserialize for #name #ty_g #wh {}
         #zc
+        #fns
+    }
+}
+
+/// The functions `try_serialize`, `try_deserialize` and
+/// `try_deserialize_unchecked` of the struct `s`, with the bodies that the
+/// real macro gives the methods of `AccountSerialize` and
+/// `AccountDeserialize`. A zero copy struct has no `try_serialize`.
+fn account_fns(s: &syn::ItemStruct, zero_copy: bool) -> proc_macro2::TokenStream {
+    let name = &s.ident;
+    let name_str = name.to_string();
+    let (impl_g, ty_g, wh) = s.generics.split_for_impl();
+    let version = env!("CARGO_PKG_VERSION");
+    // `DISCRIMINATOR` as a `&[u8]`.
+    let disc = if !version.starts_with("0.29.") && !version.starts_with("0.30.") {
+        quote!(<Self as anchor_lang::Discriminator>::DISCRIMINATOR)
+    } else {
+        quote!(&<Self as anchor_lang::Discriminator>::DISCRIMINATOR)
+    };
+    let try_deserialize = quote! {
+        pub fn try_deserialize(buf: &mut &[u8]) -> anchor_lang::Result<Self> {
+            let disc: &[u8] = #disc;
+            if buf.len() < disc.len() {
+                return Err(anchor_lang::error::ErrorCode::AccountDiscriminatorNotFound.into());
+            }
+            let given_disc = &buf[..disc.len()];
+            if disc != given_disc {
+                return Err(anchor_lang::error!(anchor_lang::error::ErrorCode::AccountDiscriminatorMismatch).with_account_name(#name_str));
+            }
+            Self::try_deserialize_unchecked(buf)
+        }
+    };
+    if zero_copy {
+        quote! {
+            impl #impl_g #name #ty_g #wh {
+                #try_deserialize
+
+                pub fn try_deserialize_unchecked(buf: &mut &[u8]) -> anchor_lang::Result<Self> {
+                    let disc: &[u8] = #disc;
+                    let data: &[u8] = &buf[disc.len()..];
+                    let account = anchor_lang::__private::bytemuck::from_bytes(data);
+                    Ok(*account)
+                }
+            }
+        }
+    } else {
+        quote! {
+            impl #impl_g #name #ty_g #wh {
+                pub fn try_serialize<W: std::io::Write>(&self, writer: &mut W) -> anchor_lang::Result<()> {
+                    if writer.write_all(#disc).is_err() {
+                        return Err(anchor_lang::error::ErrorCode::AccountDidNotSerialize.into());
+                    }
+                    if anchor_lang::AnchorSerialize::serialize(self, writer).is_err() {
+                        return Err(anchor_lang::error::ErrorCode::AccountDidNotSerialize.into());
+                    }
+                    Ok(())
+                }
+
+                #try_deserialize
+
+                pub fn try_deserialize_unchecked(buf: &mut &[u8]) -> anchor_lang::Result<Self> {
+                    let disc: &[u8] = #disc;
+                    let mut data: &[u8] = &buf[disc.len()..];
+                    anchor_lang::AnchorDeserialize::deserialize(&mut data)
+                        .map_err(|_| anchor_lang::error::ErrorCode::AccountDidNotDeserialize.into())
+                }
+            }
+        }
     }
 }
 

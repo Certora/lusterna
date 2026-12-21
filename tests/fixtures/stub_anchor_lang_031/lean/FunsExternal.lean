@@ -16,6 +16,13 @@ axiom alloc.vec.VecU8.Insts.CoreIoWriteWrite.flush
     core.io.error.Error) × (alloc.vec.Vec Std.U8))
 
 @[rust_fun
+  "alloc::io::impls::{core::io::write::Write<alloc::vec::Vec<u8>>}::write_all"]
+axiom alloc.vec.VecU8.Insts.CoreIoWriteWrite.write_all
+  (A : Type _) :
+  alloc.vec.Vec Std.U8 → Slice Std.U8 → Result ((core.result.Result Unit
+    core.io.error.Error) × (alloc.vec.Vec Std.U8))
+
+@[rust_fun
   "alloc::io::impls::{core::io::write::Write<alloc::vec::Vec<u8>>}::write"]
 axiom alloc.vec.VecU8.Insts.CoreIoWriteWrite.write
   (A : Type _) :
@@ -94,3 +101,9 @@ axiom solana_pubkey.Pubkey.Insts.BorshSerBorshSerialize.serialize
   {W : Type _} (coreiowriteWriteInst : core.io.write.Write W) :
   solana_pubkey.Pubkey → W → Result ((core.result.Result Unit
     core.io.error.Error) × W)
+
+@[rust_fun "bytemuck::from_bytes"]
+axiom bytemuck.from_bytes
+  {T : Type _} (anybitpatternAnyBitPatternInst :
+  bytemuck.anybitpattern.AnyBitPattern T) :
+  Slice Std.U8 → Result T
