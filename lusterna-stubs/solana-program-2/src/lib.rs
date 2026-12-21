@@ -10,9 +10,10 @@
 //!
 //! The stub has these items of `solana_program`:
 //!
-//! - `account_info`, `clock`, `entrypoint`, `native_token`, `pubkey` and
-//!   `rent`: the stubs of `solana_account_info`, `solana_clock`,
-//!   `solana_program_entrypoint`, `solana_native_token`, `solana_pubkey` and
+//! - `account_info`, `clock`, `entrypoint`, `native_token`,
+//!   `program_option`, `pubkey` and `rent`: the stubs of
+//!   `solana_account_info`, `solana_clock`, `solana_program_entrypoint`,
+//!   `solana_native_token`, `solana_program_option`, `solana_pubkey` and
 //!   `solana_rent`
 //! - `hash::{Hash, ParseHashError, HASH_BYTES, extend_and_hash, hash, hashv,
 //!   Hasher}`
@@ -63,5 +64,5 @@ pub use {
     solana_msg::msg,
     solana_native_token as native_token,
     solana_program_entrypoint::{self as entrypoint, entrypoint},
-    solana_pubkey as pubkey, solana_rent as rent,
+    solana_program_option as program_option, solana_pubkey as pubkey, solana_rent as rent,
 };

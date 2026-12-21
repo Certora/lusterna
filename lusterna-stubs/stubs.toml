@@ -134,6 +134,22 @@ transparent = [
 ]
 
 [[stub]]
+crate = "anchor-spl"
+versions = ">=0.32.0, <0.33.0"
+folder = "anchor/anchor-spl-0.32"
+lean = "LusternaLib.AnchorSpl.V032"
+transparent = [
+  "anchor_spl::token::Transfer",
+  "anchor_spl::token::TransferChecked",
+  "anchor_spl::token::MintTo",
+  "anchor_spl::token::Burn",
+  "anchor_spl::token_2022::Transfer",
+  "anchor_spl::token_2022::TransferChecked",
+  "anchor_spl::token_2022::MintTo",
+  "anchor_spl::token_2022::Burn",
+]
+
+[[stub]]
 crate = "anchor-attribute-access-control"
 versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-attribute-access-control"
@@ -251,6 +267,26 @@ versions = ">=0.0.2, <3.1.1"
 lean = "LusternaLib.SolanaProgramOption"
 transparent = [
   "solana_program_option::COption",
+]
+
+[[stub]]
+crate = "spl-token"
+versions = ">=5.0.0, <9.0.0"
+lean = "LusternaLib.SplToken"
+transparent = [
+  "spl_token::state::Mint",
+  "spl_token::state::Account",
+  "spl_token::state::AccountState",
+]
+
+[[stub]]
+crate = "spl-token-2022"
+versions = ">=4.0.0, <10.0.0"
+lean = "LusternaLib.SplToken2022"
+transparent = [
+  "spl_token_2022::state::Mint",
+  "spl_token_2022::state::Account",
+  "spl_token_2022::state::AccountState",
 ]
 
 [[stub]]

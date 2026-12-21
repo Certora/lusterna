@@ -46,6 +46,7 @@ theorem LusternaLib.SolanaProgram.findProgramAddressBytes_go_bump_le
 structure solana_program.pubkey.Pubkey where
   /-- The key. -/
   key : Solanalib.Runtime.Pubkey
+deriving DecidableEq
 
 /-- `solana_program::pubkey::PubkeyError`. -/
 @[discriminant isize]

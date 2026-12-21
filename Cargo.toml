@@ -29,12 +29,15 @@ members = [
     "lusterna-stubs/solana-sha256-hasher",
     "lusterna-stubs/solana-system-interface",
     "lusterna-stubs/solana-sysvar",
+    "lusterna-stubs/spl-token",
+    "lusterna-stubs/spl-token-2022",
     "lusterna-stubs/uint",
 ]
 exclude = [
     "deps",
     "lusterna-stubs/anchor/anchor-lang-0.31",
     "lusterna-stubs/anchor/anchor-lang-0.32",
+    "lusterna-stubs/anchor/anchor-spl-0.32",
     "lusterna-stubs/solana-program-2",
 ]
 

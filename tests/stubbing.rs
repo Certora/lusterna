@@ -73,6 +73,16 @@ fn stub_solana_program_option() {
 }
 
 #[test]
+fn stub_spl_token() {
+    stub_fixture("stub_spl_token");
+}
+
+#[test]
+fn stub_spl_token_2022() {
+    stub_fixture("stub_spl_token_2022");
+}
+
+#[test]
 fn stub_solana_hash() {
     stub_fixture("stub_solana_hash");
 }
@@ -125,6 +135,11 @@ fn stub_anchor_lang_031() {
 #[test]
 fn stub_anchor_lang_032() {
     stub_fixture("stub_anchor_lang_032");
+}
+
+#[test]
+fn stub_anchor_spl_032() {
+    stub_fixture("stub_anchor_spl_032");
 }
 
 /// Tests the fixture `name`.

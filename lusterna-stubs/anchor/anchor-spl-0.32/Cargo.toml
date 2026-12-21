@@ -1,0 +1,31 @@
+[package]
+name = "anchor-spl"
+version = "0.32.1"
+edition = "2021"
+description = "Stub of anchor-spl, from lusterna-stubs"
+
+[lib]
+doctest = false
+
+[features]
+anchor-debug = []
+associated_token = []
+default = ["associated_token", "mint", "token", "token_2022", "token_2022_extensions"]
+devnet = []
+governance = []
+idl-build = []
+memo = []
+metadata = []
+mint = []
+stake = []
+token = []
+token_2022 = []
+token_2022_extensions = []
+
+# Path dependencies, so the stub always builds against the sibling stubs.
+# `stubs::copy` keeps the folder layout, so the paths also hold in the copy
+# under `lusterna/stubs/`.
+[dependencies]
+anchor-lang = { path = "../anchor-lang-0.32" }
+spl-token = { path = "../../spl-token" }
+spl-token-2022 = { path = "../../spl-token-2022" }

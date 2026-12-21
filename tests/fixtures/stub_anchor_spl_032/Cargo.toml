@@ -1,0 +1,10 @@
+[package]
+name = "stub_anchor_spl_032"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+anchor-lang = "=0.32.1"
+anchor-spl = "=0.32.1"
+
+[workspace]

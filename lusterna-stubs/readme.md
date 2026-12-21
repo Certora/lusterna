@@ -62,6 +62,18 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 - `prelude::borsh`, before 0.32.
 - In 0.32, the modules `feature`, `program_memory`, `program_option`, `program_pack` and `bpf_loader_upgradeable` of `anchor_lang::solana_program`, `log::sol_log`, `log::sol_log_data`, `instruction::get_stack_height`, and every module of `sysvar` except `clock` and `rent`.
 
+### anchor-spl
+
+[`anchor/anchor-spl-0.32`](anchor/anchor-spl-0.32) covers 0.32, on top of the `anchor-lang` 0.32 stub and the `spl-token` and `spl-token-2022` stubs. The versions before 0.32 have no stub.
+
+The following parts of `anchor-spl` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- The modules `associated_token`, `governance`, `memo`, `metadata`, `mint`, `stake` and `token_2022_extensions`.
+- The functions of `token` and of `token_2022` other than `transfer`, `transfer_checked`, `mint_to` and `burn`, with their accounts structs, and the module `token::accessor`.
+- `token_interface::{ExtensionsVec, find_mint_account_size, get_mint_extension_data}`.
+- `try_deserialize` and `try_deserialize_unchecked` of `TokenAccount` and `Mint`, in `token` and in `token_interface`.
+- A build without the default feature `token`, or without both `token_2022` and `token_2022_extensions`: the stub needs `spl-token` and `spl-token-2022` in the `Cargo.lock`.
+
 ### solana-invoke
 
 [`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.
@@ -75,3 +87,23 @@ The following parts of `solana-program-option` are not stubbed. A crate that use
 - The methods of `COption` that take a closure, such as `map` and `and_then`.
 - The methods of `COption` with a reference inside a `COption` or a returned reference: `as_ref`, `as_mut`, `as_deref`, `as_deref_mut`, `copied`, `cloned` and `get_or_insert`, and the two `From` impls for `COption<&T>` and `COption<&mut T>`.
 - The `PartialOrd`, `Ord` and `Hash` impls of `COption`.
+
+### spl-token
+
+[`spl-token`](spl-token) covers 5.0.0 to 8.0.0. The versions up to 4.0.3 depend on `solana-program` 1.x, and 9.0.0 re-exports the types from `spl-token-interface`; they have no stub. A crate on 5.0.0 to 7.0.0 must lock `solana-program` 2.2 or later, the versions the `solana-program` stub covers.
+
+The stub has the program id and `state::{Mint, Account, AccountState}`. The following parts of `spl-token` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- The `Pack`, `IsInitialized` and `GenericTokenAccount` impls of `Mint` and `Account`, and the conversion from `u8` to `AccountState`.
+- `state::Multisig`.
+- Every module other than `state`, among them `instruction`, `error` and `native_mint`.
+
+### spl-token-2022
+
+[`spl-token-2022`](spl-token-2022) covers 4.0.0 to 9.0.0. The versions up to 3.0.5 depend on `solana-program` 1.x, and the versions from 10.0.0 on re-export the types from `spl-token-2022-interface`; they have no stub. A crate on 4.0.0 to 7.0.0 must lock `solana-program` 2.2 or later, the versions the `solana-program` stub covers.
+
+The stub has the program id and `state::{Mint, Account, AccountState}`. The following parts of `spl-token-2022` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- The `Pack`, `IsInitialized`, `GenericTokenAccount` and `PackedSizeOf` impls of `Mint` and `Account`, and the conversions between `AccountState` and `u8`.
+- `state::Multisig`.
+- Every module other than `state`, among them `instruction`, `extension`, `error` and `native_mint`.
