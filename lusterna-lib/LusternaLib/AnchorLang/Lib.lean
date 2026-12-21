@@ -58,6 +58,15 @@ structure anchor_lang.Owner (Self : Type _) where
 structure anchor_lang.Owners (Self : Type _) where
   owners : Result (Slice solana_program.pubkey.Pubkey)
 
+/-- `anchor_lang::Space`. -/
+structure anchor_lang.Space (Self : Type _) where
+  INIT_SPACE : Result Std.Usize
+
+/-- `anchor_lang::__private::max`. -/
+@[simp, step_simps]
+def anchor_lang.__private.max (a b : Std.Usize) : Result Std.Usize :=
+  .ok (if a < b then b else a)
+
 /-- The body of the default `Lamports::get_lamports`, with the `AsRef`
 supertrait instance of `Lamports`. Not a Rust item: the default of the field
 `get_lamports` and `get_lamports.default` are defined from it.

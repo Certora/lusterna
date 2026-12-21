@@ -90,13 +90,14 @@ A theorem about a crate that uses the stubs does not cover the following:
 
 `AnchorSerialize` and `AnchorDeserialize` are the traits of the real `borsh` crate, and `prelude::borsh` is the real `borsh` crate. Their derives are those of the `anchor-derive-serde` stub, which emits the impls of the real derives without the `where` clauses on types that name no type parameter: Aeneas does not translate an impl with such a clause unless a function uses the impl. `borsh` has no Lean models yet. Lean models for `borsh` are planned. Until then, the translation of a crate declares each `borsh` function it uses as an axiom, and also `From<std::io::Error> for Error` and the `borsh` impls of `Pubkey`.
 
+`#[derive(InitSpace)]` is the derive of the real `anchor-derive-space` crate.
+
 The `anchor-attribute-*` and `anchor-derive-*` stubs are shared by all four versions.
 
 The crate doc comment in the `lib.rs` of each stub lists the stubbed items under `# Items`, and the items that differ from the real crate in more than their body under `# Changes`.
 
 The following parts of `anchor-lang` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
-- `#[derive(InitSpace)]` and the trait `Space` with `INIT_SPACE`.
 - The trait `Event`.
 - `declare_program!` (from 0.30) and the `#[interface]` attribute.
 - `ProgramData` and `UpgradeableLoaderState`.

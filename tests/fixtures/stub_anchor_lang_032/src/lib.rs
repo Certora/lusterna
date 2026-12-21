@@ -304,6 +304,43 @@ pub struct Idle {
     pub owner: Pubkey,
 }
 
+/// A struct with the derive `InitSpace`.
+#[derive(InitSpace)]
+pub struct Profile {
+    pub owner: Pubkey,
+    pub level: u64,
+    #[max_len(10)]
+    pub name: String,
+    #[max_len(4)]
+    pub scores: Vec<u16>,
+    pub flags: [bool; 3],
+    pub referrer: Option<Pubkey>,
+    pub tier: Tier,
+}
+
+/// An enum with the derive `InitSpace`.
+#[derive(InitSpace)]
+pub enum Tier {
+    Free,
+    Trial(u8),
+    Paid { since: i64, months: u32 },
+}
+
+/// The size of a `Profile` account with its discriminator.
+pub fn profile_space() -> usize {
+    8 + Profile::INIT_SPACE
+}
+
+/// `INIT_SPACE` of a type parameter.
+pub fn init_space<T: Space>() -> usize {
+    T::INIT_SPACE
+}
+
+/// The larger of two sizes.
+pub fn larger_space(a: usize, b: usize) -> usize {
+    anchor_lang::__private::max(a, b)
+}
+
 /// A struct with the derives of `prelude::borsh`.
 #[derive(borsh::BorshSerialize, borsh::BorshDeserialize)]
 pub struct Point {

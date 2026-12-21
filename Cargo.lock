@@ -99,6 +99,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "anchor-derive-space"
+version = "0.30.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "dd2e158f56d47275b43ae33724a791b33779663cae46ea526e830eaba8e64653"
+dependencies = [
+ "proc-macro2",
+ "quote",
+ "syn 1.0.109",
+]
+
+[[package]]
 name = "anchor-lang"
 version = "0.29.0"
 dependencies = [
@@ -110,6 +121,7 @@ dependencies = [
  "anchor-attribute-program",
  "anchor-derive-accounts",
  "anchor-derive-serde",
+ "anchor-derive-space",
  "borsh 0.10.4",
  "bytemuck",
  "solana-program",

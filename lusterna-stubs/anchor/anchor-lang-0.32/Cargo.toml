@@ -29,6 +29,7 @@ anchor-attribute-event = { path = "../anchor-attribute-event" }
 anchor-attribute-program = { path = "../anchor-attribute-program" }
 anchor-derive-accounts = { path = "../anchor-derive-accounts" }
 anchor-derive-serde = { path = "../anchor-derive-serde" }
+anchor-derive-space = ">=0.32.0, <0.33.0"
 borsh = "0.10.3"
 bytemuck = "1"
 solana-account-info = { path = "../../solana-account-info" }
