@@ -1,4 +1,8 @@
 #[cfg(feature = "std")]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde_derive::Serialize, serde_derive::Deserialize)
+)]
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub enum InstructionError {
     GenericError,

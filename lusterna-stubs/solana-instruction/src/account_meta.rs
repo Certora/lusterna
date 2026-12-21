@@ -1,6 +1,10 @@
 use solana_pubkey::Pubkey;
 
 #[repr(C)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde_derive::Serialize, serde_derive::Deserialize)
+)]
 #[derive(Debug, Default, PartialEq, Eq, Clone)]
 pub struct AccountMeta {
     pub pubkey: Pubkey,

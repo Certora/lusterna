@@ -18,6 +18,11 @@
 //! `LusternaLib` lacks, has in addition or has with another type then fails
 //! the Lean build. A new type in `transparent` needs such a function here.
 //!
+//! `Cargo.toml` turns on the features `bincode` and `serde` of
+//! `solana-instruction`, so the stub is built with `new_with_bincode` and
+//! its `serde` impls. No function here uses them: the Lean code that Aeneas
+//! writes for the traits of `serde` does not build.
+//!
 //! Note: This needs to be kept in sync with the solana_instruction stub and
 //! the corresponding Lean models in LusternaLib.
 

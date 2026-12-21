@@ -78,12 +78,14 @@ The following parts of `anchor-spl` are not stubbed. A crate that uses one of th
 
 [`solana-instruction`](solana-instruction) covers 2.1.0 to 2.3.3.
 
+`Instruction::new_with_bincode`, behind the feature `bincode`, and the `serde` impls, behind the feature `serde`, are there for the dependencies of a crate that need them. A crate that calls them itself fails in the *Translate* stage: the Lean code that Aeneas writes for the traits of `serde` does not build.
+
 The following parts of `solana-instruction` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
-- `Instruction::new_with_borsh`, `Instruction::new_with_bincode` and `Instruction::new_with_bytes`.
+- `Instruction::new_with_borsh` and `Instruction::new_with_bytes`.
 - `ProcessedSiblingInstruction`, `BorrowedAccountMeta`, `BorrowedInstruction`, `TRANSACTION_LEVEL_STACK_HEIGHT` and the module `syscalls`.
 - In `error`: the `u64` constants, `LamportsError`, and the impls `Display`, `Error`, `From<T: ToPrimitive>` and `From<LamportsError>` of `InstructionError`.
-- The derives behind the features `serde` and `frozen-abi`.
+- The derives behind the feature `frozen-abi`.
 
 ### solana-invoke
 

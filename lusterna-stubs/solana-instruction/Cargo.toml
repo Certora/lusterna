@@ -8,11 +8,11 @@ description = "Stub of solana-instruction, from lusterna-stubs"
 doctest = false
 
 [features]
-bincode = []
+bincode = ["dep:serde"]
 borsh = []
 default = ["std"]
 frozen-abi = []
-serde = []
+serde = ["dep:serde", "dep:serde_derive", "solana-pubkey/serde"]
 std = []
 syscalls = []
 
@@ -20,4 +20,6 @@ syscalls = []
 # `stubs::copy` keeps the folder layout, so the paths also hold in the copy
 # under `lusterna/stubs/`.
 [dependencies]
+serde = { version = "1.0.213", optional = true }
+serde_derive = { version = "1.0.213", optional = true }
 solana-pubkey = { path = "../solana-pubkey" }
