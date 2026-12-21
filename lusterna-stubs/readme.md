@@ -38,6 +38,23 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 
 ## Testing Stubs
 
+## Limitations
+
+A crate with one of the following does not get through the *Translate* stage:
+
+- A generic type with `#[derive(BorshDeserialize)]` or `#[derive(AnchorDeserialize)]`, when a translated function deserializes it.
+- A generic type with a hand-written impl of `BorshDeserialize` or `AnchorDeserialize` that does not define `deserialize`, when a translated function deserializes it.
+- A type with `#[derive(BorshSerialize)]` or `#[derive(BorshDeserialize)]` of `borsh` 0.10, when the verification scope is the whole crate or the module of the type and no translated function serializes or deserializes it. The Anchor derives do not have this limitation.
+- A call to `try_serialize`, `try_deserialize` or `try_deserialize_unchecked` on a type with `#[account]`.
+- `anchor-lang` 0.29 or 0.30 with `borsh` 0.9 in the `Cargo.lock` of the crate.
+- `anchor-spl` before 0.32, and `spl-token` or `spl-token-2022` built on `solana-program` 1.x.
+- A program written with `pinocchio`.
+- An item that the section of its crate in [Stub Details](#stub-details) lists as not stubbed.
+
+A crate that gets through the *Translate* stage has this limitation:
+
+- No property about serialized data can be proved: `borsh` has no Lean models, so the result of every `borsh` function is unknown.
+
 ## Stub Details
 
 ### Anchor
@@ -48,9 +65,9 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 - [`anchor/anchor-lang-0.31`](anchor/anchor-lang-0.31) for 0.31, on top of the `solana-program` 2.x stub.
 - [`anchor/anchor-lang-0.32`](anchor/anchor-lang-0.32) for 0.32, on top of the stubs of the split `solana-*` crates. It uses the Lean models of 0.31.
 
-In 0.31 and 0.32, `AnchorSerialize` and `AnchorDeserialize` are the traits of the real `borsh` crate, their derives are those of the real `anchor-derive-serde` crate, and `prelude::borsh` is the real `borsh` crate. `borsh` has no Lean models yet. Lean models for `borsh` are planned. Until then, the translation of a crate declares each `borsh` function it uses as an axiom, and also `From<std::io::Error> for Error` and the `borsh` impls of `Pubkey`.
+`AnchorSerialize` and `AnchorDeserialize` are the traits of the real `borsh` crate, and `prelude::borsh` is the real `borsh` crate. Their derives are those of the `anchor-derive-serde` stub, which emits the impls of the real derives without the `where` clauses on types that name no type parameter: Aeneas does not translate an impl with such a clause unless a function uses the impl. `borsh` has no Lean models yet. Lean models for `borsh` are planned. Until then, the translation of a crate declares each `borsh` function it uses as an axiom, and also `From<std::io::Error> for Error` and the `borsh` impls of `Pubkey`.
 
-The `anchor-attribute-*` stubs and the `anchor-derive-accounts` stub are shared by all four versions. The `anchor-derive-serde` stub is for 0.29 and 0.30.
+The `anchor-attribute-*` and `anchor-derive-*` stubs are shared by all four versions.
 
 The crate doc comment in the `lib.rs` of each stub lists the stubbed items under `# Items`, and the items that differ from the real crate in more than their body under `# Changes`.
 
@@ -61,8 +78,8 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 - `declare_program!` (from 0.30) and the `#[interface]` attribute.
 - `ProgramData` and `UpgradeableLoaderState`.
 - `LazyAccount` and `#[derive(Lazy)]` (from 0.31).
-- `prelude::borsh`, before 0.31.
-- In 0.31 and 0.32, a function that is generic over `T: InstructionData` and serializes a `T`: `InstructionData` has no supertrait `AnchorSerialize`.
+- In 0.29 and 0.30, a `Cargo.lock` with `anchor-lang` on `borsh` 0.9: the stub is built on `borsh` 0.10.
+- A function that is generic over `T: InstructionData` and serializes a `T`: `InstructionData` has no supertrait `AnchorSerialize`.
 - In 0.32, the modules `feature`, `program_memory`, `program_option`, `program_pack` and `bpf_loader_upgradeable` of `anchor_lang::solana_program`, `log::sol_log`, `log::sol_log_data`, `instruction::get_stack_height`, and every module of `sysvar` except `clock` and `rent`.
 
 ### anchor-spl

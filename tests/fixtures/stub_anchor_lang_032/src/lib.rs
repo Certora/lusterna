@@ -296,6 +296,14 @@ pub fn decode_settings(mut data: &[u8]) -> Result<Settings> {
     Ok(settings)
 }
 
+/// An account type whose `AnchorSerialize` and `AnchorDeserialize` impls no
+/// function uses.
+#[account]
+pub struct Idle {
+    pub flag: bool,
+    pub owner: Pubkey,
+}
+
 /// A struct with the derives of `prelude::borsh`.
 #[derive(borsh::BorshSerialize, borsh::BorshDeserialize)]
 pub struct Point {

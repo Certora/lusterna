@@ -92,8 +92,10 @@ dependencies = [
 name = "anchor-derive-serde"
 version = "0.29.0"
 dependencies = [
+ "borsh-derive-internal 0.10.4",
+ "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 1.0.109",
 ]
 
 [[package]]
@@ -108,6 +110,7 @@ dependencies = [
  "anchor-attribute-program",
  "anchor-derive-accounts",
  "anchor-derive-serde",
+ "borsh 0.10.4",
  "bytemuck",
  "solana-program",
 ]

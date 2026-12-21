@@ -141,6 +141,17 @@ axiom alloc.vec.Vec.Insts.BorshSerBorshSerialize.serialize
     core.io.error.Error) × W)
 
 @[rust_fun
+  "borsh::de::{borsh::de::BorshDeserialize<bool>}::deserialize_reader"]
+axiom Bool.Insts.BorshDeBorshDeserialize.deserialize_reader
+  {R : Type _} (allocioreadReadInst : alloc.io.read.Read R) :
+  R → Result ((core.result.Result Bool core.io.error.Error) × R)
+
+@[rust_fun "borsh::ser::{borsh::ser::BorshSerialize<bool>}::serialize"]
+axiom Bool.Insts.BorshSerBorshSerialize.serialize
+  {W : Type _} (coreiowriteWriteInst : core.io.write.Write W) :
+  Bool → W → Result ((core.result.Result Unit core.io.error.Error) × W)
+
+@[rust_fun
   "anchor_lang::error::{core::convert::From<anchor_lang::error::Error, core::io::error::Error>}::from"]
 axiom anchor_lang.error.Error.Insts.CoreConvertFromError.from
   : core.io.error.Error → Result anchor_lang.error.Error

@@ -50,12 +50,6 @@ structure anchor_lang.AccountSerialize (Self : Type _) where
 /-- `anchor_lang::AccountDeserialize`. -/
 structure anchor_lang.AccountDeserialize (Self : Type _) where
 
-/-- `anchor_lang::AnchorSerialize`. -/
-structure anchor_lang.AnchorSerialize (Self : Type _) where
-
-/-- `anchor_lang::AnchorDeserialize`. -/
-structure anchor_lang.AnchorDeserialize (Self : Type _) where
-
 /-- `anchor_lang::Owner`. -/
 structure anchor_lang.Owner (Self : Type _) where
   owner : Result solana_program.pubkey.Pubkey

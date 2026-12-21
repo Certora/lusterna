@@ -4,7 +4,9 @@
 //! The test runs translate setup on this crate, runs `lusterna/extract.sh`
 //! and builds the Lean code. The Lean code builds only if
 //! `LusternaLib.AnchorLang.V030` defines every `anchor_lang` item that this
-//! crate uses, with the type that Aeneas expects.
+//! crate uses, with the type that Aeneas expects. `lean/FunsExternal.lean`
+//! and `lean/TypesExternal.lean` declare the items of the real `borsh` and of
+//! `std::io` that this crate uses.
 //!
 //! `tests/fixtures/stub_anchor_lang` uses the items that the stub has in
 //! every version. This crate uses the items that the stub has only at 0.30,
@@ -55,6 +57,34 @@ pub struct Vault {
 
 pub fn vault_amount(vault: &Account<Vault>) -> u64 {
     vault.amount
+}
+
+/// Appends the encoded vault to the vector.
+pub fn encode_vault(vault: &Vault, out: &mut Vec<u8>) -> Result<()> {
+    AnchorSerialize::serialize(vault, out)?;
+    Ok(())
+}
+
+/// Decodes a vault from the start of the bytes.
+pub fn decode_vault(mut data: &[u8]) -> Result<Vault> {
+    let vault: Vault = AnchorDeserialize::deserialize(&mut data)?;
+    Ok(vault)
+}
+
+/// An account type whose `AnchorSerialize` and `AnchorDeserialize` impls no
+/// function uses.
+#[account]
+pub struct Idle {
+    pub flag: bool,
+    pub owner: Pubkey,
+}
+
+/// An enum whose `AnchorSerialize` and `AnchorDeserialize` impls no function
+/// uses.
+#[derive(AnchorSerialize, AnchorDeserialize)]
+pub enum Kind {
+    Empty,
+    Sized(u32),
 }
 
 #[program]

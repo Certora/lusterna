@@ -12,5 +12,7 @@ idl-build = []
 lazy-account = []
 
 [dependencies]
+borsh-derive-internal = "0.10.3"
+proc-macro2 = "1"
 quote = "1"
-syn = { version = "2", features = ["full"] }
+syn = { version = "1", features = ["full"] }

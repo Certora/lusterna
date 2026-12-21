@@ -19,7 +19,7 @@
 //!   `Discriminator`, `ZeroCopy` and `InstructionData`
 //! - `AnchorSerialize` and `AnchorDeserialize`, the traits `BorshSerialize`
 //!   and `BorshDeserialize` of the real `borsh` crate, with the derives of
-//!   the real `anchor-derive-serde` crate
+//!   the `anchor-derive-serde` stub
 //! - the trait `Lamports` with `get_lamports`, `add_lamports` and
 //!   `sub_lamports`, for every `AsRef<AccountInfo>` type
 //! - `__private::bytemuck`, the `bytemuck` crate

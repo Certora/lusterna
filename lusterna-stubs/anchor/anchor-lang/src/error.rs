@@ -163,6 +163,12 @@ impl From<ProgramErrorWithOrigin> for Error {
     }
 }
 
+impl From<borsh::maybestd::io::Error> for Error {
+    fn from(_error: borsh::maybestd::io::Error) -> Self {
+        unimplemented!()
+    }
+}
+
 #[cfg(anchor_0_30)]
 impl From<std::num::TryFromIntError> for Error {
     fn from(_e: std::num::TryFromIntError) -> Self {

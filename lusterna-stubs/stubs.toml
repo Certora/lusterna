@@ -186,7 +186,7 @@ folder = "anchor/anchor-derive-accounts"
 
 [[stub]]
 crate = "anchor-derive-serde"
-versions = ">=0.29.0, <0.31.0"
+versions = ">=0.29.0, <0.33.0"
 folder = "anchor/anchor-derive-serde"
 
 [[stub]]
