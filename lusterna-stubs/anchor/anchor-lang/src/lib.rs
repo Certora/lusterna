@@ -36,7 +36,9 @@
 //!   the `anchor-derive-serde` stub
 //! - the trait `Lamports` with `get_lamports`, `add_lamports` and
 //!   `sub_lamports`, for every `AsRef<AccountInfo>` type
-//! - `__private::bytemuck`, the `bytemuck` crate
+//! - the trait `Space` with `INIT_SPACE`, with `#[derive(InitSpace)]` of the
+//!   real `anchor-derive-space` crate
+//! - `__private::bytemuck`, the `bytemuck` crate, and `__private::max`
 //! - `accounts::account_loader::AccountLoader` with `load`, `load_mut`,
 //!   `load_init`, `Key` and `AsRef<AccountInfo>`
 //! - `context::Context` with `new`, and `context::CpiContext` with `new`,
@@ -125,6 +127,7 @@ pub use anchor_attribute_event::{emit, emit_cpi, event, event_cpi};
 pub use anchor_attribute_program::program;
 pub use anchor_derive_accounts::Accounts;
 pub use anchor_derive_serde::{AnchorDeserialize, AnchorSerialize};
+pub use anchor_derive_space::InitSpace;
 pub use borsh::de::BorshDeserialize as AnchorDeserialize;
 pub use borsh::ser::BorshSerialize as AnchorSerialize;
 pub use solana_program;
@@ -227,8 +230,16 @@ pub trait ZeroCopy: Discriminator + Copy + Clone {}
 
 pub trait InstructionData: Discriminator {}
 
+pub trait Space {
+    const INIT_SPACE: usize;
+}
+
 pub mod __private {
     pub use bytemuck;
+
+    pub const fn max(a: usize, b: usize) -> usize {
+        [a, b][(a < b) as usize]
+    }
 }
 
 /// Returns with the error if the invariant does not hold.
@@ -388,8 +399,8 @@ pub mod prelude {
         emit, emit_cpi, err, error, error::*, error_code, event, event_cpi, program, require,
         require_eq, require_gt, require_gte, require_keys_eq, require_keys_neq, require_neq,
         source, system_program::System, zero_copy, AccountDeserialize, AccountSerialize,
-        Accounts, AccountsClose, AccountsExit, AnchorDeserialize, AnchorSerialize, Bumps, Id, Key, Lamports, Owner, Result,
-        ToAccountInfo, ToAccountInfos, ToAccountMetas,
+        Accounts, AccountsClose, AccountsExit, AnchorDeserialize, AnchorSerialize, Bumps, Id, InitSpace, Key, Lamports, Owner, Result,
+        Space, ToAccountInfo, ToAccountInfos, ToAccountMetas,
     };
     pub use solana_program::{
         account_info::{next_account_info, AccountInfo},

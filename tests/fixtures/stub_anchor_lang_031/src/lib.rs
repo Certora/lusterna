@@ -303,3 +303,40 @@ pub fn decode_wide(data: &[u8]) -> Option<Wide> {
 pub fn encode_wide(wide: &Wide) -> Option<Vec<u8>> {
     borsh::BorshSerialize::try_to_vec(wide).ok()
 }
+
+/// A struct with the derive `InitSpace`.
+#[derive(InitSpace)]
+pub struct Profile {
+    pub owner: Pubkey,
+    pub level: u64,
+    #[max_len(10)]
+    pub name: String,
+    #[max_len(4)]
+    pub scores: Vec<u16>,
+    pub flags: [bool; 3],
+    pub referrer: Option<Pubkey>,
+    pub tier: Tier,
+}
+
+/// An enum with the derive `InitSpace`.
+#[derive(InitSpace)]
+pub enum Tier {
+    Free,
+    Trial(u8),
+    Paid { since: i64, months: u32 },
+}
+
+/// The size of a `Profile` account with its discriminator.
+pub fn profile_space() -> usize {
+    8 + Profile::INIT_SPACE
+}
+
+/// `INIT_SPACE` of a type parameter.
+pub fn init_space<T: Space>() -> usize {
+    T::INIT_SPACE
+}
+
+/// The larger of two sizes.
+pub fn larger_space(a: usize, b: usize) -> usize {
+    anchor_lang::__private::max(a, b)
+}
