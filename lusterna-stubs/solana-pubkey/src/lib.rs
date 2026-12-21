@@ -18,6 +18,8 @@
 //! - behind the feature `borsh`: `BorshSerialize` and `BorshDeserialize` of
 //!   borsh 1 and of borsh 0.10 for `Pubkey`. They have no Lean model.
 //! - behind the feature `bytemuck`: `Pod` and `Zeroable` for `Pubkey`
+//! - behind the feature `serde`: `Serialize` and `Deserialize` for `Pubkey`,
+//!   and `Serialize` for `PubkeyError` and `ParsePubkeyError`
 //! - `PubkeyError` and `ParsePubkeyError`
 //! - `declare_id!` and `pubkey!`
 //!
@@ -40,6 +42,10 @@
 #[cfg_attr(
     feature = "bytemuck",
     derive(bytemuck_derive::Pod, bytemuck_derive::Zeroable)
+)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde_derive::Deserialize, serde_derive::Serialize)
 )]
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Pubkey(pub(crate) [u8; 32]);
@@ -110,6 +116,7 @@ impl borsh0_10::ser::BorshSerialize for Pubkey {
     }
 }
 
+#[cfg_attr(feature = "serde", derive(serde_derive::Serialize))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PubkeyError {
     MaxSeedLengthExceeded,
@@ -117,6 +124,7 @@ pub enum PubkeyError {
     IllegalOwner,
 }
 
+#[cfg_attr(feature = "serde", derive(serde_derive::Serialize))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParsePubkeyError {
     WrongSize,

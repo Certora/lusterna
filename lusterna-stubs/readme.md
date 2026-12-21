@@ -102,13 +102,13 @@ The following parts of `solana-program-option` are not stubbed. A crate that use
 
 [`solana-pubkey`](solana-pubkey) covers 2.1.0 to 2.4.0.
 
-The borsh impls of `Pubkey`, behind the feature `borsh`, have no Lean model: `LusternaLib` cannot name `std::io::Write`, `std::io::Read` and `std::io::Error`. The *Translate* stage declares them as axioms, as it does for the functions of `borsh` itself.
+The borsh impls of `Pubkey`, behind the feature `borsh`, have no Lean model: `LusternaLib` cannot name `std::io::Write`, `std::io::Read` and `std::io::Error`. The *Translate* stage declares them as axioms, as it does for the functions of `borsh` itself. The `serde` impls, behind the feature `serde`, are there for the dependencies of a crate that need them. A crate that calls them itself fails in the *Translate* stage: the Lean code that Aeneas writes for the traits of `serde` does not build.
 
 The following parts of `solana-pubkey` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
 - The methods `new_unique`, `create_with_seed`, `as_array`, `is_on_curve` and `log` of `Pubkey`.
 - The impls `TryFrom<&[u8]>`, `TryFrom<Vec<u8>>`, `TryFrom<&str>`, `From<&Pubkey>`, `AsMut<[u8]>`, `Display` and `Sanitize` of `Pubkey`.
-- The impls behind the feature `serde`, and the `BorshSchema` impls behind `borsh`.
+- The `BorshSchema` impls behind the feature `borsh`.
 - The impls `From<u64>`, `ToPrimitive`, `FromPrimitive`, `DecodeError`, `Display` and `Error` of `PubkeyError` and `ParsePubkeyError`, and `From<Infallible>` of `ParsePubkeyError`.
 - `declare_deprecated_id!`, `bytes_are_curve_point`, `new_rand`, the constants `PUBKEY_BYTES`, `MAX_SEED_LEN` and `MAX_SEEDS`, and the module `syscalls`.
 

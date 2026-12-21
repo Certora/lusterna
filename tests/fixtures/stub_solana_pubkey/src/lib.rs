@@ -13,6 +13,10 @@
 //! items of the real `borsh` crates, of `bytemuck` and of `std::io` that this
 //! crate uses.
 //!
+//! `Cargo.toml` turns on the feature `serde` of `solana-pubkey`, so the stub
+//! is built with its `serde` impls. No function here uses them: the Lean
+//! code that Aeneas writes for the traits of `serde` does not build.
+//!
 //! The crate also checks that the types in `LusternaLib` match the types of
 //! the stub. For that, it matches each enum that is in `transparent` of
 //! `lusterna-stubs/stubs.toml` on all variants without a wildcard arm. A

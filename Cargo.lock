@@ -1239,6 +1239,8 @@ dependencies = [
  "bytemuck",
  "bytemuck_derive",
  "five8_const",
+ "serde",
+ "serde_derive",
 ]
 
 [[package]]
