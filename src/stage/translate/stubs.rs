@@ -132,7 +132,8 @@ impl Stub {
     }
 
     /// The names of the crates in `[dependencies]` of the `Cargo.toml` of the
-    /// stub crate.
+    /// stub crate that have a `path`. These are the other stub crates that
+    /// the stub crate builds against.
     fn dependencies(&self) -> Vec<String> {
         let manifest = self.dir().join("Cargo.toml");
         let doc: toml_edit::DocumentMut = fs::read_to_string(&manifest)
@@ -144,6 +145,7 @@ impl Stub {
         };
         dependencies
             .iter()
+            .filter(|(_, dependency)| dependency.get("path").is_some())
             .map(|(name, _)| name.to_owned())
             .collect()
     }

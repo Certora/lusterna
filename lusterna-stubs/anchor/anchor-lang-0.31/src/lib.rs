@@ -15,9 +15,11 @@
 //!
 //! - `Result`, and the traits `Accounts`, `AccountsExit`, `Bumps`, `Id`,
 //!   `Ids`, `Key`, `ToAccountInfo`, `ToAccountInfos` and `ToAccountMetas`
-//! - the traits `AccountSerialize`, `AccountDeserialize`, `AnchorSerialize`,
-//!   `AnchorDeserialize`, `Owner`, `Owners`, `Discriminator`, `ZeroCopy` and
-//!   `InstructionData`
+//! - the traits `AccountSerialize`, `AccountDeserialize`, `Owner`, `Owners`,
+//!   `Discriminator`, `ZeroCopy` and `InstructionData`
+//! - `AnchorSerialize` and `AnchorDeserialize`, the traits `BorshSerialize`
+//!   and `BorshDeserialize` of the real `borsh` crate, with the derives of
+//!   the real `anchor-derive-serde` crate
 //! - the trait `Lamports` with `get_lamports`, `add_lamports` and
 //!   `sub_lamports`, for every `AsRef<AccountInfo>` type
 //! - `__private::bytemuck`, the `bytemuck` crate
@@ -48,14 +50,14 @@
 //! - `Clone` and `Debug` for these account types and for `System`, as far as
 //!   the real crate has them
 //! - `Key` for `AccountInfo` and for `Pubkey`
-//! - the error types of `error`, with `ErrorCode`, `ERROR_CODE_OFFSET` and
-//!   `From<Error> for ProgramError`
+//! - the error types of `error`, with `ErrorCode`, `ERROR_CODE_OFFSET`,
+//!   `From<Error> for ProgramError` and `From<std::io::Error> for Error`
 //! - the macros `require!`, `require_eq!`, `require_neq!`, `require_gt!`,
 //!   `require_gte!`, `require_keys_eq!`, `require_keys_neq!`, `err!`, `error!`
 //!   and `source!`
 //! - the macros of the `anchor-attribute-*` and `anchor-derive-*` stubs
 //! - the re-export `solana_program`, of the `solana-program` stub
-//! - `prelude`, with the items above
+//! - `prelude`, with the items above and `borsh`, the real crate
 //!
 //! # Changes
 //!
@@ -66,11 +68,12 @@
 //!   not implement them.
 //! - No account type overrides `AccountsExit::exit`.
 //! - `Bumps` does not bound the bumps type by `Debug`.
-//! - `AnchorSerialize` and `AnchorDeserialize` are traits of this crate
-//!   without methods, not the borsh traits, and their derives are those of
-//!   the `anchor-derive-serde` stub.
 //! - `AccountSerialize` and `AccountDeserialize` have no methods.
-//! - `InstructionData` has no `data` method.
+//! - `InstructionData` has no `data` method and no supertrait
+//!   `AnchorSerialize`. Aeneas translates the `borsh` traits with the target
+//!   crate, so the Lean model of `InstructionData` cannot name them. A
+//!   function that is generic over `T: InstructionData` and serializes a `T`
+//!   does not compile against the stub.
 //! - `ZeroCopy` does not have the supertraits `Zeroable` and `Pod` of
 //!   `bytemuck`. Aeneas translates the `bytemuck` traits with the target
 //!   crate, so the Lean model of `ZeroCopy` cannot name them. A function
@@ -102,6 +105,8 @@ pub use anchor_attribute_event::{emit, emit_cpi, event, event_cpi};
 pub use anchor_attribute_program::{instruction, program};
 pub use anchor_derive_accounts::Accounts;
 pub use anchor_derive_serde::{AnchorDeserialize, AnchorSerialize};
+pub use borsh::de::BorshDeserialize as AnchorDeserialize;
+pub use borsh::ser::BorshSerialize as AnchorSerialize;
 pub use solana_program;
 
 use solana_program::{account_info::AccountInfo, instruction::AccountMeta, pubkey::Pubkey};
@@ -183,10 +188,6 @@ pub trait AccountSerialize {}
 
 pub trait AccountDeserialize: Sized {}
 
-pub trait AnchorSerialize {}
-
-pub trait AnchorDeserialize {}
-
 pub trait Owner {
     fn owner() -> Pubkey;
 }
@@ -201,7 +202,7 @@ pub trait Discriminator {
 
 pub trait ZeroCopy: Discriminator + Copy + Clone {}
 
-pub trait InstructionData: Discriminator + AnchorSerialize {}
+pub trait InstructionData: Discriminator {}
 
 pub mod __private {
     pub use bytemuck;
@@ -376,4 +377,5 @@ pub mod prelude {
         rent::Rent,
         sysvar::Sysvar as SolanaSysvar,
     };
+    pub use borsh;
 }

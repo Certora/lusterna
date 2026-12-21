@@ -6,7 +6,7 @@
 //! `LusternaLib.AnchorLang.V031` defines every `anchor_lang` item that this
 //! crate uses, with the type that Aeneas expects. `lean/FunsExternal.lean`
 //! and `lean/TypesExternal.lean` declare the items of the real `borsh` and of
-//! `std::io` that this crate uses through `prelude::borsh`.
+//! `std::io` that this crate uses.
 //!
 //! Each module has the path of a module of the stub and uses the items of
 //! that module. This file uses the items that the stub defines in its
@@ -275,6 +275,25 @@ where
 /// Returns the vault, through `serializable`.
 pub fn serializable_vault(vault: Vault) -> Vault {
     serializable(vault)
+}
+
+/// A struct with the derives `AnchorSerialize` and `AnchorDeserialize`.
+#[derive(AnchorSerialize, AnchorDeserialize)]
+pub struct Settings {
+    pub admin: Pubkey,
+    pub fee: u64,
+}
+
+/// Appends the encoded settings to the vector.
+pub fn encode_settings(settings: &Settings, out: &mut Vec<u8>) -> Result<()> {
+    AnchorSerialize::serialize(settings, out)?;
+    Ok(())
+}
+
+/// Decodes the settings from the start of the bytes.
+pub fn decode_settings(mut data: &[u8]) -> Result<Settings> {
+    let settings: Settings = AnchorDeserialize::deserialize(&mut data)?;
+    Ok(settings)
 }
 
 /// A struct with the derives of `prelude::borsh`.

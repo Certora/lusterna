@@ -28,7 +28,7 @@ anchor-attribute-error = { path = "../anchor-attribute-error" }
 anchor-attribute-event = { path = "../anchor-attribute-event" }
 anchor-attribute-program = { path = "../anchor-attribute-program" }
 anchor-derive-accounts = { path = "../anchor-derive-accounts" }
-anchor-derive-serde = { path = "../anchor-derive-serde" }
+anchor-derive-serde = "0.32"
 borsh = "0.10.3"
 bytemuck = "1"
 solana-account-info = { path = "../../solana-account-info" }
@@ -39,7 +39,7 @@ solana-invoke = { path = "../../solana-invoke" }
 solana-msg = { path = "../../solana-msg" }
 solana-program-entrypoint = { path = "../../solana-program-entrypoint" }
 solana-program-error = { path = "../../solana-program-error" }
-solana-pubkey = { path = "../../solana-pubkey" }
+solana-pubkey = { path = "../../solana-pubkey", features = ["borsh", "bytemuck", "serde"] }
 solana-sdk-ids = { path = "../../solana-sdk-ids" }
 solana-system-interface = { path = "../../solana-system-interface" }
 solana-sysvar = { path = "../../solana-sysvar" }

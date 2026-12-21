@@ -46,9 +46,11 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 
 - [`anchor/anchor-lang`](anchor/anchor-lang) for 0.29 and 0.30, on top of the `solana-program` 1.x stub.
 - [`anchor/anchor-lang-0.31`](anchor/anchor-lang-0.31) for 0.31, on top of the `solana-program` 2.x stub.
-- [`anchor/anchor-lang-0.32`](anchor/anchor-lang-0.32) for 0.32, on top of the stubs of the split `solana-*` crates. It uses the Lean models of 0.31. Its `prelude::borsh` is the real `borsh` crate, which has no Lean models yet. Lean models for `borsh` are planned.
+- [`anchor/anchor-lang-0.32`](anchor/anchor-lang-0.32) for 0.32, on top of the stubs of the split `solana-*` crates. It uses the Lean models of 0.31.
 
-The `anchor-attribute-*` and `anchor-derive-*` stubs are shared by all four versions.
+In 0.31 and 0.32, `AnchorSerialize` and `AnchorDeserialize` are the traits of the real `borsh` crate, their derives are those of the real `anchor-derive-serde` crate, and `prelude::borsh` is the real `borsh` crate. `borsh` has no Lean models yet. Lean models for `borsh` are planned. Until then, the translation of a crate declares each `borsh` function it uses as an axiom, and also `From<std::io::Error> for Error` and the `borsh` impls of `Pubkey`.
+
+The `anchor-attribute-*` stubs and the `anchor-derive-accounts` stub are shared by all four versions. The `anchor-derive-serde` stub is for 0.29 and 0.30.
 
 The crate doc comment in the `lib.rs` of each stub lists the stubbed items under `# Items`, and the items that differ from the real crate in more than their body under `# Changes`.
 
@@ -59,7 +61,8 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 - `declare_program!` (from 0.30) and the `#[interface]` attribute.
 - `ProgramData` and `UpgradeableLoaderState`.
 - `LazyAccount` and `#[derive(Lazy)]` (from 0.31).
-- `prelude::borsh`, before 0.32.
+- `prelude::borsh`, before 0.31.
+- In 0.31 and 0.32, a function that is generic over `T: InstructionData` and serializes a `T`: `InstructionData` has no supertrait `AnchorSerialize`.
 - In 0.32, the modules `feature`, `program_memory`, `program_option`, `program_pack` and `bpf_loader_upgradeable` of `anchor_lang::solana_program`, `log::sol_log`, `log::sol_log_data`, `instruction::get_stack_height`, and every module of `sysvar` except `clock` and `rent`.
 
 ### anchor-spl

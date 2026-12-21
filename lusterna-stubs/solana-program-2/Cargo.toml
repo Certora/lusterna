@@ -8,7 +8,7 @@ description = "Stub of solana-program, from lusterna-stubs"
 doctest = false
 
 [features]
-borsh = []
+borsh = ["solana-pubkey/borsh"]
 default = ["borsh"]
 dev-context-only-utils = []
 frozen-abi = []
