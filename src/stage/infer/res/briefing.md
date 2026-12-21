@@ -48,6 +48,7 @@ Rules for every property:
 8. Do not state a property about events outside the program.
 9. No duplicates, no property that follows directly from another, and no property whose violation has no consequence.
 10. The `title` is short and unique among all properties.
+11. Do not state a property about the bytes that a serialization library writes or reads, for example that an account is large enough for the encoding of its value. State properties about the checks that the program makes on the values that it reads.
 
 ## Rounds
 
