@@ -7,6 +7,11 @@ pub struct Pool {
     pub total: u64,
 }
 
+/// Reads a pool after checking the discriminator.
+pub fn read_pool(mut data: &[u8]) -> Result<Pool> {
+    Pool::try_deserialize(&mut data)
+}
+
 #[derive(Accounts)]
 pub struct ReadPool<'info> {
     pub pool: AccountLoader<'info, Pool>,

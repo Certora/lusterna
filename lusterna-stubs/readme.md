@@ -58,7 +58,7 @@ A crate that depends on one of the following fails in the *Translate* stage:
 A crate with one of the following fails in the *Translate* stage:
 
 - A call to a `serde` or `bincode` function.
-- A call to `try_serialize`, `try_deserialize` or `try_deserialize_unchecked` on a type with `#[account]`.
+- A hand-written impl of `AccountSerialize` or `AccountDeserialize` that defines `try_serialize`, `try_deserialize` or `try_deserialize_unchecked`, or a call to one of them through a type parameter. A call on a type with `#[account]` translates.
 - A generic type with `#[derive(BorshDeserialize)]` or `#[derive(AnchorDeserialize)]`, when a translated function deserializes it.
 - A generic type with a hand-written impl of `BorshDeserialize` or `AnchorDeserialize` that does not define `deserialize`, when a translated function deserializes it.
 - A type with `#[derive(BorshSerialize)]` or `#[derive(BorshDeserialize)]` of `borsh` 0.10, when the verification scope is the whole crate or the module of the type and no translated function serializes or deserializes it. The Anchor derives do not have this limitation.
@@ -98,6 +98,7 @@ The crate doc comment in the `lib.rs` of each stub lists the stubbed items under
 
 The following parts of `anchor-lang` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
+- The methods of `AccountSerialize` and `AccountDeserialize`: a type with `#[account]` has `try_serialize`, `try_deserialize` and `try_deserialize_unchecked` as its own functions.
 - The trait `Event`.
 - `declare_program!` (from 0.30) and the `#[interface]` attribute.
 - `ProgramData` and `UpgradeableLoaderState`.

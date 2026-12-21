@@ -175,3 +175,9 @@ axiom Shape.Insts.BorshDeEnumExt.deserialize_variant
   Std.U64) (borshdeBorshDeserializeU32Inst : borsh.de.BorshDeserialize Std.U32)
   (allocioreadReadInst : alloc.io.read.Read R) :
   R → Std.U8 → Result ((core.result.Result Shape core.io.error.Error) × R)
+
+@[rust_fun "bytemuck::from_bytes"]
+axiom bytemuck.from_bytes
+  {T : Type _} (anybitpatternAnyBitPatternInst :
+  bytemuck.anybitpattern.AnyBitPattern T) :
+  Slice Std.U8 → Result T

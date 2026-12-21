@@ -190,6 +190,21 @@ pub struct Vault {
     pub amount: u64,
 }
 
+/// Appends the vault with its discriminator to the vector.
+pub fn write_vault(vault: &Vault, out: &mut Vec<u8>) -> Result<()> {
+    vault.try_serialize(out)
+}
+
+/// Reads a vault after checking the discriminator.
+pub fn read_vault(mut data: &[u8]) -> Result<Vault> {
+    Vault::try_deserialize(&mut data)
+}
+
+/// Reads a vault without checking the discriminator.
+pub fn read_vault_unchecked(mut data: &[u8]) -> Result<Vault> {
+    Vault::try_deserialize_unchecked(&mut data)
+}
+
 /// Returns the owner of `T` and its discriminator.
 pub fn owner_and_discriminator<T: Owner + Discriminator>() -> (Pubkey, &'static [u8]) {
     (T::owner(), T::DISCRIMINATOR)

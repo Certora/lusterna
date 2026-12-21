@@ -88,7 +88,11 @@
 //!   0.10. The real crate also accepts `borsh` 0.9. A program whose
 //!   `Cargo.lock` has `anchor-lang` on `borsh` 0.9 does not compile against
 //!   the stub.
-//! - `AccountSerialize` and `AccountDeserialize` have no methods.
+//! - `AccountSerialize` and `AccountDeserialize` have no methods. The stub
+//!   `#[account]` adds `try_serialize`, `try_deserialize` and
+//!   `try_deserialize_unchecked` to the struct as functions. A program that
+//!   writes one of them in an impl of the traits, or calls one through a
+//!   type parameter, does not compile against the stub.
 //! - `InstructionData` has no `data` method and no supertrait
 //!   `AnchorSerialize`. Aeneas translates the `borsh` traits with the target
 //!   crate, so the Lean model of `InstructionData` cannot name them. A
