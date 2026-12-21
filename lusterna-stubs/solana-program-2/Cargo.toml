@@ -18,6 +18,7 @@ frozen-abi = []
 # under `lusterna/stubs/`.
 [dependencies]
 solana-account-info = { path = "../solana-account-info" }
+solana-address-lookup-table-interface = { version = "2.2.2", features = ["bincode", "bytemuck"] }
 solana-clock = { path = "../solana-clock" }
 solana-cpi = { path = "../solana-cpi" }
 solana-hash = { path = "../solana-hash" }

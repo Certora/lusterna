@@ -91,6 +91,18 @@ The following parts of `solana-instruction` are not stubbed. A crate that uses o
 
 [`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.
 
+### solana-program
+
+[`solana-program-2`](solana-program-2) covers 2.2.0 to 2.3.0. It re-exports the stubs of the `solana-*` crates under the paths of `solana_program`, and the real `solana-address-lookup-table-interface` as `address_lookup_table`.
+
+The following parts of `solana-program` 2.x are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
+
+- `address_lookup_table::AddressLookupTableAccount`.
+- The modules `compute_units`, `config`, `entrypoint_deprecated`, `epoch_schedule`, `epoch_stake`, `lamports`, `loader_upgradeable_instruction`, `loader_v4`, `loader_v4_instruction`, `nonce`, `program_utils`, `sdk_ids`, `slot_hashes`, `slot_history`, `stake`, `stake_history`, `syscalls` and `wasm`.
+- The re-exported crates `big_mod_exp`, `blake3`, `borsh`, `borsh0_10`, `borsh1`, `decode_error`, `epoch_rewards`, `feature`, `fee_calculator`, `keccak`, `last_restart_slot`, `loader_instruction`, `message`, `program_memory`, `program_pack`, `sanitize`, `secp256k1_recover`, `serde_varint`, `serialize_utils`, `short_vec`, `stable_layout`, `program_stubs` and `vote`.
+- The macros `declare_deprecated_id!`, `declare_sysvar_id!`, `declare_deprecated_sysvar_id!`, `impl_sysvar_get!` and `unchecked_div_by_const!`, and `account_info::debug_account_data`.
+- In a module that the stub has, every item that the stub's crate documentation does not list under `# Items`.
+
 ### solana-program-entrypoint
 
 [`solana-program-entrypoint`](solana-program-entrypoint) covers 2.1.0 to 2.3.0.

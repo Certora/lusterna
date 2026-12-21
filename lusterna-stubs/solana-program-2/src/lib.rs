@@ -5,6 +5,8 @@
 //! `solana-program`. As the real crate does, it re-exports the items of the
 //! `solana-*` crates that define them, here from the stubs of those crates.
 //! It defines no item itself, so it has no Lean model of its own.
+//! `address_lookup_table` re-exports the real
+//! `solana-address-lookup-table-interface` crate, which has no stub.
 //!
 //! # Items
 //!
@@ -15,6 +17,9 @@
 //!   `solana_account_info`, `solana_clock`, `solana_program_entrypoint`,
 //!   `solana_native_token`, `solana_program_option`, `solana_pubkey` and
 //!   `solana_rent`
+//! - `address_lookup_table::{error, instruction, program, state}`: the
+//!   modules of `solana_address_lookup_table_interface` with its features
+//!   `bincode` and `bytemuck`
 //! - `hash::{Hash, ParseHashError, HASH_BYTES, extend_and_hash, hash, hashv,
 //!   Hasher}`
 //! - `instruction::{AccountMeta, Instruction}`
@@ -43,6 +48,7 @@
 //! The items that come from the stub of another crate differ as that stub
 //! says.
 
+pub mod address_lookup_table;
 pub mod bpf_loader;
 pub mod bpf_loader_deprecated;
 pub mod bpf_loader_upgradeable;
