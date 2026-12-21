@@ -96,7 +96,7 @@ The crate doc comment in the `lib.rs` of each stub lists the stubbed items under
 
 The following parts of `anchor-lang` are not stubbed. A crate that uses one of them fails in the *Translate* stage, when Cargo builds it against the stub:
 
-- `#[derive(InitSpace)]` and the trait `Space` with `INIT_SPACE`.
+- Before 0.32, `#[derive(InitSpace)]` and the trait `Space` with `INIT_SPACE`. In 0.32, the derive is that of the real `anchor-derive-space` crate.
 - The trait `Event`.
 - `declare_program!` (from 0.30) and the `#[interface]` attribute.
 - `ProgramData` and `UpgradeableLoaderState`.

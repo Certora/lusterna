@@ -890,6 +890,11 @@ example {T : Type} (l : anchor_lang.accounts.account_loader.AccountLoader T)
       ⦃ r => (∃ v, r.1 = .Ok v) ↔ l.discriminator = Array.repeat 8#usize 0#u8 ⦄ := by
   by_cases hz : l.discriminator = Array.repeat 8#usize 0#u8 <;> simp [h, hz]
 
+/-- `__private::max` returns the larger argument. -/
+example : anchor_lang.__private.max 3#usize 8#usize = .ok 8#usize ∧
+    anchor_lang.__private.max 8#usize 3#usize = .ok 8#usize := by
+  simp [anchor_lang.__private.max]
+
 end AnchorLang
 
 -- No Rust pattern is registered twice with the same attribute, in `LusternaLib` or in the
