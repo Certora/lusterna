@@ -1,3 +1,4 @@
 module
 public import LusternaLib.SolanaInstruction.AccountMeta
+public import LusternaLib.SolanaInstruction.Error
 public import LusternaLib.SolanaInstruction.Lib

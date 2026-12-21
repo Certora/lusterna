@@ -11,6 +11,7 @@
 //!
 //! - `Instruction`
 //! - `account_meta::AccountMeta` with `new` and `new_readonly`
+//! - `error::InstructionError`
 //!
 //! # Changes
 //!
@@ -25,6 +26,7 @@ use solana_pubkey::Pubkey;
 
 pub mod account_meta;
 pub use account_meta::AccountMeta;
+pub mod error;
 
 #[derive(Debug, PartialEq, Eq, Clone)]
 pub struct Instruction {
