@@ -66,3 +66,33 @@ pub fn vault_address_with_bump(
 ) -> Result<Pubkey, PubkeyError> {
     Pubkey::create_program_address(&[b"vault", owner.as_ref(), &[bump]], program_id)
 }
+
+/// Writes the borsh 0.9 bytes of `key` to `out`.
+pub fn write_borsh0_9(key: &Pubkey, out: &mut Vec<u8>) -> bool {
+    borsh0_9::BorshSerialize::serialize(key, out).is_ok()
+}
+
+/// Reads a key from its borsh 0.9 bytes.
+pub fn read_borsh0_9(mut data: &[u8]) -> Option<Pubkey> {
+    borsh0_9::BorshDeserialize::deserialize(&mut data).ok()
+}
+
+/// Writes the borsh 0.10 bytes of `key` to `out`.
+pub fn write_borsh0_10(key: &Pubkey, out: &mut Vec<u8>) -> bool {
+    borsh0_10::BorshSerialize::serialize(key, out).is_ok()
+}
+
+/// Reads a key from its borsh 0.10 bytes.
+pub fn read_borsh0_10(mut data: &[u8]) -> Option<Pubkey> {
+    borsh0_10::BorshDeserialize::deserialize(&mut data).ok()
+}
+
+/// Writes the borsh 1 bytes of `key` to `out`.
+pub fn write_borsh(key: &Pubkey, out: &mut Vec<u8>) -> bool {
+    borsh::BorshSerialize::serialize(key, out).is_ok()
+}
+
+/// Reads a key from its borsh 1 bytes.
+pub fn read_borsh(mut data: &[u8]) -> Option<Pubkey> {
+    borsh::BorshDeserialize::deserialize(&mut data).ok()
+}

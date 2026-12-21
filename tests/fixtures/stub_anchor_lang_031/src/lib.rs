@@ -4,7 +4,9 @@
 //! The test runs translate setup on this crate, runs `lusterna/extract.sh`
 //! and builds the Lean code. The Lean code builds only if
 //! `LusternaLib.AnchorLang.V031` defines every `anchor_lang` item that this
-//! crate uses, with the type that Aeneas expects.
+//! crate uses, with the type that Aeneas expects. `lean/FunsExternal.lean`
+//! and `lean/TypesExternal.lean` declare the items of the real `borsh` and of
+//! `std::io` that this crate uses.
 //!
 //! Each module has the path of a module of the stub and uses the items of
 //! that module. This file uses the items that the stub defines in its
@@ -256,4 +258,48 @@ where
 /// Returns the vault, through `serializable`.
 pub fn serializable_vault(vault: Vault) -> Vault {
     serializable(vault)
+}
+
+/// A struct with the derives `AnchorSerialize` and `AnchorDeserialize`.
+#[derive(AnchorSerialize, AnchorDeserialize)]
+pub struct Settings {
+    pub admin: Pubkey,
+    pub fee: u64,
+}
+
+/// Appends the encoded settings to the vector.
+pub fn encode_settings(settings: &Settings, out: &mut Vec<u8>) -> Result<()> {
+    AnchorSerialize::serialize(settings, out)?;
+    Ok(())
+}
+
+/// Decodes the settings from the start of the bytes.
+pub fn decode_settings(mut data: &[u8]) -> Result<Settings> {
+    let settings: Settings = AnchorDeserialize::deserialize(&mut data)?;
+    Ok(settings)
+}
+
+/// A type that implements the traits of `prelude::borsh` by hand.
+pub struct Wide(pub u16);
+
+impl borsh::BorshSerialize for Wide {
+    fn serialize<W: borsh::maybestd::io::Write>(&self, writer: &mut W) -> borsh::maybestd::io::Result<()> {
+        self.0.serialize(writer)
+    }
+}
+
+impl borsh::BorshDeserialize for Wide {
+    fn deserialize_reader<R: borsh::maybestd::io::Read>(reader: &mut R) -> borsh::maybestd::io::Result<Self> {
+        Ok(Wide(u16::deserialize_reader(reader)?))
+    }
+}
+
+/// Decodes a `Wide` from all of the bytes.
+pub fn decode_wide(data: &[u8]) -> Option<Wide> {
+    borsh::BorshDeserialize::try_from_slice(data).ok()
+}
+
+/// Encodes the `Wide` into a new vector.
+pub fn encode_wide(wide: &Wide) -> Option<Vec<u8>> {
+    borsh::BorshSerialize::try_to_vec(wide).ok()
 }

@@ -81,7 +81,6 @@ structure anchor_lang.ZeroCopy (Self : Type _) where
 /-- `anchor_lang::InstructionData`. -/
 structure anchor_lang.InstructionData (Self : Type _) where
   DiscriminatorInst : anchor_lang.Discriminator Self
-  AnchorSerializeInst : anchor_lang.AnchorSerialize Self
 
 /-- The body of the default `Lamports::add_lamports`, with the `get_lamports`
 of the instance. Returns `ArithmeticOverflow` if the sum overflows. The new

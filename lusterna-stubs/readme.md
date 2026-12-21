@@ -38,6 +38,46 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 
 ## Testing Stubs
 
+## Limitations
+
+The stubs cover Solana programs written with `solana-program` or Anchor. The limitations below hold for all stubs together. [Stub Details](#stub-details) has the list for each crate.
+
+### Programs Without a Stub
+
+A crate that depends on one of the following fails in the *Translate* stage:
+
+- `pinocchio`.
+- `solana-program` before 1.17.3, 2.0, 2.1, or 3.0 and later, and the split `solana-*` crates of 3.0 and later.
+- `anchor-lang` before 0.29 or after 0.32.
+- `anchor-spl` before 0.32.
+- `spl-token` before 5.0.0 or from 9.0.0 on, and `spl-token-2022` before 4.0.0 or from 10.0.0 on.
+- An item of a stubbed crate that [Stub Details](#stub-details) lists as not stubbed.
+
+### Code That Does Not Translate
+
+A crate with one of the following fails in the *Translate* stage:
+
+- A call to a `serde` or `bincode` function.
+- A call to `try_serialize`, `try_deserialize` or `try_deserialize_unchecked` on a type with `#[account]`.
+- A generic type with `#[derive(BorshDeserialize)]` or `#[derive(AnchorDeserialize)]`, when a translated function deserializes it.
+- A generic type with a hand-written impl of `BorshDeserialize` or `AnchorDeserialize` that does not define `deserialize`, when a translated function deserializes it.
+- A type with `#[derive(BorshSerialize)]` or `#[derive(BorshDeserialize)]` of `borsh` 0.10, when the verification scope is the whole crate or the module of the type and no translated function serializes or deserializes it. The Anchor derives do not have this limitation.
+- `anchor-lang` 0.29 or 0.30 with `borsh` 0.9 in the `Cargo.lock` of the crate.
+
+### Behavior Outside the Models
+
+A theorem about a crate that uses the stubs does not cover the following:
+
+- The program entrypoint, the decoding of the instruction data and the dispatch to the instruction handler. The verification scope starts at the instruction handlers or below them.
+- The account constraints of `#[derive(Accounts)]`. A handler is verified without them, and a theorem that needs a constraint states it as a hypothesis.
+- The loading of the accounts before a handler runs and the write of the account data after it returns.
+- The effect of a cross-program invocation. Its result is an unknown value and the accounts stay as they were, also for the token instructions of `anchor-spl`.
+- A write to account data or lamports through a `RefCell` borrow, see [Preferred Model Behavior](#preferred-model-behavior).
+- Serialized data: `borsh` has no Lean models, so the result of every `borsh` function is an unknown value.
+- The value of a hash or of a program derived address: the models compute both with an unspecified hash function.
+- Logs, events and the text of errors: `msg!`, `emit!` and `emit_cpi!` write nothing, and the Anchor error types hold no name and no message.
+- `Display` and `Debug` impls.
+
 ## Stub Details
 
 ### Anchor
@@ -46,7 +86,9 @@ There are two exceptions, both for interior mutability (`RefCell`), which the pu
 
 - [`anchor/anchor-lang`](anchor/anchor-lang) for 0.29 and 0.30, on top of the `solana-program` 1.x stub.
 - [`anchor/anchor-lang-0.31`](anchor/anchor-lang-0.31) for 0.31, on top of the `solana-program` 2.x stub.
-- [`anchor/anchor-lang-0.32`](anchor/anchor-lang-0.32) for 0.32, on top of the stubs of the split `solana-*` crates. It uses the Lean models of 0.31. Its `prelude::borsh` is the real `borsh` crate, which has no Lean models yet. Lean models for `borsh` are planned.
+- [`anchor/anchor-lang-0.32`](anchor/anchor-lang-0.32) for 0.32, on top of the stubs of the split `solana-*` crates. It uses the Lean models of 0.31.
+
+`AnchorSerialize` and `AnchorDeserialize` are the traits of the real `borsh` crate, and `prelude::borsh` is the real `borsh` crate. Their derives are those of the `anchor-derive-serde` stub, which emits the impls of the real derives without the `where` clauses on types that name no type parameter: Aeneas does not translate an impl with such a clause unless a function uses the impl. `borsh` has no Lean models yet. Lean models for `borsh` are planned. Until then, the translation of a crate declares each `borsh` function it uses as an axiom, and also `From<std::io::Error> for Error` and the `borsh` impls of `Pubkey`.
 
 The `anchor-attribute-*` and `anchor-derive-*` stubs are shared by all four versions.
 
@@ -59,7 +101,8 @@ The following parts of `anchor-lang` are not stubbed. A crate that uses one of t
 - `declare_program!` (from 0.30) and the `#[interface]` attribute.
 - `ProgramData` and `UpgradeableLoaderState`.
 - `LazyAccount` and `#[derive(Lazy)]` (from 0.31).
-- `prelude::borsh`, before 0.32.
+- In 0.29 and 0.30, a `Cargo.lock` with `anchor-lang` on `borsh` 0.9: the stub is built on `borsh` 0.10.
+- A function that is generic over `T: InstructionData` and serializes a `T`: `InstructionData` has no supertrait `AnchorSerialize`.
 - In 0.32, the modules `feature`, `program_memory`, `program_option`, `program_pack` and `bpf_loader_upgradeable` of `anchor_lang::solana_program`, `log::sol_log`, `log::sol_log_data`, `instruction::get_stack_height`, and every module of `sysvar` except `clock` and `rent`.
 
 ### anchor-spl
@@ -92,6 +135,8 @@ The following parts of `solana-instruction` are not stubbed. A crate that uses o
 [`solana-invoke`](solana-invoke) covers 0.4.0, the only version built on the split `solana-*` 2.x crates, and stubs every public function of it. The versions 0.1.0 and 0.2.0 depend on `solana-program` 1.18, and 0.3.0, 0.5.0 and 0.5.1 on the split crates of 3.x; they have no stub.
 
 ### solana-program
+
+[`solana-program`](solana-program) covers 1.17.3 to 1.18. `Pubkey` has the impls of `BorshSerialize` and `BorshDeserialize` of `borsh` 0.9, of `borsh` 0.10 and, from 1.18, of `borsh` 1. They have no Lean model, as in the `solana-pubkey` stub. The `BorshSchema` impls of `Pubkey` are not stubbed.
 
 [`solana-program-2`](solana-program-2) covers 2.2.0 to 2.3.0. It re-exports the stubs of the `solana-*` crates under the paths of `solana_program`, and the real `solana-address-lookup-table-interface` as `address_lookup_table`.
 

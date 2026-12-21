@@ -8,4 +8,7 @@ description = "Stub of solana-program, from lusterna-stubs"
 doctest = false
 
 [dependencies]
+borsh = { version = "1.2.1", features = ["derive"] }
+borsh0-10 = { package = "borsh", version = "0.10.3" }
+borsh0-9 = { package = "borsh", version = "0.9.3" }
 solana-sdk-macro = ">=1.17.3, <1.19.0"

@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
+borsh = "1.2.1"
+borsh0-10 = { package = "borsh", version = "0.10.3" }
+borsh0-9 = { package = "borsh", version = "0.9.3" }
 solana-program = "=1.18.26"
 
 [workspace]
