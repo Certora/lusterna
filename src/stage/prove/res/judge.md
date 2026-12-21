@@ -130,8 +130,8 @@ The theorems with the status `DroppedWrite`:
 
 {dropped_write_theorems}
 
-1. For each entry of `dropped_writes`, find the calls of `deref_mut` in the functions that the proof of the theorem goes through, and read the Rust source of each write. The entry must name every such write. The conclusion of the theorem must read no value that one of these writes changes in the Rust code.
-2. For each theorem with the status `DroppedWrite`, `function` must write through a `RefMut`, and the proof of the theorem, or of a base case or induction step that the agent wrote for it, must go through `function`. In the Rust code, the write must change a value that the conclusion reads, as `reason` says.
+1. For each entry of `dropped_writes`, find the calls of functions that drop a write in the functions that the proof of the theorem goes through, and read the Rust source of each write that these calls drop. The entry must name every such write. The conclusion of the theorem must read no value that one of these writes changes in the Rust code.
+2. For each theorem with the status `DroppedWrite`, `function` must make a write that is dropped, and the proof of the theorem, or of a base case or induction step that the agent wrote for it, must go through `function`. In the Rust code, the write must change a value that the conclusion reads, as `reason` says.
 
 Accept a `DroppedWrite` status if it holds. Do not ask for a proof of such a theorem.
 

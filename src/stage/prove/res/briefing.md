@@ -79,13 +79,13 @@ If you find that a theorem is false, do not weaken it, and do not prove in Lean 
 
 A later stage reads the Rust code and decides whether a counterexample is a bug. Do not do that analysis.
 
-## Writes through a `RefMut`
+## Dropped writes
 
-The translation drops every write through a `core.cell.RefMut`: `core.cell.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut` returns the value, and the `RefMut` stays unchanged after the write. A theorem whose proof goes through such a write depends on the axiom `LusternaLib.refMutWriteDropped`, and `lake build` warns about it.
+Some functions of `LusternaLib` drop a write. For example, `core.cell.RefMut.Insts.CoreOpsDerefDerefMut.deref_mut` returns the value, and the `RefMut` stays unchanged after a write through it. Each of these functions uses the axiom `LusternaLib.refMutWriteDropped`. A theorem whose proof goes through one of them depends on the axiom, and `lake build` warns about it.
 
 Do this for each theorem that depends on this axiom and that you report as proven, or that is a theorem of an invariant that a `StateInvariant` names:
 
-1. Find the calls of `deref_mut` in the functions that its proof goes through, and read the Rust source of each write.
+1. Find the calls of functions that drop a write in the functions that its proof goes through. `#print axioms` lists `LusternaLib.refMutWriteDropped` for a function that drops a write or calls one that does. Read the Rust source of each write that these calls drop.
 2. If, in the Rust code, none of these writes changes a value that the conclusion of the theorem reads, add an entry for the theorem to `dropped_writes`.
 3. Otherwise give the theorem the status `DroppedWrite`. If the status of another theorem names it, give that theorem this status instead. Do not look for another proof of such a theorem.
 

@@ -111,15 +111,12 @@ pub enum TheoremStatus {
         /// The reason, as the natspec gives it.
         reason: String,
     },
-    /// Neither proven nor refuted: the proof holds only because the
-    /// translation drops a write through a `core.cell.RefMut` that the
-    /// conclusion depends on.
+    /// Neither proven nor refuted: the proof holds only because a function
+    /// of `LusternaLib` drops a write that the conclusion depends on.
     DroppedWrite {
-        /// The full Lean name of the function that writes through the
-        /// `RefMut`.
+        /// The full Lean name of the function that makes the dropped write.
         function: String,
-        /// The type behind the `RefMut`, and how the conclusion depends on
-        /// the write.
+        /// What the write changes, and how the conclusion depends on it.
         reason: String,
     },
 }
@@ -205,9 +202,8 @@ pub struct ProveSubmission {
     /// The theorems (fully qualified lean name) and their proof status
     pub theorems: BTreeMap<String, TheoremStatus>,
     /// For each theorem that the submission claims to be proven and that
-    /// depends on `LusternaLib.refMutWriteDropped`: the writes through a
-    /// `core.cell.RefMut` that its proof goes through, and why its conclusion
-    /// does not depend on them.
+    /// depends on `LusternaLib.refMutWriteDropped`: the dropped writes that
+    /// its proof goes through, and why its conclusion does not depend on them.
     pub dropped_writes: BTreeMap<String, String>,
     /// The invariants that the prove stage added, by the full Lean name of the
     /// invariant's `def`.

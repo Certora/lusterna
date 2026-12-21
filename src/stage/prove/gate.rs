@@ -521,12 +521,12 @@ impl ProveGateFailure {
                 "Your submission claims that these theorems are proven, but each depends on the \
                  axiom `LusternaLib.refMutWriteDropped`, and your submission gives them no entry in \
                  `dropped_writes`:\n\n{}\n\n\
-                 The proof of each goes through `deref_mut` of a `core.cell.RefMut`, and the \
-                 translation drops every write through a `RefMut`. A theorem that holds only \
-                 because such a write is lost says nothing about the Rust code. For each \
-                 theorem, find the writes through a `RefMut` in the functions that its proof \
-                 goes through. If its conclusion does not depend on them, add an entry to \
-                 `dropped_writes` that names the writes and says why. Otherwise give the \
+                 The proof of each goes through a function that drops a write, such as \
+                 `deref_mut` of a `core.cell.RefMut`. A theorem that holds only because such a \
+                 write is lost says nothing about the Rust code. For each theorem, find the \
+                 dropped writes in the functions that its proof goes through. If its \
+                 conclusion does not depend on them, add an entry to `dropped_writes` that \
+                 names the writes and says why. Otherwise give the \
                  theorem the status `DroppedWrite`. If the status of another theorem names \
                  it, give that theorem this status instead.",
                 code_list(theorems)
