@@ -4,6 +4,9 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-solana-pubkey = { version = "=2.2.1", features = ["curve25519"] }
+borsh = "1.5.1"
+borsh0-10 = { package = "borsh", version = "0.10.3" }
+bytemuck = "1.21.0"
+solana-pubkey = { version = "=2.2.1", features = ["borsh", "bytemuck", "curve25519", "serde"] }
 
 [workspace]

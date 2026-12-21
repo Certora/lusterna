@@ -15,6 +15,11 @@
 //! - `Pubkey` with `new_from_array`, `from_str_const`, `to_bytes`,
 //!   `find_program_address`, `try_find_program_address`,
 //!   `create_program_address`, `From<[u8; 32]>`, `FromStr` and `AsRef<[u8]>`
+//! - behind the feature `borsh`: `BorshSerialize` and `BorshDeserialize` of
+//!   borsh 1 and of borsh 0.10 for `Pubkey`. They have no Lean model.
+//! - behind the feature `bytemuck`: `Pod` and `Zeroable` for `Pubkey`
+//! - behind the feature `serde`: `Serialize` and `Deserialize` for `Pubkey`,
+//!   and `Serialize` for `PubkeyError` and `ParsePubkeyError`
 //! - `PubkeyError` and `ParsePubkeyError`
 //! - `declare_id!` and `pubkey!`
 //!
@@ -28,6 +33,20 @@
 //!   feature, which does not compile against `solana_pubkey` for a target
 //!   other than `solana`.
 
+#[repr(transparent)]
+#[cfg_attr(
+    feature = "borsh",
+    derive(borsh::BorshSerialize, borsh::BorshDeserialize),
+    borsh(crate = "borsh")
+)]
+#[cfg_attr(
+    feature = "bytemuck",
+    derive(bytemuck_derive::Pod, bytemuck_derive::Zeroable)
+)]
+#[cfg_attr(
+    feature = "serde",
+    derive(serde_derive::Deserialize, serde_derive::Serialize)
+)]
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Pubkey(pub(crate) [u8; 32]);
 
@@ -78,6 +97,26 @@ impl AsRef<[u8]> for Pubkey {
     }
 }
 
+#[cfg(feature = "borsh")]
+impl borsh0_10::de::BorshDeserialize for Pubkey {
+    fn deserialize_reader<R: borsh0_10::maybestd::io::Read>(
+        _reader: &mut R,
+    ) -> Result<Self, borsh0_10::maybestd::io::Error> {
+        unimplemented!()
+    }
+}
+
+#[cfg(feature = "borsh")]
+impl borsh0_10::ser::BorshSerialize for Pubkey {
+    fn serialize<W: borsh0_10::maybestd::io::Write>(
+        &self,
+        _writer: &mut W,
+    ) -> Result<(), borsh0_10::maybestd::io::Error> {
+        unimplemented!()
+    }
+}
+
+#[cfg_attr(feature = "serde", derive(serde_derive::Serialize))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PubkeyError {
     MaxSeedLengthExceeded,
@@ -85,6 +124,7 @@ pub enum PubkeyError {
     IllegalOwner,
 }
 
+#[cfg_attr(feature = "serde", derive(serde_derive::Serialize))]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ParsePubkeyError {
     WrongSize,

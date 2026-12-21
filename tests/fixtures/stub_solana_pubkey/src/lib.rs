@@ -8,7 +8,14 @@
 //! `extract.sh` builds the crate with the stub in place of `solana-pubkey`
 //! and deletes the types of the stub from `Types.lean`, so the Lean code builds
 //! only if `LusternaLib` defines every `solana_pubkey` item that this crate
-//! uses, with the type that Aeneas expects.
+//! uses, with the type that Aeneas expects. `lean/FunsExternal.lean` and
+//! `lean/TypesExternal.lean` declare the borsh impls of `Pubkey` and the
+//! items of the real `borsh` crates, of `bytemuck` and of `std::io` that this
+//! crate uses.
+//!
+//! `Cargo.toml` turns on the feature `serde` of `solana-pubkey`, so the stub
+//! is built with its `serde` impls. No function here uses them: the Lean
+//! code that Aeneas writes for the traits of `serde` does not build.
 //!
 //! The crate also checks that the types in `LusternaLib` match the types of
 //! the stub. For that, it matches each enum that is in `transparent` of
@@ -108,4 +115,34 @@ pub fn vault_address_with_bump(
     program_id: &Pubkey,
 ) -> Result<Pubkey, PubkeyError> {
     Pubkey::create_program_address(&[b"vault", owner.as_ref(), &[bump]], program_id)
+}
+
+/// Writes the borsh 0.10 bytes of `key` to `out`.
+pub fn write_borsh0_10(key: &Pubkey, out: &mut Vec<u8>) -> bool {
+    borsh0_10::BorshSerialize::serialize(key, out).is_ok()
+}
+
+/// Reads a key from its borsh 0.10 bytes.
+pub fn read_borsh0_10(mut data: &[u8]) -> Option<Pubkey> {
+    borsh0_10::BorshDeserialize::deserialize(&mut data).ok()
+}
+
+/// Writes the borsh 1 bytes of `key` to `out`.
+pub fn write_borsh(key: &Pubkey, out: &mut Vec<u8>) -> bool {
+    borsh::BorshSerialize::serialize(key, out).is_ok()
+}
+
+/// Reads a key from its borsh 1 bytes.
+pub fn read_borsh(mut data: &[u8]) -> Option<Pubkey> {
+    borsh::BorshDeserialize::deserialize(&mut data).ok()
+}
+
+/// The bytes of `key`, read through its `Pod` impl.
+pub fn pod_bytes(key: &Pubkey) -> &[u8] {
+    bytemuck::bytes_of(key)
+}
+
+/// The all-zero key of the `Zeroable` impl.
+pub fn zeroed_key() -> Pubkey {
+    bytemuck::Zeroable::zeroed()
 }

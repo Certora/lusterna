@@ -7,7 +7,10 @@ public import LusternaLib.SolanaProgram.Pubkey
 The items of `solana_pubkey` with the names Aeneas gives them. Each one is
 the item of `solana_program::pubkey` in `LusternaLib.SolanaProgram.Pubkey`
 under the name of `solana_pubkey`, except `Pubkey::from_str_const`, which
-`solana_program::pubkey` does not have.
+`solana_program::pubkey` does not have. The borsh impls of `Pubkey` are not
+here: their types have `std::io::Write`, `std::io::Read` and
+`std::io::Error`, which Aeneas declares in the extraction of the crate that
+uses them.
 -/
 
 @[expose] public section
