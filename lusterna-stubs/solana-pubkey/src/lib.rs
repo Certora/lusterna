@@ -15,6 +15,8 @@
 //! - `Pubkey` with `new_from_array`, `from_str_const`, `to_bytes`,
 //!   `find_program_address`, `try_find_program_address`,
 //!   `create_program_address`, `From<[u8; 32]>`, `FromStr` and `AsRef<[u8]>`
+//! - behind the feature `borsh`: `BorshSerialize` and `BorshDeserialize` of
+//!   borsh 1 and of borsh 0.10 for `Pubkey`. They have no Lean model.
 //! - `PubkeyError` and `ParsePubkeyError`
 //! - `declare_id!` and `pubkey!`
 //!
@@ -28,6 +30,11 @@
 //!   feature, which does not compile against `solana_pubkey` for a target
 //!   other than `solana`.
 
+#[cfg_attr(
+    feature = "borsh",
+    derive(borsh::BorshSerialize, borsh::BorshDeserialize),
+    borsh(crate = "borsh")
+)]
 #[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialEq, PartialOrd)]
 pub struct Pubkey(pub(crate) [u8; 32]);
 
@@ -74,6 +81,25 @@ impl From<[u8; 32]> for Pubkey {
 
 impl AsRef<[u8]> for Pubkey {
     fn as_ref(&self) -> &[u8] {
+        unimplemented!()
+    }
+}
+
+#[cfg(feature = "borsh")]
+impl borsh0_10::de::BorshDeserialize for Pubkey {
+    fn deserialize_reader<R: borsh0_10::maybestd::io::Read>(
+        _reader: &mut R,
+    ) -> Result<Self, borsh0_10::maybestd::io::Error> {
+        unimplemented!()
+    }
+}
+
+#[cfg(feature = "borsh")]
+impl borsh0_10::ser::BorshSerialize for Pubkey {
+    fn serialize<W: borsh0_10::maybestd::io::Write>(
+        &self,
+        _writer: &mut W,
+    ) -> Result<(), borsh0_10::maybestd::io::Error> {
         unimplemented!()
     }
 }

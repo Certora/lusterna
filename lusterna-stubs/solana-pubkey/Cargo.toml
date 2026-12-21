@@ -8,7 +8,7 @@ description = "Stub of solana-pubkey, from lusterna-stubs"
 doctest = false
 
 [features]
-borsh = []
+borsh = ["dep:borsh", "dep:borsh0-10", "std"]
 bytemuck = []
 curve25519 = []
 default = ["std"]
@@ -20,4 +20,6 @@ sha2 = []
 std = []
 
 [dependencies]
+borsh = { version = "1.5.1", features = ["derive"], optional = true }
+borsh0-10 = { package = "borsh", version = "0.10.3", optional = true }
 five8_const = "0.1.3"
