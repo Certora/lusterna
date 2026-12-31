@@ -144,6 +144,9 @@ pub enum PipelineError {
     /// The spec has no entrypoints and does not ask to infer them.
     #[error("the spec has no entrypoints; add some or set `infer` to true")]
     NoEntrypoints,
+    /// Two properties of the spec use the same ID.
+    #[error("the spec has two properties with id {0}; property ids must be unique")]
+    DuplicatePropertyId(crate::stage::properties::PropertyId),
     /// Writing the spec or the properties to the crate failed.
     #[error("IO error: {0}")]
     Io(#[from] io::Error),
@@ -278,6 +281,9 @@ impl Pipeline {
     /// `spec_path`. Deletes the submissions and the stage states of an
     /// earlier run.
     pub fn new(spec: Spec, spec_path: PathBuf, config: Config) -> Result<Self, PipelineError> {
+        if let Some(id) = spec.duplicate_property_id() {
+            return Err(PipelineError::DuplicatePropertyId(id));
+        }
         // Delete the state of the earlier run before its submissions, which
         // `resume` expects to be stored
         let _ = fs::remove_file(config.internal_dir()?.join("run.json"));

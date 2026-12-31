@@ -2,11 +2,11 @@
 //! verify. It is read from `lusterna.json` in the workspace root, or from the
 //! file given to `lusterna run`.
 
-use std::path::PathBuf;
+use std::{collections::HashSet, path::PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::stage::properties::Properties;
+use crate::stage::properties::{Properties, PropertyId};
 
 /// The input of a run: what to translate and which properties to verify.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -32,6 +32,21 @@ pub struct Spec {
     /// infer stage uses it.
     #[serde(default)]
     pub design_doc: Option<PathBuf>,
+}
+
+impl Spec {
+    /// The first property ID that more than one property uses, if any.
+    /// Property IDs key the formalize, prove and report stages, so two
+    /// properties with one ID collapse into one entry there; in particular
+    /// the infer gate's locked-property check keys locked properties by ID,
+    /// so a duplicate can hide a locked property from it.
+    pub fn duplicate_property_id(&self) -> Option<PropertyId> {
+        let mut seen = HashSet::new();
+        self.properties
+            .iter()
+            .map(|property| property.id)
+            .find(|id| !seen.insert(*id))
+    }
 }
 
 #[cfg(test)]
@@ -74,5 +89,31 @@ mod tests {
     #[test]
     fn rejects_unknown_field() {
         assert!(serde_json::from_str::<Spec>(r#"{"verify": false}"#).is_err());
+    }
+
+    #[test]
+    fn finds_duplicate_property_id() {
+        let property = |id, title| {
+            format!(
+                r#"{{"id": {id}, "kind": {{"Invariant": {{"struct": "vault::Vault"}}}},
+                    "title": "{title}", "natspec": "Shares never exceed assets."}}"#
+            )
+        };
+        let spec: Spec = serde_json::from_str(&format!(
+            r#"{{"properties": [{}, {}, {}]}}"#,
+            property(1, "Vault is solvent"),
+            property(2, "Vault is liquid"),
+            property(1, "Vault is solvent again"),
+        ))
+        .unwrap();
+        assert_eq!(spec.duplicate_property_id(), Some(1));
+
+        let spec: Spec = serde_json::from_str(&format!(
+            r#"{{"properties": [{}, {}]}}"#,
+            property(1, "Vault is solvent"),
+            property(2, "Vault is liquid"),
+        ))
+        .unwrap();
+        assert_eq!(spec.duplicate_property_id(), None);
     }
 }
