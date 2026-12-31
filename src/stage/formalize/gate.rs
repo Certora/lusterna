@@ -10,10 +10,8 @@
 //! 6. Each formalized invariant has an `induction` entry for its struct, and
 //!    each of its `base_cases` and `steps` is called by a labelled theorem of
 //!    that invariant.
-//!
-//! TODO: no list of `induction` may name a replacement of the translate stage
-//! (`_lusterna`) or a function that Aeneas generated for a loop (`_loop`). Only
-//! the judge checks this; a gate check would be stricter.
+//! 7. No list of `induction` names a replacement of the translate stage
+//!    (`_lusterna`) or a function that Aeneas generated for a loop.
 //!
 //! Labelled theorem: a theorem tagged `@[lusterna id "title"]`, which states
 //! the property with that `id` and `title` in the properties file. Untagged
@@ -21,7 +19,7 @@
 
 use std::{
     collections::{BTreeMap, BTreeSet},
-    fmt, io,
+    fmt, fs, io,
     path::{Path, PathBuf},
 };
 
@@ -71,6 +69,8 @@ pub enum FormalizeGateFailure {
     MissingInduction { structs: Vec<String> },
     #[display("{} base cases and steps have no theorem", missing.len())]
     UncoveredInduction { missing: Vec<(PropertyId, String)> },
+    #[display("{} names in induction are generated functions", names.len())]
+    GeneratedInInduction { names: Vec<String> },
 }
 
 /// A mismatch between the `@[lusterna]` labels in `Spec/` and the submission.
@@ -101,6 +101,7 @@ pub enum LabelProblem {
 /// - the submission gives a status for every property, and for no other id
 /// - `lake build Spec` succeeds in `lean_root`
 /// - the theorems in `Spec/` pass `check_theorems`
+/// - the submission passes `check_generated`
 pub(super) fn run_gate(
     lean_root: &Path,
     properties: &Properties,
@@ -146,7 +147,10 @@ pub(super) fn run_gate(
     }
 
     let checks = spec_check::run(lean_root, false)?;
-    Ok(check_theorems(properties, submission, &checks).err())
+    let loops = get_loops(&fs::read_to_string(lean_root.join("Extraction/Funs.lean"))?);
+    Ok(check_theorems(properties, submission, &checks)
+        .and_then(|()| check_generated(submission, &loops))
+        .err())
 }
 
 /// Checks the theorems in `Spec/` against the properties and the submission,
@@ -310,6 +314,52 @@ fn check_induction(
     Ok(())
 }
 
+/// Checks that no list of `induction` names a replacement of the translate
+/// stage or a function in `loops`.
+fn check_generated(
+    submission: &FormalizeSubmission,
+    loops: &BTreeSet<String>,
+) -> Result<(), FormalizeGateFailure> {
+    let names: BTreeSet<&String> = submission
+        .induction
+        .values()
+        .flat_map(|i| {
+            i.base_cases
+                .iter()
+                .chain(&i.steps)
+                .chain(i.unmodelled_steps.keys())
+                .chain(i.helpers.keys())
+                .chain(i.helpers.values().flatten())
+        })
+        .filter(|name| name.ends_with("_lusterna") || loops.contains(*name))
+        .collect();
+    if names.is_empty() {
+        return Ok(());
+    }
+    Err(FormalizeGateFailure::GeneratedInInduction {
+        names: names.into_iter().cloned().collect(),
+    })
+}
+
+/// Returns the loops from the generated lean file
+/// tagged as`@[rust_loop]` or `@[rust_loop_body]`.
+fn get_loops(funs: &str) -> BTreeSet<String> {
+    let namespace = funs
+        .lines()
+        .find_map(|l| l.strip_prefix("namespace "))
+        .unwrap_or_default()
+        .trim();
+    funs.split("@[rust_loop")
+        .skip(1)
+        .filter_map(|tagged| {
+            let mut words = tagged.split_whitespace();
+            words.find(|w| *w == "def")?;
+            words.next()
+        })
+        .map(|name| format!("{namespace}.{name}"))
+        .collect()
+}
+
 impl fmt::Display for LabelProblem {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         let names = |names: &[String]| {
@@ -427,6 +477,13 @@ impl FormalizeGateFailure {
                         .iter()
                         .map(|(id, function)| format!("property {id}: `{function}`"))
                 )
+            ),
+            FormalizeGateFailure::GeneratedInInduction { names } => format!(
+                "These names in `induction` are a replacement of the translate stage \
+                 (`_lusterna`) or a function that Aeneas generated for a loop:\n\n{}\n\n\
+                 Each is part of its original function. List the original instead, and count \
+                 a call inside them as a call inside the original.",
+                code_list(names)
             ),
         }
     }
@@ -622,6 +679,44 @@ mod tests {
                 if missing == [
                     (2, "vault.Vault.default".to_owned()),
                     (2, "vault.Vault.withdraw".to_owned()),
+                ]
+        ));
+    }
+
+    #[test]
+    fn rejects_generated_in_induction() {
+        let loops = get_loops(
+            "namespace vault\n\
+             @[rust_loop_body]\n\
+             def Vault.count_lusterna_loop.body (n : U64) :\n\
+             @[rust_loop] def Vault.assert_in_loop_loop (n : U64) :\n\
+             def Vault.assert_in_loop (n : U64) :\n",
+        );
+        assert_eq!(
+            loops,
+            BTreeSet::from([
+                "vault.Vault.assert_in_loop_loop".to_owned(),
+                "vault.Vault.count_lusterna_loop.body".to_owned(),
+            ])
+        );
+        let mut submission = submission();
+        let induction = submission.induction.get_mut("vault::Vault").unwrap();
+        induction
+            .steps
+            .push("vault.Vault.count_lusterna".to_owned());
+        induction
+            .steps
+            .push("vault.Vault.assert_in_loop".to_owned());
+        induction.helpers.insert(
+            "vault.Vault.bump".to_owned(),
+            vec!["vault.Vault.count_lusterna_loop.body".to_owned()],
+        );
+        assert!(matches!(
+            check_generated(&submission, &loops),
+            Err(FormalizeGateFailure::GeneratedInInduction { names })
+                if names == [
+                    "vault.Vault.count_lusterna",
+                    "vault.Vault.count_lusterna_loop.body",
                 ]
         ));
     }
